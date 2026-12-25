@@ -383,7 +383,7 @@ function showMyInfo() {
     <div style="padding:20px 16px 10px;display:flex;align-items:center;gap:14px">
       ${avatar(currentUser ? currentUser.name : '', false, 56, currentUser ? currentUser.id : 0)}
       <div>
-        <div style="font-size:20px;font-weight:800;color:var(--ink)">${currentUser ? currentUser.name : ''} L</div>
+        <div style="font-size:20px;font-weight:800;color:var(--ink)">${currentUser ? currentUser.name : ''}${m ? ' L' : ''}</div>
         <div style="font-size:13px;color:var(--muted);margin-top:2px">${m ? (m.role||'') : ''}</div>
       </div>
     </div>
@@ -477,7 +477,7 @@ async function tryLogin() {
     if (!slot) { fail('생년월일 또는 로그인 코드가 맞지 않습니다'); return; }
     await unlockData(slot.k);
     const m = MEMBERS_CLEAN.find(x => x.id === slot.id);
-    const u = { id: slot.id, name: m ? m.name : '', admin: !!slot.admin, key: slot.k };
+    const u = { id: slot.id, name: m ? m.name : (slot.name || ''), admin: !!slot.admin, key: slot.k };
     localStorage.setItem('lions_user', JSON.stringify(u));
     setSession(u);
     onLoginSuccess();
@@ -2330,7 +2330,7 @@ function renderAdminPage(el) {
   <div class="scroll" style="padding-bottom:24px">
     <div style="margin:16px;padding:14px 16px;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:14px;display:flex;align-items:center;gap:10px">
       <span style="font-size:20px">👤</span>
-      <div><div style="font-size:14px;font-weight:700;color:var(--navy)">${currentUser?.name} 관리자</div><div style="font-size:12px;color:var(--muted)">관리자 권한으로 로그인됨</div></div>
+      <div><div style="font-size:14px;font-weight:700;color:var(--navy)">${currentUser?.name === '관리자' ? '관리자' : currentUser?.name + ' 관리자'}</div><div style="font-size:12px;color:var(--muted)">관리자 권한으로 로그인됨</div></div>
     </div>
 
     <div class="section-label">회원 관리</div>

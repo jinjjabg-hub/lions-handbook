@@ -3,7 +3,8 @@
 //   node tools/handbook.mjs unpack <작업폴더> <관리자 생년월일 8자리> <관리자 로그인 코드>
 //   node tools/handbook.mjs pack   <작업폴더>
 // 회원 탈퇴: members.json에서 삭제 후 pack. 코드 재발급: codes.json에서 해당 줄 삭제 후 pack.
-// 작업폴더: members.json, key.json, codes.json(없는 회원은 자동 발급), photos/<id>.jpg, photos/spouse_<id>.jpg
+// 명부에 없는 관리자: accounts.json에 [{id:'admin1', name, b:'YYYY.M.D', admin:true}] 형식으로 추가 후 pack.
+// 작업폴더: members.json, accounts.json(선택), key.json, codes.json(없는 회원은 자동 발급), photos/<id>.jpg, photos/spouse_<id>.jpg
 import { webcrypto as wc, randomInt, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,10 +28,13 @@ async function derive(birth, code, salt, iterations) {
 async function pack(dir) {
   if (!path.relative(ROOT, path.resolve(dir)).startsWith('..')) throw new Error('작업폴더는 저장소 밖에 두어야 합니다');
   const members = JSON.parse(fs.readFileSync(path.join(dir, 'members.json'), 'utf8'));
+  const accFile = path.join(dir, 'accounts.json');
+  const accounts = fs.existsSync(accFile) ? JSON.parse(fs.readFileSync(accFile, 'utf8')) : [];
+  const users = [...members, ...accounts];
   const codesFile = path.join(dir, 'codes.json');
   const codes = fs.existsSync(codesFile) ? JSON.parse(fs.readFileSync(codesFile, 'utf8')) : {};
-  for (const id of Object.keys(codes)) if (!members.some(m => String(m.id) === id)) delete codes[id];
-  for (const m of members) if (birth8(m.b) && !codes[m.id]) codes[m.id] = String(randomInt(0, 1e12)).padStart(12, '0');
+  for (const id of Object.keys(codes)) if (!users.some(m => String(m.id) === id)) delete codes[id];
+  for (const m of users) if (birth8(m.b) && !codes[m.id]) codes[m.id] = String(randomInt(0, 1e12)).padStart(12, '0');
   fs.writeFileSync(codesFile, JSON.stringify(codes, null, 1));
 
   const photos = {};
@@ -44,14 +48,14 @@ async function pack(dir) {
   fs.mkdirSync(path.dirname(BIN), { recursive: true });
   fs.writeFileSync(BIN, await seal(await aes(dek), Buffer.from(JSON.stringify({ members: members.map(({ admin, ...m }) => m), photos }))));
   const slots = [];
-  for (const m of members) {
+  for (const m of users) {
     if (!codes[m.id]) continue;
-    const s = JSON.stringify({ k: b64(dek), id: m.id, ...(m.admin ? { admin: true, vk: b64(vk) } : {}) });
+    const s = JSON.stringify({ k: b64(dek), id: m.id, ...(accounts.includes(m) ? { name: m.name } : {}), ...(m.admin ? { admin: true, vk: b64(vk) } : {}) });
     if (s.length > SLOT_LEN) throw new Error('slot too long');
     slots.push(b64(await seal(await derive(birth8(m.b), codes[m.id], salt, ITER), Buffer.from(s.padEnd(SLOT_LEN)))));
   }
   slots.sort();
-  const vault = b64(await seal(await aes(vk), Buffer.from(JSON.stringify({ codes, admins: members.filter(m => m.admin).map(m => m.id) }))));
+  const vault = b64(await seal(await aes(vk), Buffer.from(JSON.stringify({ codes, accounts, admins: members.filter(m => m.admin).map(m => m.id) }))));
   fs.writeFileSync(KEYS, JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), slots, vault }));
 
   fs.writeFileSync(keyFile, JSON.stringify({ dek: b64(dek), codes }));
@@ -78,6 +82,7 @@ async function unpack(dir, birth, code) {
   const v = JSON.parse(await open(await aes(Buffer.from(slot.vk, 'base64')), Buffer.from(K.vault, 'base64')));
   fs.mkdirSync(path.join(dir, 'photos'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'members.json'), JSON.stringify(d.members.map(m => v.admins.includes(m.id) ? { ...m, admin: true } : m), null, 1));
+  fs.writeFileSync(path.join(dir, 'accounts.json'), JSON.stringify(v.accounts || [], null, 1));
   fs.writeFileSync(path.join(dir, 'codes.json'), JSON.stringify(v.codes, null, 1));
   fs.writeFileSync(path.join(dir, 'key.json'), JSON.stringify({ dek: slot.k, codes: v.codes }));
   for (const [id, b] of Object.entries(d.photos)) fs.writeFileSync(path.join(dir, 'photos', id + '.jpg'), Buffer.from(b, 'base64'));
