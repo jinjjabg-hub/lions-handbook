@@ -9,7 +9,6 @@ const ASSETS = [
   '/lions-handbook/fonts/Paperlogy-7Bold.woff2',
   '/lions-handbook/fonts/Paperlogy-8ExtraBold.woff2',
   '/lions-handbook/fonts/material-symbols-lions.woff2',
-  '/lions-handbook/data/keys.json',
   '/lions-handbook/data/handbook.bin'
 ];
 

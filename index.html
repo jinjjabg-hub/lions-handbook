@@ -292,6 +292,7 @@ const firebaseConfig = {
   appId: "1:743187996922:web:5c05b0ed8ead4d37922943"
 };
 firebase.initializeApp(firebaseConfig);
+const ADMIN_EMAIL = 'admin@' + firebaseConfig.authDomain;
 const auth = firebase.auth();
 const db = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
@@ -410,18 +411,22 @@ async function unlockData(keyB64) {
   CLOUD.keys = await Promise.all((data.cloud || []).map(k => aesKey(fromB64(k))));
 }
 
-// 생년월일 + 로그인 코드로 회원별 잠금을 풀어 세션 정보를 얻는다. 틀리면 null.
-async function openSlot(birth, code) {
-  const res = await fetch('data/keys.json');
-  if (!res.ok) throw new Error('network');
-  const K = await res.json();
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(birth + ':' + code), 'PBKDF2', false, ['deriveBits']);
-  const key = await aesKey(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: fromB64(K.salt), iterations: K.iter }, base, 256));
-  for (const s of K.slots) {
-    let slot;
-    try { slot = JSON.parse(await aesOpen(key, fromB64(s))); } catch(e) { continue; }
-    if (slot.vk && K.cloud) slot.cloud = JSON.parse(await aesOpen(await aesKey(fromB64(slot.vk)), fromB64(K.cloud)));
-    return slot;
+// 회원마다 Firebase 로그인 계정이 하나씩 있고, 명부를 여는 키는 본인 계정의 프로필에만 들어 있다.
+// 번호 확인을 Firebase가 하므로 여러 번 틀리면 자동으로 막힌다. 계정 이름 규칙은 tools/handbook.mjs와 같아야 한다.
+const last4 = f => (f || '').replace(/\D/g,'').slice(-4);
+async function loginEmail(birth, n) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lions:' + birth + ':' + n)));
+  return [...h.subarray(0,16)].map(x => x.toString(16).padStart(2,'0')).join('') + '@' + firebaseConfig.authDomain;
+}
+// 생일이 같은 회원이 있을 수 있어 두 자리까지 찾아본다. 맞는 계정이 없으면 null
+async function findLogin(a, birth, pin) {
+  for (const n of [0, 1]) {
+    try {
+      const { user } = await a.signInWithEmailAndPassword(await loginEmail(birth, n), birth + pin);
+      return { user, slot: JSON.parse(user.displayName) };
+    } catch(e) {
+      if (!/invalid-credential|user-not-found|wrong-password|invalid-login/.test(e.code || '')) throw e;
+    }
   }
   return null;
 }
@@ -490,7 +495,7 @@ function showMyInfo() {
       </div>
     </div>
     <div style="margin:16px;padding:12px 14px;background:var(--paper-d);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7">
-      로그인 코드를 잊었거나 다른 사람에게 알려졌다면 <b style="color:var(--ink)">사무국</b>에 새 코드를 요청하세요.
+      휴대폰 번호가 바뀌면 <b style="color:var(--ink)">사무국</b>에 알려주세요. 로그인 번호도 새 번호로 바뀝니다.
     </div>
   </div>`;
 }
@@ -528,10 +533,10 @@ function showLoginScreen() {
         />
       </div>
       <div style="margin-bottom:24px">
-        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">로그인 코드 (숫자 12자리)</label>
-        <input id="login-pw" type="tel" placeholder="0000-0000-0000" maxlength="14" autocomplete="off"
+        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">휴대폰 번호 뒤 4자리</label>
+        <input id="login-pw" type="tel" placeholder="예: 1234" maxlength="4" autocomplete="off"
           style="width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;outline:none;letter-spacing:2px"
-          oninput="this.value=this.value.replace(/\\D/g,'').slice(0,12).replace(/(\\d{4})(?=\\d)/g,'$1-')"
+          oninput="this.value=this.value.replace(/\\D/g,'')"
           onkeydown="if(event.key==='Enter')tryLogin()"
         />
       </div>
@@ -539,12 +544,12 @@ function showLoginScreen() {
         회원수첩 열기
       </button>
       <div id="login-err" style="text-align:center;color:#ff8080;font-size:13px;margin-top:12px;display:none">
-        생년월일 또는 로그인 코드가 맞지 않습니다
+        생년월일 또는 전화번호가 맞지 않습니다
       </div>
     </div>
     <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,.4);text-align:center;line-height:1.8">
-      로그인 코드는 회원별로 따로 발급됩니다<br>
-      코드 문의: 클럽 사무국 (051) 634-7288
+      한 번 로그인하면 다음부터는 바로 열립니다<br>
+      로그인 문의: 클럽 사무국 (051) 634-7288
     </div>
   </div>`;
   el.style.display = 'block';
@@ -552,7 +557,7 @@ function showLoginScreen() {
 
 async function tryLogin() {
   const birth = document.getElementById('login-id').value.replace(/\D/g,'');
-  const code = document.getElementById('login-pw').value.replace(/\D/g,'');
+  const pin = document.getElementById('login-pw').value.replace(/\D/g,'');
   const errEl = document.getElementById('login-err');
   const loginBtn = document.getElementById('login-btn');
   const fail = msg => {
@@ -562,26 +567,28 @@ async function tryLogin() {
     loginBtn.textContent = '회원수첩 열기';
   };
   if (loginBtn.disabled) return;
-  if (birth.length !== 8 || code.length !== 12) {
-    fail('생년월일 8자리와 로그인 코드 12자리를 입력해주세요');
+  if (birth.length !== 8 || pin.length !== 4) {
+    fail('생년월일 8자리와 휴대폰 번호 뒤 4자리를 입력해주세요');
     return;
   }
   errEl.style.display = 'none';
   loginBtn.disabled = true;
   loginBtn.textContent = '확인 중...';
   try {
-    const slot = await openSlot(birth, code);
-    if (!slot) { fail('생년월일 또는 로그인 코드가 맞지 않습니다'); return; }
+    const found = await findLogin(auth, birth, pin);
+    if (!found) { fail('생년월일 또는 전화번호가 맞지 않습니다'); return; }
+    const slot = found.slot;
     await unlockData(slot.k);
     const m = MEMBERS_CLEAN.find(x => x.id === slot.id);
     const u = { id: slot.id, name: m ? m.name : (slot.name || ''), admin: !!slot.admin, key: slot.k };
     localStorage.setItem('lions_user', JSON.stringify(u));
     setSession(u);
-    // 관리자는 저장 권한도 함께 연결한다. 실패해도 열람은 할 수 있다
-    if (slot.cloud) await auth.signInWithEmailAndPassword(slot.cloud.email, slot.cloud.pw).catch(()=>{});
+    // 관리자는 저장 권한이 있는 계정으로 바꿔 연결한다. 일반 회원은 열람만 하므로 연결을 끊는다
+    if (slot.pw) await auth.signInWithEmailAndPassword(ADMIN_EMAIL, slot.pw).catch(()=>{});
+    else await auth.signOut().catch(()=>{});
     onLoginSuccess();
   } catch(e) {
-    fail('연결에 문제가 있습니다. 잠시 후 다시 시도해주세요');
+    fail(e.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해주세요' : '연결에 문제가 있습니다. 잠시 후 다시 시도해주세요');
   }
 }
 
@@ -720,6 +727,33 @@ function saveMemberPatch(id, patch) {
   return cloudPut('members', id, next);
 }
 
+// 회원의 생년월일·전화번호가 바뀌면 로그인 계정도 맞춘다 (after가 {}이면 삭제).
+// 관리자 본인의 로그인은 그대로 두도록 별도 연결(login)을 쓴다
+async function syncLogin(id, before, after) {
+  const cred = m => { const b = parseBirth(m.b), p = last4(m.f); return b.length === 8 && p.length === 4 ? { b, p } : null; };
+  const was = cred(before), now = cred(after);
+  if (was && now && was.b === now.b && was.p === now.p) return;
+  const a = (firebase.apps.find(x => x.name === 'login') || firebase.initializeApp(firebaseConfig, 'login')).auth();
+  try {
+    await a.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    let old = was && await findLogin(a, was.b, was.p);
+    if (old && old.slot.id !== id) old = null;
+    if (now) {
+      const profile = old ? old.user.displayName : JSON.stringify({ k: currentUser.key, id });
+      let made;
+      for (const n of [0, 1]) {
+        try { made = await a.createUserWithEmailAndPassword(await loginEmail(now.b, n), now.b + now.p); break; }
+        catch(e) { if (e.code !== 'auth/email-already-in-use') throw e; }
+      }
+      if (!made) throw new Error('duplicate');
+      await made.user.updateProfile({ displayName: profile });
+    }
+    if (old) await old.user.delete();
+  } catch(e) {
+    throw new Error('내용은 저장됐지만 로그인 정보를 바꾸지 못했습니다');
+  } finally { a.signOut().catch(()=>{}); }
+}
+
 // 웹 주소를 정리한다. 주소가 아니면 예외
 function webUrl(v) {
   if (!v) return '';
@@ -780,16 +814,18 @@ async function saveNewMember() {
   if (!name || !b || !f) { showToast('이름, 생년월일, 휴대폰은 필수입니다'); return; }
   const birth = parseBirth(b);
   if (birth.length !== 8) { showToast('생년월일 형식을 확인해주세요 (예: 1990.1.1)'); return; }
+  if (last4(f).length !== 4) { showToast('휴대폰 번호를 확인해주세요'); return; }
   if (MEMBERS_CLEAN.some(m => m.name === name && parseBirth(m.b) === birth)) { showToast('이미 등록된 회원입니다'); return; }
   const btn = document.querySelector('[onclick="saveNewMember()"]');
   if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
   try {
     // 원래 명부의 번호와 겹치지 않게 1000번부터 쓴다
     const id = Math.max(999, ...Object.keys(CLOUD.data.members || {}).map(Number)) + 1;
-    const role = g('new-role') || '회원';
+    const role = g('new-role') || '회원', bDot = [birth.slice(0,4), +birth.slice(4,6), +birth.slice(6)].join('.');
     await cloudPut('members', id, { name, role, status: role, group: '일반', co: g('new-co'), coAddr: g('new-coAddr'),
-      f, b: [birth.slice(0,4), +birth.slice(4,6), +birth.slice(6)].join('.'), spouse: g('new-spouse'), j: g('new-j') });
-    showToast(name + ' 회원이 등록됐습니다. 로그인 코드는 따로 발급해야 합니다');
+      f, b: bDot, spouse: g('new-spouse'), j: g('new-j') });
+    await syncLogin(id, {}, { b: bDot, f });
+    showToast(name + ' 회원이 등록됐습니다. 바로 로그인할 수 있습니다');
     setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
   } catch(e) {
     showToast('등록 실패: ' + e.message);
@@ -825,6 +861,7 @@ async function saveGalleryEntry() {
 async function restoreMember(id, btn) {
   try {
     await saveMemberPatch(+id, { left: '' });
+    await syncLogin(+id, {}, rawMember(+id));
     showToast('복귀 처리됐습니다');
     const s = btn.closest('.screen');
     showAdminBlockList();
@@ -2756,7 +2793,7 @@ function renderAdminPage(el) {
     </div>
 
     <div style="margin:16px;padding:12px 16px;background:var(--paper-d);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7">
-      <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>신규 회원의 로그인 코드 발급과 코드 재발급은 따로 요청해야 합니다.
+      <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>로그인은 생년월일과 휴대폰 뒤 4자리입니다. 여기서 번호를 바꾸면 로그인도 바뀝니다.
     </div>
   </div>`;
 }
@@ -2846,9 +2883,10 @@ async function saveAdminEdit(id) {
     const patch = { dicaUrl: webUrl(g('dica')) };
     ['name','role','group','co','coAddr','f','b','j','spouse','bizImg','bizText'].forEach(k => { patch[k] = g(k); });
     // 카드에 보이는 직책 문구도 바뀐 직책에 맞춘다
-    const { role = '', status = '' } = rawMember(id);
+    const before = rawMember(id), { role = '', status = '' } = before;
     if (patch.role !== role) patch.status = role && status.includes(role) ? status.replace(role, patch.role) : patch.role;
     await saveMemberPatch(id, patch);
+    await syncLogin(id, before, patch);
     showToast('저장됐습니다');
     setTimeout(() => btn && btn.closest('.screen')?.remove(), 800);
   } catch(e) {
@@ -2862,7 +2900,9 @@ async function blockMember(id, btn) {
   if (!m) return;
   if (currentUser && currentUser.id === id) { showToast('본인은 탈퇴 처리할 수 없습니다'); return; }
   try {
+    const before = rawMember(id);
     await saveMemberPatch(id, { left: true });
+    await syncLogin(id, before, {});
     showToast(m.name + ' 탈퇴 처리됐습니다');
     if (btn) setTimeout(() => btn.closest('.screen')?.remove(), 800);
   } catch(e) { showToast('처리 실패: ' + e.message); }
