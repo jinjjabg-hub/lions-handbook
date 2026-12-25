@@ -92,7 +92,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
 .reg-h2{font-size:15px;font-weight:700;color:var(--navy-d);margin:14px 0 6px}
 .search-box{margin:10px 16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:15px;width:calc(100% - 32px);outline:none;color:var(--ink)}
 .search-box:focus{border-color:var(--navy)}
-.highlight{background:#fff3c4;border-radius:2px}
+.highlight{background:#ffe27a;color:inherit;border-radius:2px;padding:0 1px}
+.reg-hit-target{outline:2px solid var(--gold);outline-offset:6px;border-radius:4px}
+.reg-count{padding:14px 16px 6px;font-size:13px;color:var(--muted);font-weight:600}
+.reg-hit{display:block;width:calc(100% - 32px);margin:0 16px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.reg-hit-where{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.reg-hit-text{font-size:14.5px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.reg-back{position:sticky;top:0;z-index:2;display:block;width:100%;padding:12px 16px;border:none;border-bottom:1px solid var(--line);background:var(--paper-d);color:var(--navy);font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
 
 /* 연혁 */
 .year-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 16px 10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
@@ -1969,8 +1975,10 @@ const REGS = {
 
 let currentRegTab = '윤리강령';
 
+const REG_TABS = ['윤리강령','L.I.O.N.S','라이온스 찬가','클럽 노래','헌장·부칙','문서규정','경조규정','장학규정','지도자수칙','공적심사'];
+
 function renderRules(el) {
-  const tabs = ['윤리강령','L.I.O.N.S','라이온스 찬가','클럽 노래','헌장·부칙','문서규정','경조규정','장학규정','지도자수칙','공적심사'];
+  const tabs = REG_TABS;
   el.innerHTML = `
   <div class="appbar">
     <div>
@@ -1978,30 +1986,184 @@ function renderRules(el) {
       <div class="appbar-sub">부산라이온스클럽</div>
     </div>
   </div>
-  <input id="reg-search" class="search-box" placeholder="규정 내 검색..." oninput="searchReg(this.value)" autocomplete="off" style="margin-top:10px"/>
+  <input id="reg-search" class="search-box" type="search" enterkeyhint="search" placeholder="전체 규정에서 단어 검색" onkeydown="if(event.key==='Enter')this.blur()" oninput="searchReg(this.value)" autocomplete="off" style="margin-top:10px"/>
   <div class="tab-row" id="reg-tabrow">
     ${tabs.map(t=>`<button class="reg-tab${t===currentRegTab?' active':''}" onclick="switchRegTab('${t}')" id="rtab-${t.replace(/[^a-zA-Z가-힣]/g,'_')}">${t}</button>`).join('')}
   </div>
   <div id="reg-body" class="scroll">${REGS[currentRegTab]}</div>`;
 }
 
+function setRegTabActive(t) {
+  document.querySelectorAll('.reg-tab').forEach(b => b.classList.toggle('active', b.textContent === t));
+}
+
 function switchRegTab(t) {
   currentRegTab = t;
-  document.querySelectorAll('.reg-tab').forEach(b => b.classList.remove('active'));
-  const safe = t.replace(/[^a-zA-Z가-힣]/g,'_');
-  const btn = document.getElementById('rtab-'+safe);
-  if (btn) btn.classList.add('active');
-  document.getElementById('reg-body').innerHTML = REGS[t];
+  setRegTabActive(t);
+  const body = document.getElementById('reg-body');
+  body.innerHTML = REGS[t];
+  body.scrollTop = 0;
   document.getElementById('reg-search').value = '';
 }
 
+// ----- 규정 전체 검색 -----
+// 띄어쓰기 = 모든 단어가 들어 있는 조항만. 3글자 이상은 "회원자격"으로 "회원 자격"도 찾는다.
+const REG_SKIP = /[\s·.,'"“”‘’]/;
+let _regIndex = null;
+let _regScroll = 0;
+
+// 검색 단위가 되는 가장 안쪽 문단들 (목록·표의 한 줄, 조항 하나)
+function regBlocks(root) {
+  const sel = 'p,li,tr,div';
+  return [...root.querySelectorAll(sel)].filter(e =>
+    !e.querySelector(sel) || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()));
+}
+
+// 글자마다 원래 위치를 기억해 두어 굵은 글씨 등으로 나뉜 단어도 찾고 표시한다
+function regChars(el) {
+  const out = [];
+  (function walk(n) {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) for (let i = 0; i < c.data.length; i++) out.push({ ch: c.data[i].toLowerCase(), n: c, i });
+      else if (c.nodeName === 'BR' || c.nodeName === 'TD') { out.push({ ch: ' ' }); walk(c); }
+      else walk(c);
+    }
+  })(el);
+  return out;
+}
+const regTight = str => [...str].filter(c => !REG_SKIP.test(c)).join('');
+
+function regIndex() {
+  if (_regIndex) return _regIndex;
+  _regIndex = [];
+  REG_TABS.forEach(tab => {
+    const root = document.createElement('div');
+    root.innerHTML = REGS[tab];
+    let head = '';
+    regBlocks(root).forEach((el, no) => {
+      const text = regChars(el).map(c => c.n ? c.n.data[c.i] : ' ').join('').replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      const isHead = /reg-h[12]/.test(el.className);
+      if (isHead) head = text;
+      const b = el.firstElementChild;
+      const title = !isHead && b && b.nodeName === 'B' && /^제\s*\d+\s*조/.test(b.textContent) ? b.textContent.trim() : '';
+      const low = text.toLowerCase(), ctx = (tab + ' ' + head).toLowerCase();
+      _regIndex.push({ tab, no, head: isHead ? '' : head, title, text, low, tight: regTight(low), ctx, ctxTight: regTight(ctx) });
+    });
+  });
+  return _regIndex;
+}
+
+function regTerms(q) {
+  return [...new Set(q.toLowerCase().split(/\s+/).filter(Boolean))].map(w => {
+    const tight = regTight(w);
+    const loose = !!tight && (tight.length >= 3 || !regIndex().some(u => u.low.includes(w)));
+    return { w: loose ? tight : w, loose };
+  });
+}
+const regHas = (t, low, tight) => (t.loose ? tight : low).includes(t.w);
+
+function regFind(terms) {
+  const own = u => terms.filter(t => regHas(t, u.low, u.tight)).length;
+  const all = regIndex().filter(u => own(u) && terms.every(t => regHas(t, u.low, u.tight) || regHas(t, u.ctx, u.ctxTight)));
+  if (all.length || terms.length < 2) return { hits: all, partial: false };
+  return { hits: regIndex().filter(own).sort((a, b) => own(b) - own(a)), partial: true };
+}
+
+function regMark(el, terms) {
+  const chars = regChars(el), on = new Set();
+  terms.forEach(t => {
+    const list = t.loose ? chars.filter(c => !REG_SKIP.test(c.ch)) : chars;
+    const str = list.map(c => c.ch).join('');
+    for (let p = str.indexOf(t.w); p >= 0; p = str.indexOf(t.w, p + t.w.length))
+      for (let k = p; k < p + t.w.length; k++) if (list[k].n) on.add(list[k]);
+  });
+  const byNode = new Map();
+  chars.forEach(c => { if (on.has(c)) (byNode.get(c.n) || byNode.set(c.n, []).get(c.n)).push(c.i); });
+  byNode.forEach((idx, node) => {
+    const runs = [];
+    idx.forEach(i => { const r = runs[runs.length-1]; if (r && r[1] === i) r[1]++; else runs.push([i, i + 1]); });
+    runs.reverse().forEach(([a, b]) => {
+      const hit = node.splitText(a);
+      hit.splitText(b - a);
+      const m = document.createElement('mark');
+      m.className = 'highlight';
+      hit.replaceWith(m);
+      m.appendChild(hit);
+    });
+  });
+}
+
+function regSnippet(u, terms) {
+  let at = -1;
+  const lead = u.title ? u.title.length : 0;
+  for (const t of terms) {
+    let p;
+    if (t.loose) {
+      const map = [...u.low].map((c, i) => [c, i]).filter(x => !REG_SKIP.test(x[0]));
+      const str = map.map(x => x[0]).join('');
+      const k = str.indexOf(t.w);
+      p = k < 0 ? -1 : map[k][1];
+    } else {
+      p = u.low.indexOf(t.w, lead);
+      if (p < 0) p = u.low.indexOf(t.w);
+    }
+    if (p >= 0 && (at < 0 || p < at)) at = p;
+  }
+  const a = at < 45 ? 0 : at - 30, b = Math.min(u.text.length, a + 120);
+  return (a ? '…' : '') + u.text.slice(a, b) + (b < u.text.length ? '…' : '');
+}
+
 function searchReg(q) {
-  const kw = q.trim();
   const body = document.getElementById('reg-body');
-  if (!kw) { body.innerHTML = REGS[currentRegTab]; return; }
-  let html = REGS[currentRegTab];
-  const re = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
-  body.innerHTML = html.replace(re, m => `<mark class="highlight">${m}</mark>`);
+  const kw = q.trim();
+  if (!kw) { setRegTabActive(currentRegTab); body.innerHTML = REGS[currentRegTab]; body.scrollTop = 0; return; }
+  const terms = regTerms(kw), { hits, partial } = regFind(terms);
+  setRegTabActive('');
+  body.innerHTML = '';
+  body.scrollTop = 0;
+  const count = document.createElement('div');
+  count.className = 'reg-count';
+  count.textContent = !hits.length ? `'${kw}' 검색 결과가 없습니다`
+    : partial ? `모든 단어가 함께 있는 조항이 없어, 일부 단어가 있는 ${hits.length}곳을 보여드립니다`
+    : `전체 규정에서 ${hits.length}곳을 찾았습니다`;
+  body.appendChild(count);
+  hits.forEach(u => {
+    const btn = document.createElement('button');
+    btn.className = 'reg-hit';
+    const where = document.createElement('div');
+    where.className = 'reg-hit-where';
+    where.textContent = [u.tab, u.title || u.head].filter(Boolean).join(' › ');
+    const text = document.createElement('div');
+    text.className = 'reg-hit-text';
+    text.textContent = regSnippet(u, terms);
+    regMark(text, terms);
+    btn.append(where, text);
+    btn.onclick = () => openRegHit(u, terms);
+    body.appendChild(btn);
+  });
+}
+
+function openRegHit(u, terms) {
+  const body = document.getElementById('reg-body'), input = document.getElementById('reg-search');
+  input.blur();
+  _regScroll = body.scrollTop;
+  currentRegTab = u.tab;
+  setRegTabActive(u.tab);
+  body.innerHTML = REGS[u.tab];
+  const blocks = regBlocks(body), target = blocks[u.no];
+  blocks.forEach(b => regMark(b, terms));
+  const back = document.createElement('button');
+  back.className = 'reg-back';
+  back.textContent = '← 검색 결과로 돌아가기';
+  back.onclick = () => { searchReg(input.value); body.scrollTop = _regScroll; };
+  body.prepend(back);
+  target.classList.add('reg-hit-target');
+  const mark = target.querySelector('mark') || target;
+  const top = el => el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+  // 조항 제목부터 보이게 하되, 긴 조항이면 찾은 단어가 화면에 들어오게 한다
+  const start = top(target) - 64, word = top(mark);
+  body.scrollTop = word - start > body.clientHeight * .7 ? word - body.clientHeight * .35 : start;
 }
 
 // ===== 연혁 =====
