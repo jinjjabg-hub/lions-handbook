@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>부산라이온스클럽 디지털 회원수첩</title>
+<meta name="description" content="국제라이온스협회 355-A지구"/>
+<meta property="og:title" content="부산라이온스클럽 디지털 회원수첩"/>
+<meta property="og:description" content="국제라이온스협회 355-A지구"/>
+<meta property="og:image" content="https://jinjjabg-hub.github.io/lions-handbook/photo/og_image.jpg"/>
+<meta property="og:url" content="https://jinjjabg-hub.github.io/lions-handbook/"/>
+<meta property="og:type" content="website"/>
+<link rel="manifest" href="manifest.json"/>
+<style>
+:root{
+  --navy:#1a3a6b;--navy-d:#142d52;--gold:#f0c040;--gold-l:#f7e6ad;--gold-d:#b88a1e;
+  --paper:#f4efe3;--paper-d:#ebe3d2;--card:#fffdf8;--ink:#23262b;--muted:#6a6d75;--line:#e3dccb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sans-serif;background:#1a1e25;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+#app{width:min(412px,100vw);height:min(892px,100vh);background:var(--paper);border-radius:min(46px,0px);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 11px #0c0f14}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);animation:fadeUp .25s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* 공통 */
+.appbar{background:var(--navy);padding:14px 16px;flex-shrink:0;display:flex;align-items:center;gap:10px}
+.appbar-back{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.appbar-title{color:#fff;font-size:17px;font-weight:700;flex:1}
+.appbar-sub{color:rgba(255,255,255,.65);font-size:12px;margin-top:1px}
+.section-label{padding:14px 20px 6px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px 14px;overflow:hidden}
+.row{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);gap:12px}
+.row:last-child{border-bottom:none}
+.row-label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.row-val{font-size:14px;color:var(--ink);font-weight:500;word-break:keep-all;line-height:1.4}
+.btn-primary{width:100%;min-height:56px;border-radius:14px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-gold{background:var(--gold);color:var(--navy-d)}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-exec{background:rgba(240,192,64,.18);color:var(--gold-d)}
+.badge-status{background:rgba(26,58,107,.1);color:var(--navy)}
+
+/* 탭바 */
+#tabbar{background:#fff;border-top:1px solid var(--line);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
+.tab-btn{flex:1;padding:6px 2px 4px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;font-weight:600;color:var(--muted);transition:color .15s;min-width:0;overflow:hidden;white-space:nowrap}
+.tab-btn.active{color:var(--navy)}
+.tab-btn svg{transition:transform .15s}
+.tab-btn.active svg{transform:scale(1.12)}
+
+/* 표지 */
+#cover{background:radial-gradient(130% 90% at 50% 8%,#21477f,#0d1f3d);color:#fff;align-items:center;justify-content:space-between;padding:0;text-align:center;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
+.cover-frame{position:absolute;inset:16px;border:1.5px solid rgba(240,192,64,.5);border-radius:22px;pointer-events:none}
+.cover-frame2{position:absolute;inset:22px;border:1px solid rgba(240,192,64,.22);border-radius:17px;pointer-events:none}
+.crest{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a017);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:var(--navy-d);box-shadow:0 0 0 6px rgba(240,192,64,.25),0 8px 28px rgba(0,0,0,.3);letter-spacing:-2px}
+
+/* 회원 행 */
+.member-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;gap:13px;background:none;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line)}
+.member-row:active{background:var(--paper-d)}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2a4d8f,#1a3060);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.avatar.gold{background:linear-gradient(135deg,var(--gold),#d4a017);color:var(--navy-d)}
+.member-name{font-size:17px;font-weight:700;color:var(--ink)}
+.member-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+
+/* 인덱스 사이드바 */
+#index-rail{position:absolute;right:0;top:0;bottom:0;width:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.idx-btn{width:22px;height:20px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:700;color:var(--navy);border-radius:5px;transition:background .1s}
+.idx-btn:active{background:var(--gold);color:var(--navy-d)}
+.idx-btn.disabled{color:#ccc;cursor:default}
+
+/* 회원카드 */
+.card-hero{background:linear-gradient(135deg,#1c3e72,#0e2140);padding:24px 20px 20px;color:#fff;display:flex;align-items:center;gap:16px}
+.avatar-lg{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a017);color:var(--navy-d);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-name{font-size:24px;font-weight:800;letter-spacing:.5px}
+.card-rom{font-size:12px;color:rgba(247,230,173,.8);margin-top:4px}
+.card-role-badge{display:inline-block;padding:4px 12px;border-radius:20px;background:rgba(240,192,64,.2);border:1px solid rgba(240,192,64,.4);font-size:13px;font-weight:700;color:var(--gold);margin-top:8px}
+
+/* 집행부 */
+.exec-chief{background:var(--card);border:2px solid var(--navy);border-radius:16px;margin:0 16px 10px;padding:16px;display:flex;align-items:center;gap:14px}
+.exec-row{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 16px 8px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 8px}
+.exec-mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.exec-mini-role{font-size:11px;color:var(--muted);margin-bottom:3px}
+.exec-mini-name{font-size:15px;font-weight:700;color:var(--ink)}
+
+/* 헌장 */
+.tab-row{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--line);background:var(--card);flex-shrink:0}
+.reg-tab{width:20%;padding:9px 4px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;border:none;border-bottom:2px solid transparent;background:none;cursor:pointer;text-align:center;box-sizing:border-box}
+.reg-tab.active{color:var(--navy);border-bottom-color:var(--navy);background:rgba(26,58,107,.05)}
+.reg-content{padding:16px 20px;line-height:1.85;font-size:14px;color:var(--ink)}
+.reg-h1{font-size:18px;font-weight:800;color:var(--navy);margin:20px 0 8px;font-family:Georgia,serif}
+.reg-h2{font-size:15px;font-weight:700;color:var(--navy-d);margin:14px 0 6px}
+.search-box{margin:10px 16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:15px;width:calc(100% - 32px);outline:none;color:var(--ink)}
+.search-box:focus{border-color:var(--navy)}
+.highlight{background:#fff3c4;border-radius:2px}
+
+/* 연혁 */
+.year-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 16px 10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.year-card.current{border:2px solid var(--navy)}
+.year-badge-current{background:var(--navy);color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.year-badge-past{background:var(--paper-d);color:var(--muted);padding:3px 10px;border-radius:20px;font-size:11px}
+
+/* 토스트 */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(14,33,64,.94);color:#fff;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:999;display:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+</head>
+<body>
+<!-- 로그인 유지: 저장된 세션 키가 있으면 표지를 건너뜀 (복호화는 아래 본문에서) -->
+<script>
+(function() {
+  try {
+    const u = JSON.parse(localStorage.getItem('lions_user') || 'null');
+    if (u && u.key && u.id && u.name) window._savedUser = u;
+    else localStorage.removeItem('lions_user');
+  } catch(e) {}
+})();
+</script>
+<div id="app"><div id="login-screen" style="display:none;position:fixed;inset:0;z-index:9999;background:#0d1f3d"></div>
+
+  <!-- 표지 -->
+  <div id="cover">
+    <div class="cover-frame"></div>
+    <div class="cover-frame2"></div>
+    <div style="padding-top:56px">
+      <div style="font-size:12px;letter-spacing:3px;color:var(--gold-l);font-weight:600">국제라이온스협회 355-A지구</div>
+      <div style="width:36px;height:1px;background:var(--gold);margin:12px auto 0;opacity:.7"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <img src="photo/lions_logo_transparent.png" style="width:160px;height:160px;object-fit:contain;margin:0 auto 16px;display:block" onerror="this.style.display='none'">
+      <div style="text-align:center">
+        <h1 style="font-size:30px;font-weight:800;letter-spacing:1px">부산라이온스클럽</h1>
+        <div style="font-size:13px;letter-spacing:4px;color:var(--gold-l);margin-top:10px;font-weight:500">BUSAN LIONS CLUB</div>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:9px 20px;border-radius:30px;background:rgba(240,192,64,.13);border:1px solid rgba(240,192,64,.4)">
+        <span style="font-size:15px;color:var(--gold);font-weight:700">제67대</span>
+        <span style="width:5px;height:5px;border-radius:5px;background:var(--gold)"></span>
+        <span style="font-size:15px;color:#fff;font-weight:700">2026 – 2027</span>
+      </div>
+    </div>
+    <div style="width:100%;padding:0 28px 44px">
+      <div style="font-size:14px;letter-spacing:7px;color:var(--gold-l);margin-bottom:24px;font-weight:500;text-align:center">WE&nbsp;&nbsp;SERVE</div>
+      <button class="btn-primary btn-gold" onclick="startApp()" style="font-size:18px">
+        회원수첩 펼치기
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button onclick="startGuest()" style="width:100%;margin-top:12px;padding:13px;background:transparent;border:1.5px solid rgba(240,192,64,.4);border-radius:14px;color:rgba(247,230,173,.7);font-size:15px;font-weight:600;cursor:pointer;letter-spacing:1px">
+        게스트로 둘러보기
+      </button>
+      <div style="font-size:11px;color:rgba(247,230,173,.5);margin-top:14px;text-align:center;letter-spacing:1px">No. 025769 · 조직총회 1960. 6. 18</div>
+    </div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <div id="main" style="display:none;flex:1;position:relative;overflow:hidden;flex-direction:column">
+    <div id="screens" style="flex:1;position:relative;overflow:hidden"></div>
+    <div id="tabbar">
+      <button class="tab-btn active" onclick="showTab('home')" id="tab-home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        홈
+      </button>
+      <button class="tab-btn" onclick="showTab('exec')" id="tab-exec">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+        집행부
+      </button>
+      <button class="tab-btn" onclick="showTab('members')" id="tab-members">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="2"/><path d="M3 21v-1a6 6 0 0112 0v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="8" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M21 21v-1a4 4 0 00-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        회원
+      </button>
+      <button class="tab-btn" onclick="showTab('rules')" id="tab-rules">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        규정
+      </button>
+      <button class="tab-btn" onclick="showTab('history')" id="tab-history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        연혁
+      </button>
+      <button class="tab-btn" onclick="showTab('news')" id="tab-news">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        소식
+      </button>
+      <button class="tab-btn" onclick="showTab('gallery')" id="tab-gallery">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        갤러리
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== Firebase 초기화 =====
+const firebaseConfig = {
+  apiKey: "AIzaSyAZoWSGSA81daZydNgzegct2aaeFbDajr0",
+  authDomain: "mandu-e7c3c.firebaseapp.com",
+  projectId: "mandu-e7c3c",
+  storageBucket: "mandu-e7c3c.firebasestorage.app",
+  messagingSenderId: "196338490174",
+  appId: "1:196338490174:web:78dc77e684945aca362a6f"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+const _unsubs = {};
+
+// ===== 데이터 =====
+const CLUB = {
+  name:'부산라이온스클럽', en:'BUSAN LIONS CLUB', district:'국제라이온스협회 355-A지구',
+  no:'No. 025769', term:'2026 – 2027', gen:'제67대', genNo:67, president:'김근우', presidentId:4,
+  founded:'1960년 6월 18일', charter:'1960년 9월 24일',
+  board:'매월 3일', monthly:'매월 18일',
+  addr:'부산광역시 중구 중앙대로 124, 4층 (중앙동 4가, 부산라이온스 빌딩)', zip:'48937',
+  tel:'(051) 634-7288', fax:'(051) 645-0882', email:'lcbusan@hanmail.net',
+  bank:'부산은행 101-2012-6795-02', bankHolder:'예금주: 부산라이온스클럽 김근우',
+  intlPresident:'마크 S. 라이언 (미국)', intlTheme:'봉사, 우리의 뿌리 · Rooted in service!',
+  governor:'이숙희 (부산 삼미L.C)', governorTheme:'지속가능한 사랑, 이어지는 봉사! · Sustainable Love, Continuous Service!',
+  presidentGuide:'웃으며 봉사하고, 즐기며 성장하는 라이온!'
+};
+
+// 누구나 볼 수 있는 항목(이름·직책)만 둔다. 나머지는 data/handbook.bin에 암호화되어 있으며
+// tools/handbook.mjs pack 이 아래 목록을 자동으로 다시 쓴다.
+const MEMBERS_PUBLIC = [
+  {id:10,name:"이화준",role:"전회장",group:"전회장",status:"평생회원, 제36대 회장, 우대회원"},
+  {id:11,name:"황상영",role:"전회장 이사",group:"전회장",status:"평생회원, 제35대 회장, 이사"},
+  {id:12,name:"안태봉",role:"전회장",group:"전회장",status:"평생회원, 제41대 회장, 우대회원"},
+  {id:13,name:"김영기",role:"고문",group:"고문",status:"평생회원, 고문"},
+  {id:14,name:"이상영",role:"의전교육분과위원장",group:"분과위원장",status:"평생회원, 제38대 회장, 이사"},
+  {id:15,name:"양한조",role:"전회장 이사",group:"전회장",status:"평생회원, 제43대 회장, 장학회 회장, 이사"},
+  {id:16,name:"김학천",role:"전회장",group:"전회장",status:"평생회원, 제48대 회장"},
+  {id:17,name:"박호석",role:"감사",group:"감사",status:"평생회원, 감사"},
+  {id:18,name:"박시윤",role:"시력보존분과위원장",group:"분과위원장",status:"평생회원, 제49대 회장, 시력보존분과위원장, 이사"},
+  {id:19,name:"송우근",role:"회원",group:"일반",status:"평생회원"},
+  {id:20,name:"윤철수",role:"전회장",group:"전회장",status:"평생회원, 제46대 회장, 우대회원"},
+  {id:21,name:"박동철",role:"회원",group:"일반",status:"평생회원"},
+  {id:22,name:"박재민",role:"전회장",group:"전회장",status:"평생회원, 제47대 회장"},
+  {id:23,name:"정종국",role:"전회장 이사",group:"전회장",status:"평생회원, 제51대 회장, 이사"},
+  {id:24,name:"이장우",role:"전회장 이사",group:"전회장",status:"평생회원, 제53대 회장, 이사"},
+  {id:25,name:"이동철",role:"이사",group:"이사",status:"평생회원, 이사"},
+  {id:27,name:"신상일",role:"회원",group:"일반",status:"평생회원"},
+  {id:28,name:"김주석",role:"회원",group:"일반",status:"평생회원"},
+  {id:29,name:"최상호",role:"이사",group:"이사",status:"평생회원, 이사"},
+  {id:30,name:"신수범",role:"전회장 이사",group:"전회장",status:"평생회원, 제55대 회장, 체육레져분과위원장, 이사"},
+  {id:31,name:"신성수",role:"전회장 이사",group:"전회장",status:"평생회원, 전회장, 이사"},
+  {id:32,name:"김형출",role:"전회장 이사",group:"전회장",status:"제58대 회장, 이사"},
+  {id:33,name:"김인식",role:"감사",group:"감사",status:"평생회원, 제61대 회장, 감사"},
+  {id:34,name:"박송근",role:"체육레져분과위원장",group:"분과위원장",status:"제57대 회장, 체육레져분과위원장, 이사"},
+  {id:35,name:"김귀동",role:"전회장",group:"전회장",status:"제60대 회장"},
+  {id:36,name:"양기정",role:"이사",group:"이사",status:"이사"},
+  {id:37,name:"최성두",role:"회원소통분과위원장",group:"분과위원장",status:"평생회원, 제56대 회장, 회원소통분과위원장, 이사"},
+  {id:38,name:"정달근",role:"회원",group:"일반",status:"회원"},
+  {id:39,name:"정세현",role:"경조친선분과위원장",group:"분과위원장",status:"제59대 회장, 경조친선분과위원장, 이사"},
+  {id:40,name:"이기장",role:"이사",group:"이사",status:"이사"},
+  {id:42,name:"이현욱",role:"전회장 이사",group:"전회장",status:"제62대 회장, 이사"},
+  {id:9,name:"임행수",role:"회원",group:"일반",status:"회원"},
+  {id:4,name:"김근우",role:"회장",group:"집행부",status:"제67대 회장"},
+  {id:3,name:"김두석",role:"직전회장",group:"집행부",status:"제66대 회장, 직전회장"},
+  {id:53,name:"김삼대",role:"제1부회장",group:"집행부",status:"제1부회장"},
+  {id:6,name:"박성민",role:"총무",group:"집행부",status:"총무"},
+  {id:61,name:"장무렬",role:"재무",group:"집행부",status:"재무"},
+  {id:60,name:"김영주",role:"부총무",group:"집행부",status:"부총무"},
+  {id:5,name:"양승현",role:"부재무",group:"집행부",status:"부재무"},
+  {id:2,name:"곽대훈",role:"국제친선분과위원장",group:"분과위원장",status:"제64대 회장, 국제친선분과위원장"},
+  {id:1,name:"허광탁",role:"회원확장분과위원장",group:"분과위원장",status:"제65대 회장, 회원확장분과위원장"},
+  {id:46,name:"손인활",role:"이사",group:"이사",status:"이사"},
+  {id:8,name:"김신근",role:"이사",group:"이사",status:"이사"},
+  {id:57,name:"유희국",role:"이사",group:"이사",status:"이사"},
+  {id:7,name:"장영민",role:"회원",group:"일반",status:"회원"},
+  {id:45,name:"염주호",role:"회원",group:"일반",status:"회원"},
+  {id:49,name:"강호필",role:"회원",group:"일반",status:"회원"},
+  {id:55,name:"최규철",role:"회원",group:"일반",status:"회원"},
+  {id:63,name:"황창길",role:"회원",group:"일반",status:"회원"},
+  {id:101,name:"김병찬",role:"라이온테마",group:"집행부",status:"라이온테마"},
+  {id:102,name:"강민수",role:"테일튀스터",group:"집행부",status:"테일튀스터"},
+  {id:103,name:"이수계",role:"이사",group:"이사",status:"이사"},
+  {id:104,name:"김광하",role:"회원",group:"일반",status:"회원"},
+  {id:105,name:"최성현",role:"회원",group:"일반",status:"회원"},
+  {id:106,name:"심학봉",role:"회원",group:"일반",status:"회원"},
+  {id:107,name:"염근동",role:"회원",group:"일반",status:"회원"},
+];
+
+// ===== 로그인 시스템 =====
+let currentUser = null;
+let isAdmin = false;
+const MEMBERS_CLEAN = [];
+let PHOTOS = {};
+
+function setMembers(list) {
+  MEMBERS_CLEAN.splice(0, MEMBERS_CLEAN.length, ...list.map(m => ({
+    rom:'', b:'', j:'', co:'', f:'', spouse:'', coAddr:'', bizImg:'', bizText:'', ...m
+  })));
+}
+function lockData() {
+  Object.values(PHOTOS).forEach(u => URL.revokeObjectURL(u));
+  PHOTOS = {};
+  setMembers(MEMBERS_PUBLIC);
+}
+lockData();
+
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aesKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+const aesOpen = async (key, buf) => new TextDecoder().decode(
+  await crypto.subtle.decrypt({ name:'AES-GCM', iv: buf.subarray(0,12) }, key, buf.subarray(12)));
+
+// 세션 키로 회원 정보·사진을 연다. 키가 맞지 않으면 예외.
+async function unlockData(keyB64) {
+  const res = await fetch('data/handbook.bin');
+  if (!res.ok) throw new Error('network');
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const data = JSON.parse(await aesOpen(await aesKey(fromB64(keyB64)), buf));
+  lockData();
+  for (const id in data.photos) PHOTOS[id] = URL.createObjectURL(new Blob([fromB64(data.photos[id])], { type:'image/jpeg' }));
+  setMembers(data.members);
+}
+
+// 생년월일 + 로그인 코드로 회원별 잠금을 풀어 세션 정보를 얻는다. 틀리면 null.
+async function openSlot(birth, code) {
+  const res = await fetch('data/keys.json');
+  if (!res.ok) throw new Error('network');
+  const K = await res.json();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(birth + ':' + code), 'PBKDF2', false, ['deriveBits']);
+  const key = await aesKey(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: fromB64(K.salt), iterations: K.iter }, base, 256));
+  for (const s of K.slots) {
+    try { return JSON.parse(await aesOpen(key, fromB64(s))); } catch(e) {}
+  }
+  return null;
+}
+
+function setSession(u) {
+  currentUser = u;
+  isAdmin = !!u.admin;
+}
+
+// 저장된 로그인 복원
+async function restoreSession() {
+  const u = window._savedUser;
+  if (!u) return false;
+  try {
+    await unlockData(u.key);
+  } catch(e) {
+    // 키가 바뀐 경우에만 로그인 정보를 지운다 (통신 오류는 다음에 다시 시도)
+    if (e.name === 'OperationError') localStorage.removeItem('lions_user');
+    window._savedUser = null;
+    return false;
+  }
+  setSession(u);
+  return true;
+}
+
+function parseBirth(bStr) {
+  // "1960.1.1" → "19600101"
+  if (!bStr) return '';
+  const parts = bStr.replace(/[^0-9.]/g,'').split('.');
+  if (parts.length === 3) {
+    const y = parts[0];
+    const m = parts[1].padStart(2,'0');
+    const d = parts[2].padStart(2,'0');
+    return y + m + d;
+  }
+  return bStr.replace(/\D/g,'').substring(0,8);
+}
+
+function showMyInfo() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:15;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  const m = currentUser ? MEMBERS_CLEAN.find(x => x.id === currentUser.id) : null;
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">내 정보</div>
+  </div>
+  <div class="scroll" style="padding-bottom:30px">
+    <div style="padding:20px 16px 10px;display:flex;align-items:center;gap:14px">
+      ${avatar(currentUser ? currentUser.name : '', false, 56, currentUser ? currentUser.id : 0)}
+      <div>
+        <div style="font-size:20px;font-weight:800;color:var(--ink)">${currentUser ? currentUser.name : ''} L</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">${m ? (m.role||'') : ''}</div>
+      </div>
+    </div>
+    <div class="section-label">계정</div>
+    <div class="card">
+      <div class="row" onclick="doLogout()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">🚪</div>
+        <div style="flex:1"><div class="row-val" style="color:#e44">로그아웃</div></div>
+      </div>
+    </div>
+    <div style="margin:16px;padding:12px 14px;background:var(--paper-d);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7">
+      로그인 코드를 잊었거나 다른 사람에게 알려졌다면 <b style="color:var(--ink)">사무국</b>에 새 코드를 요청하세요.
+    </div>
+  </div>`;
+}
+
+function doLogout() {
+  auth.signOut().catch(()=>{});
+  Object.values(_unsubs).forEach(f => f && f());
+  currentUser = null; isAdmin = false; isGuest = false;
+  localStorage.removeItem('lions_user');
+  window._savedUser = null;
+  lockData();
+  document.getElementById('screens').innerHTML = '';
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('cover').style.display = 'flex';
+}
+
+function showLoginScreen() {
+  const el = document.getElementById('login-screen');
+  el.style.display = 'block';
+  el.innerHTML = `
+  <div style="position:fixed;inset:0;background:radial-gradient(130% 90% at 50% 8%,#21477f,#0d1f3d);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;z-index:100">
+    <img src="photo/lions_logo_transparent.png" style="width:110px;height:110px;object-fit:contain;margin-bottom:20px"/>
+    <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:4px">부산라이온스클럽</div>
+    <div style="font-size:13px;color:rgba(247,230,173,.7);margin-bottom:36px;letter-spacing:2px">BUSAN LIONS CLUB</div>
+    
+    <div style="width:100%;max-width:320px;background:rgba(255,255,255,.08);border-radius:20px;padding:24px;backdrop-filter:blur(10px)">
+      <div style="margin-bottom:16px">
+        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">생년월일 (8자리)</label>
+        <input id="login-id" type="tel" placeholder="예: 19600101" maxlength="8" autocomplete="off"
+          style="width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;outline:none;letter-spacing:2px"
+          oninput="if(this.value.length===8)document.getElementById('login-pw').focus()"
+        />
+      </div>
+      <div style="margin-bottom:24px">
+        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">로그인 코드 (숫자 12자리)</label>
+        <input id="login-pw" type="tel" placeholder="0000-0000-0000" maxlength="14" autocomplete="off"
+          style="width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;outline:none;letter-spacing:2px"
+          oninput="this.value=this.value.replace(/\\D/g,'').slice(0,12).replace(/(\\d{4})(?=\\d)/g,'$1-')"
+          onkeydown="if(event.key==='Enter')tryLogin()"
+        />
+      </div>
+      <button id="login-btn" onclick="tryLogin()" style="width:100%;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#d4a017);color:#142d52;font-size:16px;font-weight:800;border:none;cursor:pointer">
+        회원수첩 열기
+      </button>
+      <div id="login-err" style="text-align:center;color:#ff8080;font-size:13px;margin-top:12px;display:none">
+        생년월일 또는 로그인 코드가 맞지 않습니다
+      </div>
+    </div>
+    <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,.4);text-align:center;line-height:1.8">
+      로그인 코드는 회원별로 따로 발급됩니다<br>
+      코드 문의: 클럽 사무국 (051) 634-7288
+    </div>
+  </div>`;
+  el.style.display = 'block';
+}
+
+async function tryLogin() {
+  const birth = document.getElementById('login-id').value.replace(/\D/g,'');
+  const code = document.getElementById('login-pw').value.replace(/\D/g,'');
+  const errEl = document.getElementById('login-err');
+  const loginBtn = document.getElementById('login-btn');
+  const fail = msg => {
+    errEl.style.display = 'block';
+    errEl.textContent = msg;
+    loginBtn.disabled = false;
+    loginBtn.textContent = '회원수첩 열기';
+  };
+  if (loginBtn.disabled) return;
+  if (birth.length !== 8 || code.length !== 12) {
+    fail('생년월일 8자리와 로그인 코드 12자리를 입력해주세요');
+    return;
+  }
+  errEl.style.display = 'none';
+  loginBtn.disabled = true;
+  loginBtn.textContent = '확인 중...';
+  try {
+    const slot = await openSlot(birth, code);
+    if (!slot) { fail('생년월일 또는 로그인 코드가 맞지 않습니다'); return; }
+    await unlockData(slot.k);
+    const m = MEMBERS_CLEAN.find(x => x.id === slot.id);
+    const u = { id: slot.id, name: m ? m.name : '', admin: !!slot.admin, key: slot.k };
+    localStorage.setItem('lions_user', JSON.stringify(u));
+    setSession(u);
+    onLoginSuccess();
+  } catch(e) {
+    fail('연결에 문제가 있습니다. 잠시 후 다시 시도해주세요');
+  }
+}
+
+function onLoginSuccess() {
+  isGuest = false;
+  const ls = document.getElementById('login-screen');
+  ls.style.display = 'none';
+  ls.innerHTML = '';
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('main').style.display = 'flex';
+  showTab('home');
+}
+
+
+// ===== Firestore 저장 =====
+async function saveNotice() {
+  const title = (document.getElementById('notice-title')||{}).value?.trim();
+  const content = (document.getElementById('notice-content')||{}).value?.trim();
+  if (!title || !content) { showToast('제목과 내용을 입력해주세요'); return; }
+  const btn = document.querySelector('[onclick="saveNotice()"]');
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+  try {
+    await db.collection('notices').add({
+      title, content, author: currentUser ? currentUser.name : '',
+      date: new Date().toISOString().slice(0,10),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast('공지사항이 등록됐습니다');
+    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+  } catch(e) {
+    showToast('등록 실패: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+  }
+}
+
+async function saveNewMember() {
+  const g = id => (document.getElementById(id)||{}).value?.trim()||'';
+  const name = g('new-name'), b = g('new-b'), f = g('new-f');
+  if (!name || !b || !f) { showToast('이름, 생년월일, 휴대폰은 필수입니다'); return; }
+  const birth = parseBirth(b);
+  if (birth.length !== 8) { showToast('생년월일 형식을 확인해주세요 (예: 1990.1.1)'); return; }
+  const btn = document.querySelector('[onclick="saveNewMember()"]');
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+  try {
+    const existing = await db.collection('members').doc(birth).get();
+    if (existing.exists) {
+      showToast('이미 등록된 생년월일입니다');
+      if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+      return;
+    }
+    const newId = Math.max(...MEMBERS_CLEAN.map(m=>m.id), 0) + 1;
+    const member = { id: newId, name, role: g('new-role'), co: g('new-co'), coAddr: g('new-coAddr'),
+      f, b, spouse: g('new-spouse'), j: g('new-j'), bizImg: '', bizText: '', dicaUrl: '' };
+    await db.collection('members').doc(birth).set({
+      ...member, birth, status: 'active', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    MEMBERS_CLEAN.push(member);
+    showToast(name + ' 회원이 등록됐습니다');
+    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+  } catch(e) {
+    showToast('등록 실패: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+  }
+}
+
+async function saveGalleryEntry() {
+  const title = (document.getElementById('gallery-title')||{}).value?.trim();
+  const date = (document.getElementById('gallery-date')||{}).value||'';
+  const desc = (document.getElementById('gallery-desc')||{}).value?.trim()||'';
+  if (!title) { showToast('행사명을 입력해주세요'); return; }
+  const btn = document.getElementById('gallery-save-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+  let url = '';
+  try {
+    const fileInput = document.getElementById('gallery-file');
+    if (fileInput && fileInput.files.length > 0) {
+      const file = fileInput.files[0];
+      const storageRef = storage.ref('gallery/' + Date.now() + '_' + file.name);
+      const task = storageRef.put(file);
+      const progressWrap = document.getElementById('gallery-progress-wrap');
+      const progressBar = document.getElementById('gallery-progress-bar');
+      const progressText = document.getElementById('gallery-progress-text');
+      if (progressWrap) progressWrap.style.display = 'block';
+      task.on('state_changed', snapshot => {
+        const pct = Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100);
+        if (progressBar) progressBar.style.width = pct + '%';
+        if (progressText) progressText.textContent = pct + '%';
+        if (btn) btn.textContent = '업로드 중... ' + pct + '%';
+      });
+      const snap = await task;
+      url = await snap.ref.getDownloadURL();
+    }
+    await db.collection('gallery').add({
+      title, date, desc, url, thumb: url,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast('갤러리에 등록됐습니다');
+    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+  } catch(e) {
+    showToast('등록 실패: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+  }
+}
+
+async function restoreMember(birth) {
+  try {
+    await db.collection('members').doc(birth).set({ status: 'active' }, { merge: true });
+    showToast('복귀 처리됐습니다');
+    showAdminBlockList();
+    const ss = document.querySelectorAll('#screens .screen');
+    if (ss.length > 1) ss[ss.length-2].remove();
+  } catch(e) { showToast('처리 실패: ' + e.message); }
+}
+
+async function savePresidentInfo() {
+  const name = (document.getElementById('pres-name')||{}).value?.trim()||'';
+  const gen = (document.getElementById('pres-gen')||{}).value?.trim()||'';
+  const guide = (document.getElementById('pres-guide')||{}).value?.trim()||'';
+  try {
+    await db.collection('settings').doc('president').set(
+      { name, gen, guide, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+    );
+    CLUB.presidentGuide = guide;
+    showToast('저장됐습니다');
+  } catch(e) { showToast('저장 실패: ' + e.message); }
+}
+
+let firestoreNotices = null;
+let firestoreGallery = null;
+
+const KA = ['가','나','다','라','마','바','사','아','자','차','카','타','파','하'];
+
+function getInitial(name) {
+  if (!name) return '?';
+  const c = name.charCodeAt(0);
+  if (c < 0xAC00 || c > 0xD7A3) return name[0];
+  const idx = Math.floor((c - 0xAC00) / 588);
+  return KA[['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'].indexOf(
+    ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][idx]
+  )] || name[0];
+}
+
+// ===== 유틸 =====
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display='none', 2200);
+}
+
+function avatar(name, gold=false, size=48, id=null) {
+  const ch = name ? name[0] : '?';
+  const bg = gold ? 'linear-gradient(135deg,var(--gold),#d4a017)' : 'linear-gradient(135deg,#2a4d8f,#1a3060)';
+  const color = gold ? 'var(--navy-d)' : '#fff';
+  const fs = Math.round(size * 0.35);
+  const fallback = `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:${color};display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;flex-shrink:0">${ch}</div>`;
+  const src = id && PHOTOS[id];
+  if (!src) return fallback;
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;overflow:hidden;background:${bg}">
+    <img src="${src}" style="width:100%;height:100%;object-fit:cover"/>
+  </div>`;
+}
+
+// ===== 네비게이션 =====
+let currentTab = 'home';
+
+
+let isGuest = false;
+
+function startGuest() {
+  document.getElementById('cover').style.display = 'none';
+  isGuest = true;
+  lockData();
+  currentUser = { name: '게스트', birth: '', id: '' };
+  isAdmin = false;
+  document.getElementById('main').style.display = 'flex';
+  showTab('home');
+}
+async function startApp() {
+  if (await restoreSession()) { onLoginSuccess(); return; }
+  document.getElementById('cover').style.display = 'none';
+  showLoginScreen();
+}
+function openApp() {
+  const main = document.getElementById('main');
+  if (main) main.style.display = 'flex';
+  showTab('home');
+}
+
+function showTab(tab) {
+  // 게스트 접근 제한
+  const guestAllowed = ['home', 'members', 'rules', 'history'];
+  if (isGuest && !guestAllowed.includes(tab)) {
+    showToast('회원 로그인 후 이용 가능합니다');
+    return;
+  }
+  currentTab = tab;
+  Object.keys(_unsubs).forEach(k => { if (_unsubs[k]) { _unsubs[k](); _unsubs[k]=null; } });
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  const screens = document.getElementById('screens');
+  screens.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  if (tab==='home') renderHome(div);
+  else if (tab==='members') renderMembers(div);
+  else if (tab==='exec') renderExec(div);
+  else if (tab==='rules') renderRules(div);
+  else if (tab==='history') renderHistory(div);
+  else if (tab==='news') renderNews(div);
+  else if (tab==='gallery') renderGallery(div);
+}
+
+async function showMember(id) {
+  if (isGuest) { showToast('로그인 후 열람 가능합니다'); return; }
+  const m = MEMBERS_CLEAN.find(x => x.id === id);
+  if (!m) return;
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;flex-direction:column';
+  screens.appendChild(div);
+
+  // Firestore에서 링크 데이터 로드
+  let extra = { dicaUrl: '', bizImgUrl: '' };
+  try {
+    const birth = parseBirth(m.b);
+    if (birth) {
+      const snap = await db.collection('members').doc(birth).get();
+      if (snap.exists) {
+        const d = snap.data();
+        extra.dicaUrl = d.dicaUrl || '';
+        extra.bizImgUrl = d.bizImgUrl || '';
+      }
+    }
+  } catch(e) {}
+
+  renderMemberCard(div, m, extra);
+}
+
+// ===== 명함 이미지 팝업 =====
+function showBizCard(url) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:24px';
+  overlay.onclick = () => overlay.remove();
+  overlay.innerHTML = `<img src="${url}" style="max-width:100%;max-height:80vh;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">`;
+  document.body.appendChild(overlay);
+}
+
+// ===== 관리자: 회원 링크 편집 =====
+function editMemberLinks(memberId, birth) {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--paper)';
+  screens.appendChild(div);
+
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">링크 / 명함 편집</div>
+  </div>
+  <div class="scroll" style="padding:20px 16px">
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🪪 DiCA 디지털 명함 URL</div>
+      <input id="edit-dica-url" type="url" placeholder="https://jinjjabg-hub.github.io/..." value=""
+        style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">입력하면 '디지털 명함 보기' 버튼이 생겨요</div>
+    </div>
+    <div style="margin-bottom:24px">
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">📇 일반 명함 이미지 URL</div>
+      <input id="edit-biz-img" type="url" placeholder="https://..." value=""
+        style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">DiCA가 없을 때 '명함 보기' 버튼이 생겨요</div>
+    </div>
+    <div id="edit-status" style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+    <button onclick="saveMemberLinks('${birth}', this)" class="btn-primary btn-gold">저장</button>
+  </div>`;
+
+  // 기존 값 로드
+  db.collection('members').doc(birth).get().then(snap => {
+    if (snap.exists) {
+      const d = snap.data();
+      div.querySelector('#edit-dica-url').value = d.dicaUrl || '';
+      div.querySelector('#edit-biz-img').value = d.bizImgUrl || '';
+    }
+  }).catch(()=>{});
+}
+
+async function saveMemberLinks(birth, btn) {
+  const dicaUrl = document.getElementById('edit-dica-url').value.trim();
+  const bizImgUrl = document.getElementById('edit-biz-img').value.trim();
+  const status = document.getElementById('edit-status');
+  btn.disabled = true;
+  btn.textContent = '저장 중...';
+  try {
+    await db.collection('members').doc(birth).set({ dicaUrl, bizImgUrl }, { merge: true });
+    status.style.color = 'green';
+    status.textContent = '✅ 저장됐어요!';
+    btn.textContent = '저장';
+    btn.disabled = false;
+  } catch(e) {
+    status.style.color = 'red';
+    status.textContent = '❌ 저장 실패: ' + e.message;
+    btn.textContent = '저장';
+    btn.disabled = false;
+  }
+}
+
+// ===== 홈 =====
+// ===== 달력 =====
+function getBirthdays(year, month) {
+  // MEMBERS_CLEAN에서 해당 월 생일 추출
+  const birthdays = [];
+  MEMBERS_CLEAN.forEach(m => {
+    if (!m.b) return;
+    const parts = m.b.replace(/[^0-9.]/g,'').split('.');
+    if (parts.length < 3) return;
+    const bMonth = parseInt(parts[1]);
+    const bDay = parseInt(parts[2]);
+    if (bMonth === month) {
+      birthdays.push({ day: bDay, name: m.name });
+    }
+  });
+  return birthdays;
+}
+
+function renderCalendar(year, month, events, birthdays) {
+  const today = new Date();
+  const firstDay = new Date(year, month - 1, 1).getDay();
+  const lastDate = new Date(year, month, 0).getDate();
+  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+  // 날짜별 이벤트 맵
+  const evtMap = {};
+  events.forEach(e => {
+    const d = parseInt(e.day);
+    if (!evtMap[d]) evtMap[d] = [];
+    evtMap[d].push({ type: 'event', title: e.title });
+  });
+  birthdays.forEach(b => {
+    const d = b.day;
+    if (!evtMap[d]) evtMap[d] = [];
+    evtMap[d].push({ type: 'birthday', name: b.name });
+  });
+
+  let html = `
+  <div style="margin:0 16px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden">
+    <!-- 달력 헤더 -->
+    <div style="background:var(--navy);padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
+      <button onclick="calendarMove(-1)" style="background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:16px;cursor:pointer">‹</button>
+      <div style="color:#fff;font-weight:800;font-size:16px">${year}년 ${monthNames[month-1]}</div>
+      <button onclick="calendarMove(1)" style="background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:16px;cursor:pointer">›</button>
+    </div>
+    <!-- 요일 헤더 -->
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);background:rgba(0,0,0,.04)">
+      ${['일','월','화','수','목','금','토'].map((d,i) =>
+        `<div style="text-align:center;padding:8px 0;font-size:11px;font-weight:700;color:${i===0?'#e53935':i===6?'#1565c0':'var(--muted)'}">${d}</div>`
+      ).join('')}
+    </div>
+    <!-- 날짜 -->
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)">`;
+
+  // 빈칸 채우기
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div style="background:var(--card);min-height:52px"></div>`;
+  }
+
+  for (let d = 1; d <= lastDate; d++) {
+    const isToday = (year === today.getFullYear() && month === today.getMonth()+1 && d === today.getDate());
+    const dayOfWeek = (firstDay + d - 1) % 7;
+    const isSun = dayOfWeek === 0;
+    const isSat = dayOfWeek === 6;
+    const dayEvents = evtMap[d] || [];
+    const hasBirthday = dayEvents.some(e => e.type === 'birthday');
+    const hasEvent = dayEvents.some(e => e.type === 'event');
+
+    html += `<div onclick="showDayDetail(${year},${month},${d})" style="background:var(--card);min-height:52px;padding:4px;cursor:${dayEvents.length?'pointer':'default'}">
+      <div style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;
+        background:${isToday?'var(--navy)':'transparent'};
+        font-size:13px;font-weight:${isToday?'800':'600'};
+        color:${isToday?'#fff':isSun?'#e53935':isSat?'#1565c0':'var(--ink)'}">${d}</div>
+      <div style="display:flex;flex-direction:column;gap:2px;align-items:center">
+        ${hasEvent ? `<div style="width:6px;height:6px;border-radius:50%;background:var(--gold-d)"></div>` : ''}
+        ${hasBirthday ? `<div style="font-size:9px;text-align:center;color:#e91e8c;line-height:1.2">🎂</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  // 이번달 일정/생일 목록
+  const allItems = [];
+  Object.keys(evtMap).sort((a,b)=>a-b).forEach(d => {
+    evtMap[d].forEach(e => {
+      allItems.push({ day: parseInt(d), ...e });
+    });
+  });
+
+  if (allItems.length) {
+    html += `<div style="margin-top:8px;border-top:1px solid var(--line)">`;
+    allItems.forEach(item => {
+      if (item.type === 'event') {
+        html += `<div style="padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(240,192,64,.15);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gold-d);flex-shrink:0">${item.day}</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.title}</div>
+            <div style="font-size:11px;color:var(--muted)">📅 라이온스 일정</div>
+          </div>
+        </div>`;
+      } else {
+        html += `<div style="padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(233,30,140,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#e91e8c;flex-shrink:0">${item.day}</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.name} L</div>
+            <div style="font-size:11px;color:#e91e8c">🎂 생일</div>
+          </div>
+        </div>`;
+      }
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+// 달력 현재 연월 상태
+window._calYear = new Date().getFullYear();
+window._calMonth = new Date().getMonth() + 1;
+window._calEvents = [];
+
+function calendarMove(dir) {
+  _calMonth += dir;
+  if (_calMonth > 12) { _calMonth = 1; _calYear++; }
+  if (_calMonth < 1) { _calMonth = 12; _calYear--; }
+  refreshCalendar();
+}
+
+function refreshCalendar() {
+  const el = document.getElementById('home-calendar');
+  if (!el) return;
+  const birthdays = getBirthdays(_calYear, _calMonth);
+  el.innerHTML = renderCalendar(_calYear, _calMonth, _calEvents, birthdays);
+}
+
+function showDayDetail(year, month, day) {
+  const birthdays = getBirthdays(year, month).filter(b => b.day === day);
+  const events = _calEvents.filter(e => parseInt(e.day) === day);
+  if (!birthdays.length && !events.length) return;
+
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  overlay.onclick = e => { if(e.target===overlay) overlay.remove(); };
+
+  let html = `<div style="background:var(--paper);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:20px 16px 40px">
+    <div style="font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px">${month}월 ${day}일</div>`;
+
+  events.forEach(e => {
+    html += `<div style="background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+      <div style="font-size:14px;font-weight:700;color:var(--ink)">📅 ${e.title}</div>
+      ${e.memo?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${e.memo}</div>`:''}
+    </div>`;
+  });
+
+  birthdays.forEach(b => {
+    html += `<div style="background:rgba(233,30,140,.08);border:1px solid rgba(233,30,140,.2);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+      <div style="font-size:14px;font-weight:700;color:#c2185b">🎂 ${b.name} L 생일</div>
+    </div>`;
+  });
+
+  if (isAdmin) {
+    html += `<button onclick="showAddEvent(${year},${month},${day},this)" style="width:100%;margin-top:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">+ 일정 추가</button>`;
+  }
+
+  html += `</div>`;
+  overlay.innerHTML = html;
+  document.body.appendChild(overlay);
+}
+
+function showAddEvent(year, month, day, btn) {
+  const container = btn.closest('div[style*="border-radius:20px"]');
+  btn.remove();
+  const form = document.createElement('div');
+  form.innerHTML = `
+    <div style="margin-top:8px">
+      <input id="evt-title" placeholder="일정 제목" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;box-sizing:border-box;background:var(--card);margin-bottom:8px">
+      <input id="evt-memo" placeholder="메모 (선택)" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;box-sizing:border-box;background:var(--card);margin-bottom:8px">
+      <button onclick="saveCalEvent(${year},${month},${day})" class="btn-primary btn-gold">저장</button>
+    </div>`;
+  container.appendChild(form);
+}
+
+async function saveCalEvent(year, month, day) {
+  const title = document.getElementById('evt-title').value.trim();
+  if (!title) { showToast('제목을 입력해주세요'); return; }
+  const memo = document.getElementById('evt-memo').value.trim();
+  try {
+    await db.collection('events').add({
+      year, month, day, title, memo,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast('일정이 등록됐습니다');
+    document.body.querySelector('div[style*="position:fixed"][style*="z-index:9999"]')?.remove();
+    loadCalEvents(_calYear, _calMonth);
+  } catch(e) {
+    showToast('저장 실패: ' + e.message);
+  }
+}
+
+async function loadCalEvents(year, month) {
+  try {
+    const snap = await db.collection('events')
+      .where('year','==',year).where('month','==',month).get();
+    _calEvents = snap.docs.map(d => ({...d.data(), id: d.id}));
+  } catch(e) {
+    _calEvents = [];
+  }
+  refreshCalendar();
+}
+
+function renderHome(el) {
+  const userName = currentUser ? currentUser.name : '';
+  el.innerHTML = `
+  <div class="appbar">
+    <div style="flex:1">
+      <div class="appbar-title">부산라이온스클럽</div>
+      <div class="appbar-sub">${CLUB.gen} · ${CLUB.term} ${userName?'· '+userName+' L':''}</div>
+    </div>
+    ${isGuest
+      ? `<button onclick="doLogout()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;color:var(--navy-d);font-size:12px;font-weight:700;cursor:pointer">로그인</button>`
+      : `<button onclick="showMyInfo()" style="background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:6px 10px;color:#fff;font-size:12px;cursor:pointer;margin-right:6px">내 정보</button>
+    <button onclick="doLogout()" style="background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:6px 10px;color:#fff;font-size:12px;cursor:pointer">로그아웃</button>`
+    }
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div style="display:flex;align-items:center;justify-content:center;padding:24px 0">
+      <img src="photo/lions_logo_transparent.png" style="width:160px;height:160px;object-fit:contain">
+    </div>
+
+    ${isAdmin ? `<div onclick="showAdmin()" style="margin:0 16px 10px;border-radius:14px;background:rgba(240,192,64,.12);border:1.5px solid rgba(240,192,64,.4);padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer">
+      <span style="font-size:20px">⚙️</span>
+      <div><div style="font-size:14px;font-weight:700;color:var(--gold-d)">관리자 페이지</div><div style="font-size:12px;color:var(--muted)">회원 · 공지 · 갤러리 관리</div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </div>` : ''}
+    <div style="margin:0 16px 18px;position:relative">
+      <div onclick="showMember(${CLUB.presidentId})" style="border-radius:16px;background:var(--card);border:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer">
+        ${avatar(CLUB.president,true,56,CLUB.presidentId)}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;color:var(--gold-d);font-weight:700">${CLUB.gen} 회장 · 회장지침</div>
+          <div style="font-size:18px;font-weight:800;color:var(--navy);margin-top:3px;line-height:1.3;word-break:keep-all">${CLUB.presidentGuide}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px">회장 <b style="color:var(--ink)">${CLUB.president}</b> L</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      ${isAdmin?`<button onclick="showAdminEditPresident()" style="position:absolute;top:8px;right:8px;background:var(--gold);border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--navy-d);cursor:pointer;z-index:1">✏️ 수정</button>`:''}
+    </div>
+
+    <div class="section-label">클럽 기본정보</div>
+    <div class="card">
+      <div class="row"><div><div class="row-label">클럽 번호</div><div class="row-val">${CLUB.no} · ${CLUB.district}</div></div></div>
+      <div class="row"><div><div class="row-label">조직총회 / 헌장의 밤</div><div class="row-val">${CLUB.founded} · ${CLUB.charter}</div></div></div>
+      <div class="row"><div><div class="row-label">정기 회합</div><div class="row-val">이사회 ${CLUB.board} · 월례회 ${CLUB.monthly}</div></div></div>
+      <div class="row"><div style="flex:1"><div class="row-label">클럽 사무국</div><div class="row-val">${CLUB.addr}</div></div></div>
+      <div class="row" onclick="window.location.href='tel:0516347288'" style="cursor:pointer">
+        <div style="flex:1"><div class="row-label">전화</div><div class="row-val" style="color:var(--navy)">${CLUB.tel}</div></div>
+        <span style="font-size:12px;color:var(--navy);font-weight:600">전화걸기</span>
+      </div>
+      <div class="row"><div><div class="row-label">팩스</div><div class="row-val">${CLUB.fax}</div></div></div>
+      <div class="row" onclick="window.location.href='mailto:${CLUB.email}'" style="cursor:pointer">
+        <div style="flex:1"><div class="row-label">이메일</div><div class="row-val" style="color:var(--navy)">${CLUB.email}</div></div>
+        <span style="font-size:12px;color:var(--navy);font-weight:600">메일</span>
+      </div>
+    </div>
+
+    <div class="section-label">회비 · 봉사금 납부</div>
+    <div style="margin:0 16px 18px;border-radius:16px;background:linear-gradient(135deg,#1c3e72,#122a51);padding:18px">
+      <div style="font-size:12px;color:var(--gold-l);font-weight:600;letter-spacing:.5px">회비 및 봉사금 계좌</div>
+      <div style="font-size:21px;font-weight:800;color:#fff;margin-top:10px;letter-spacing:.5px">${CLUB.bank}</div>
+      <div style="font-size:13px;color:rgba(247,230,173,.8);margin-top:6px">${CLUB.bankHolder}</div>
+      <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${CLUB.bank}').then(()=>showToast('계좌번호가 복사됐어요'));return false" style="margin-top:14px;height:46px;width:100%;border-radius:12px;background:var(--gold);color:var(--navy-d);font-size:15px;font-weight:800;border:none;cursor:pointer">계좌번호 복사하기</button>
+    </div>
+
+    <div class="section-label">${CLUB.term} 지표</div>
+    <div class="card" style="margin-bottom:6px">
+      <div class="row" style="gap:12px">
+        <img src="photo/president_intl.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>
+        <div><div class="row-label">국제회장 · ${CLUB.intlPresident}</div><div class="row-val">${CLUB.intlTheme}</div></div>
+      </div>
+      <div class="row" style="gap:12px">
+        <img src="photo/president_dist.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>
+        <div><div class="row-label">355-A지구 총재 · ${CLUB.governor}</div><div class="row-val">${CLUB.governorTheme}</div></div>
+      </div>
+    </div>
+
+    <div class="section-label">클럽 일정 · 생일</div>
+    <div id="home-calendar" style="margin:0 16px 18px">
+      <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">달력 로딩 중...</div>
+    </div>
+
+    <div class="section-label">최근 공지사항</div>
+    <div id="home-notices" style="margin:0 16px 18px">
+      ${NOTICES.slice(0,3).map(n=>`
+      <div onclick="showTab('news')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.title}</div>
+        <div style="font-size:12px;color:var(--muted)">${n.date} · ${n.author||''}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+
+  // 달력 초기 렌더링 (생일만 먼저)
+  const _initBirthdays = getBirthdays(_calYear, _calMonth);
+  const calEl = document.getElementById('home-calendar');
+  if (calEl) calEl.innerHTML = renderCalendar(_calYear, _calMonth, [], _initBirthdays);
+  // Firestore 일정 로드
+  loadCalEvents(_calYear, _calMonth);
+
+  _unsubs['home_notices'] = db.collection('notices').orderBy('createdAt','desc').limit(3).onSnapshot(snap => {
+    const el2 = document.getElementById('home-notices');
+    if (!el2) return;
+    const items = snap.empty ? NOTICES.slice(0,3) : snap.docs.map(d=>({...d.data(),id:d.id}));
+    el2.innerHTML = items.length ? items.map(n=>`
+      <div onclick="showTab('news')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer">
+        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.title}</div>
+        <div style="font-size:12px;color:var(--muted)">${n.date||''} · ${n.author||''}</div>
+      </div>`).join('') :
+      '<div style="color:var(--muted);font-size:14px;text-align:center;padding:20px">등록된 공지사항이 없습니다</div>';
+  }, ()=>{});
+}
+
+// ===== 회원 명부 =====
+function renderMembers(el) {
+  const sorted = [...MEMBERS_CLEAN].sort((a,b) => {
+    const ia = KA.indexOf(getInitial(a.name));
+    const ib = KA.indexOf(getInitial(b.name));
+    if (ia !== ib) return (ia<0?99:ia)-(ib<0?99:ib);
+    return a.name.localeCompare(b.name,'ko');
+  });
+
+  el.innerHTML = `
+  <div class="appbar">
+    <div>
+      <div class="appbar-title">회원 명부</div>
+      <div class="appbar-sub">정회원 ${MEMBERS_CLEAN.length}명</div>
+    </div>
+  </div>
+  <div style="padding:12px 16px 8px;background:var(--paper);flex-shrink:0">
+    <input id="member-search" class="search-box" placeholder="이름 · 직책 · 회사 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
+  </div>
+  <div style="flex:1;display:flex;min-height:0;position:relative">
+    <div id="member-list" class="scroll" style="flex:1;padding-bottom:20px;padding-right:28px"></div>
+    <div id="index-rail" style="position:absolute;right:0;top:0;bottom:0;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"></div>
+  </div>`;
+
+  window._membersSorted = sorted;
+  renderMemberList(sorted);
+  buildIndexRail(sorted);
+}
+
+function renderMemberList(list) {
+  const container = document.getElementById('member-list');
+  if (!container) return;
+
+  // 그룹핑
+  const groups = {};
+  list.forEach(m => {
+    const k = getInitial(m.name);
+    (groups[k] = groups[k]||[]).push(m);
+  });
+
+  let html = '';
+  KA.forEach(k => {
+    if (!groups[k]) return;
+    html += `<div id="group-${k}" style="scroll-margin-top:8px">
+      <div style="position:sticky;top:0;z-index:1;background:var(--paper-d);padding:5px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)">
+        <span style="font-size:15px;font-weight:800;color:var(--navy)">${k}</span>
+        <span style="font-size:12px;color:var(--muted)">${groups[k].length}</span>
+      </div>`;
+    groups[k].forEach(m => {
+      html += `<button onclick="showMember(${m.id})" style="width:100%;display:flex;align-items:center;padding:11px 14px;gap:12px;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;cursor:pointer">
+        ${avatar(m.name, m.id===CLUB.presidentId, 46, m.id)}
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:7px">
+            <span style="font-size:17px;font-weight:700;color:var(--ink)">${m.name}</span>
+            ${m.group==='집행부'?`<span class="badge badge-exec">${m.role}</span>`:''}
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.status||'회원'}${m.co?' · '+m.co.split(' · ')[0]:''}</div>
+        </div>
+        <div style="flex-shrink:0;text-align:right">
+          <div style="font-size:11px;color:var(--muted)">${m.j?m.j+' 입회':''}</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-top:3px"><path d="M9 5l7 7-7 7" stroke="#bbb" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+      </button>`;
+    });
+    html += `</div>`;
+  });
+
+  if (!html) html = `<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:16px">검색 결과가 없습니다</div>`;
+  container.innerHTML = html;
+}
+
+function buildIndexRail(list) {
+  const rail = document.getElementById('index-rail');
+  if (!rail) return;
+  const present = new Set(list.map(m => getInitial(m.name)));
+  rail.innerHTML = KA.map(k => `
+    <button class="idx-btn${!present.has(k)?' disabled':''}" onclick="${present.has(k)?`jumpToGroup('${k}')`:'void 0'}">${k}</button>
+  `).join('');
+}
+
+function jumpToGroup(k) {
+  const el = document.getElementById('group-'+k);
+  const list = document.getElementById('member-list');
+  if (el && list) list.scrollTo({top: el.offsetTop - 8, behavior:'smooth'});
+}
+
+function filterMembers(q) {
+  const kw = q.trim().toLowerCase();
+  const filtered = kw
+    ? window._membersSorted.filter(m => (m.name+m.role+m.co+m.status+(m.rom||'')).toLowerCase().includes(kw))
+    : window._membersSorted;
+  renderMemberList(filtered);
+  if (!kw) buildIndexRail(filtered);
+  else document.getElementById('index-rail').innerHTML = '';
+}
+
+// ===== 회원 카드 =====
+function renderMemberCard(el, m, extra) {
+  extra = extra || {};
+  const dicaUrl = extra.dicaUrl || '';
+  const bizImgUrl = extra.bizImgUrl || '';
+  const dica = dicaUrl || m.dica;
+  el.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">회원 카드</div>
+  </div>
+  <div class="scroll" style="padding-bottom:30px">
+    <div class="card-hero" style="position:relative">
+      ${avatar(m.name, true, 68, m.id)}
+      <div style="flex:1;min-width:0;${m.bizImg||m.bizText?'padding-right:100px':''}">
+        <div class="card-name">${m.name}</div>
+        <div class="card-rom">${m.rom||''}</div>
+        <div class="card-role-badge">${m.role||''}</div>
+        ${dica?'<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--gold);font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" fill="currentColor"/></svg>DiCA 명함 있음</div>':''}
+      </div>
+      ${m.bizImg
+        ? `<div style="position:absolute;top:16px;right:16px;width:88px;height:88px;border-radius:10px;overflow:hidden"><img src="photo/${m.bizImg}" style="width:100%;height:100%;object-fit:cover"/></div>`
+        : m.bizText
+          ? `<div style="position:absolute;top:16px;right:16px;width:88px;min-height:60px;border:1.5px solid var(--gold);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><div style="font-size:11px;font-weight:700;color:var(--gold);text-align:center;line-height:1.6;word-break:keep-all">${m.bizText}</div></div>`
+          : ''}
+    </div>
+
+    <div style="padding:14px 16px 0">
+      ${m.status?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">LC직책</div><div class="row-val">${m.status}</div></div></div>`:''}
+      ${m.co?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">직업 / 소속</div><div class="row-val">${m.co}</div></div></div>`:''}
+      ${m.b?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">생년월일</div><div class="row-val">${m.b}${m.cal?' ('+m.cal+')':''}</div></div></div>`:''}
+      ${m.j?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">입회연도</div><div class="row-val">${m.j}</div></div></div>`:''}
+      ${m.spouse?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="showSpouseCard('${m.spouse}',${m.id})">
+        <div style="flex:1"><div class="row-label">배우자 (클릭하면 정보 보기)</div><div class="row-val" style="color:var(--navy);font-weight:600">${m.spouse} N →</div></div>
+        ${avatar(m.spouse, false, 36, 'spouse_'+m.id)}
+      </div>`:''}
+      ${m.coAddr?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center"><div style="flex:1"><div class="row-label">근무처 주소</div><div class="row-val">${m.coAddr}</div></div><a href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;text-decoration:none;margin-left:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="var(--navy-d)"/></svg></a></div>`:''}
+      ${m.f && !isGuest ?`<div class="row" style="padding:10px 0" onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" style="cursor:pointer">
+        <div style="flex:1"><div class="row-label">휴대폰</div><div class="row-val" style="color:var(--navy);font-size:18px;font-weight:700">${m.f}</div></div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h3l1.6 4.2-2 1.4a12 12 0 005.8 5.8l1.4-2L19 17v3a1 1 0 01-1 1A15 15 0 014 6a1 1 0 011-1z" fill="var(--navy)"/></svg>
+      </div>`:''}
+    </div>
+
+    <div style="padding:16px">
+      ${dicaUrl
+        ? `<a href="${dicaUrl}" target="_blank" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none">🪪 디지털 명함 보기 →</a>`
+        : bizImgUrl
+          ? `<button onclick="showBizCard('${bizImgUrl}')" class="btn-primary" style="margin-bottom:10px;background:var(--navy)">📇 명함 보기</button>`
+          : ''}
+      ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px">📞 전화 연결</button>` : ''}
+      ${isAdmin ? `<button onclick="editMemberLinks(${m.id},'${parseBirth(m.b)||''}')" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px">✏️ 링크 / 명함 편집</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// ===== 집행부 =====
+function renderExec(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <div>
+      <div class="appbar-title">집행부</div>
+      <div class="appbar-sub">${CLUB.term} ${CLUB.gen}</div>
+    </div>
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div class="section-label">회장단</div>
+    ${execChief(4,'회장','김근우')}
+    ${execChief(3,'직전회장','김두석')}
+    ${execChief(53,'제1부회장','김삼대')}
+
+    <div class="section-label" style="margin-top:4px">총무 · 재무</div>
+    <div class="two-col">
+      ${execMini(6,'총무','박성민')}
+      ${execMini(61,'재무','장무렬')}
+      ${execMini(101,'라이온테마','김병찬')}
+      ${execMini(102,'테일튀스터','강민수')}
+      ${execMini(60,'부총무','김영주')}
+      ${execMini(5,'부재무','양승현')}
+    </div>
+
+    <div class="section-label" style="margin-top:4px">전회장 이사</div>
+    <div class="two-col">
+      ${execMini(11,'전회장','황상영')}
+      ${execMini(15,'전회장','양한조')}
+      ${execMini(23,'전회장','정종국')}
+      ${execMini(24,'전회장','이장우')}
+      ${execMini(30,'전회장','신수범')}
+      ${execMini(31,'전회장','신성수')}
+      ${execMini(32,'전회장','김형출')}
+      ${execMini(42,'전회장','이현욱')}
+    </div>
+
+    <div class="section-label" style="margin-top:4px">이사</div>
+    <div class="two-col">
+      ${execMini(25,'이사','이동철')}
+      ${execMini(29,'이사','최상호')}
+      ${execMini(36,'이사','양기정')}
+      ${execMini(40,'이사','이기장')}
+      ${execMini(103,'이사','이수계')}
+      ${execMini(46,'이사','손인활')}
+      ${execMini(8,'이사','김신근')}
+      ${execMini(57,'이사','유희국')}
+    </div>
+
+    <div class="section-label" style="margin-top:4px">분과위원장</div>
+    <div class="two-col">
+      ${execMini(39,'경조친선','정세현')}
+      ${execMini(2,'국제친선','곽대훈')}
+      ${execMini(1,'회원확장','허광탁')}
+      ${execMini(34,'체육레져','박송근')}
+      ${execMini(14,'의전교육','이상영')}
+      ${execMini(18,'시력보존','박시윤')}
+      ${execMini(37,'회원소통','최성두')}
+    </div>
+
+    <div class="section-label" style="margin-top:4px">감사</div>
+    <div class="two-col">
+      ${execMini(17,'감사','박호석')}
+      ${execMini(33,'감사','김인식')}
+    </div>
+
+    <div style="margin:16px 16px 4px">
+      <button onclick="showOrgChart()" style="width:100%;height:52px;border-radius:14px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:800;border:none;cursor:pointer">🗂 클럽 조직도 보기</button>
+    </div>
+  </div>`;
+}
+
+function showOrgChart() {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.95);overflow:hidden;display:flex;align-items:center;justify-content:center';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕';
+  closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:1;display:flex;align-items:center;justify-content:center';
+  closeBtn.onclick = () => document.body.removeChild(ov);
+
+  const img = document.createElement('img');
+  img.src = 'photo/org_chart.png';
+  img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none';
+
+  let scale = 1, tx = 0, ty = 0;
+  let lastScale = 1, lastTx = 0, lastTy = 0;
+  let startDist = 0, startScale = 1;
+  let startX = 0, startY = 0;
+  let lastTap = 0;
+
+  function applyTransform() {
+    img.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  }
+
+  img.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        scale = scale > 1 ? 1 : 2;
+        tx = 0; ty = 0;
+        applyTransform();
+        lastTap = 0; return;
+      }
+      lastTap = now;
+      startX = e.touches[0].clientX - tx;
+      startY = e.touches[0].clientY - ty;
+    } else if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      startDist = Math.hypot(dx, dy);
+      startScale = scale;
+      lastTx = tx; lastTy = ty;
+    }
+  }, {passive:false});
+
+  img.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (e.touches.length === 1 && scale > 1) {
+      tx = e.touches[0].clientX - startX;
+      ty = e.touches[0].clientY - startY;
+      applyTransform();
+    } else if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      scale = Math.min(Math.max(startScale * dist / startDist, 0.5), 6);
+      applyTransform();
+    }
+  }, {passive:false});
+
+  ov.addEventListener('click', function(e) { if (e.target === ov) document.body.removeChild(ov); });
+
+  ov.appendChild(closeBtn);
+  ov.appendChild(img);
+  document.body.appendChild(ov);
+}
+
+function execChief(id, role, name) {
+  return `<div onclick="showMember(${id})" style="margin:0 16px 10px;border-radius:16px;background:var(--card);border:2px solid var(--navy);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer">
+    ${avatar(name,true,52,id)}
+    <div style="flex:1">
+      <div style="font-size:12px;color:var(--gold-d);font-weight:700">${role}</div>
+      <div style="font-size:20px;font-weight:800;color:var(--ink);margin-top:2px">${name}</div>
+    </div>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </div>`;
+}
+
+function execMini(id, role, name) {
+  return `<div onclick="showMember(${id})" class="exec-mini" style="cursor:pointer">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      ${avatar(name,false,32,id)}
+      <div>
+        <div class="exec-mini-role">${role}</div>
+        <div class="exec-mini-name">${name}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ===== 규정 =====
+const REGS = {
+  '윤리강령': `<div class="reg-content">
+    <div class="reg-h1">라이온스 윤리강령</div>
+    <ol style="padding-left:20px;line-height:2">
+      <li>자기직업에 긍지를 가지고 근면 성실하여 힘써 사회에 봉사한다.</li>
+      <li>부정한 이득을 배제하고 정당한 방법으로 성공을 기도한다.</li>
+      <li>남을 해하지 아니하고 자기 직무에 충실히 임한다.</li>
+      <li>남을 의심하기 전에 먼저 자기를 반성한다.</li>
+      <li>우의를 돈독하게 하며 이를 이용하지 아니한다.</li>
+      <li>선량한 시민으로서 자기 의무를 다하며 국가, 민족, 사회의 발전을 위하여 노력한다.</li>
+      <li>불행한 사람을 위로하고 약한 사람을 도와준다.</li>
+      <li>남을 비판하는데 조심하고 칭찬하는데 인색하지 아니하며 모든 문제를 건설적인 방향으로 추진한다.</li>
+    </ol>
+  </div>`,
+
+  '헌장·부칙': `<div class="reg-content">
+    <div class="reg-h1">헌장 및 부칙</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">(2025년 5월 19일 개정)</p>
+    <div class="reg-h2" style="margin-top:18px">제1장 총칙</div>
+    <p style="margin-top:10px"><b>제1조(명칭)</b> 본 클럽은 국제라이온스협회 355-A(부산)지구 부산라이온스클럽이라 칭하며, 국제라이온스협회 (이하 협회라 함)로부터 헌장을 받아 그 관리 하에 있다.</p>
+    <p style="margin-top:10px"><b>제2조(슬로건, 모토)</b> 본 클럽의 슬로건은 자유, 지성, 우리 국가의 안전(liberty, intelligence, our nation safety)로 하며, 모토는 "우리는 봉사한다"(we serve)로 한다.</p>
+    <p style="margin-top:10px"><b>제3조(목적과 목표)</b><br>
+    1. 세계 제 민족 상호간에 이해심을 가꾸고 증진시키며,<br>
+    2. 건전한 국가정신과 시민의식을 고취시키고,<br>
+    3. 지역사회의 시민, 문화, 사회 및 도덕적 분야의 복지향상을 위하여 노력한다.<br>
+    4. 우의와 상호이해 정신으로 클럽간의 유대를 돈독히 하며,<br>
+    5. 우정과 선의의 동료의식 및 상호이해의 정신으로 회원의 결속을 강화한다.<br>
+    6. 지역사회의 숨은 봉사를 격려하고, 전문직, 공직 및 개인사업은 물론 모든 직업 활동에 있어서 능률을 제고하고 도덕적 수준을 향상시키는데 있다.</p>
+    <div class="reg-h2" style="margin-top:18px">제2장 회원</div>
+    <p style="margin-top:10px"><b>제4조(자격)</b> 선량한 덕성과 지역사회에서 덕망있는 법적성인으로 구성된다.</p>
+    <p style="margin-top:10px"><b>제5조(회원의 구분)</b> 본 클럽의 회원은 다음과 같다.<br>
+    1. <b>정회원</b>: 라이온스클럽 회원으로서 모든 권리와 의무를 부담하는 회원을 말한다.<br>
+    &nbsp;&nbsp;1) 권리 : 클럽, 지구, 협회의 임원이 될 수 있는 권리, 회원의 투표를 요하는 제반 문제에 선거권, 피선거권에 대한 권리<br>
+    &nbsp;&nbsp;2) 의무 : 정규적인 출석, 조속한 회비납부, 클럽활동 참여 및 지역사회에 본 클럽의 명예를 손상치 않는 모든 행위를 포함한다.<br>
+    2. <b>자유회원</b>: 타 지방으로 이주하였거나 건강 및 타당한 이유로 클럽 회합에 정기적으로 참여할 수 없는 사람으로 클럽 이사회가 그 사유를 인정하는 회원을 말한다.<br>
+    &nbsp;&nbsp;1) 자유회원은 클럽이사회가 6개월마다 재심하며,<br>
+    &nbsp;&nbsp;2) 자유회원은 임원이 될 수 없으며, 지구 및 국제 회합 또는 대회에서 투표권이 없다.<br>
+    &nbsp;&nbsp;3) 자유회원은 클럽에서 부과하는 제반회비는 납부하여야 한다.<br>
+    &nbsp;&nbsp;(회비는 지구 및 국제회비가 포함된다.)<br>
+    3. <b>명예회원</b>: 클럽회원은 아니나 지역사회나 본 클럽에 훌륭한 봉사를 수행한 사람으로, 본 클럽이 우대를 베풀기를 원하는 회원을 말한다.<br>
+    &nbsp;&nbsp;1) 명예회원에 대하여는 본 클럽이 입회비, 지구 및 국제회비를 납부한다.<br>
+    &nbsp;&nbsp;2) 명예회원은 회합에 참석할 수 있으나 정회원의 특권을 부여받을 수는 없다.<br>
+    4. <b>우대회원</b>: 15년 이상 굿 스탠딩 회원으로서 질병, 노환, 노령 등 클럽 이사회에서 정한 기타 사유로 자신의 정회원 자격을 기권한 회원이다. 우대회원은 지구회비 및 국제회비를 포함시켜 클럽이 부과하는 소정의 회비를 납부해야 한다. 투표권을 비롯한 회원으로서의 모든 특권은 부여되지만, 클럽, 지구, 국제협회 임원직은 보유할 수 없다.<br>
+    5. <b>평생회원</b>: 20년 이상 본 클럽의 정회원으로 재직하고 있으면서 지역사회와 소속클럽에 훌륭한 봉사를 수행한 회원 또는 15년 이상 본 클럽에 재직하고 있으면서 연령이 70세에 달하거나 회복이 어려운 중병이 있는 회원은 다음 절차에 의해 평생회원이 될 수 있다.<br>
+    &nbsp;&nbsp;1) 본 클럽이 협회에 추천하고<br>
+    &nbsp;&nbsp;2) 본인이 평생 납부해야 할 국제의무금을 대신해 당해연도 국제협회에서 정한 금액(2019년 현재 US$ 650에 상응하는 자국통화)을 국제본부에 납부해야 한다.<br>
+    &nbsp;&nbsp;3) 국제 이사회의 승인에 의해 결정되며, 정회원의 제반의무를 수행하는 정회원의 특권을 가진다.<br>
+    6. <b>원로회원</b>: 30년 이상 본 클럽에 소속된 굿스탠딩 회원으로 재직하고 있으면서 연령이 80세 이상일 경우 원로회원으로 한다.</p>
+    <p style="margin-top:10px"><b>제6조(타 클럽 입회금지)</b> 명예회원을 제외한 모든 회원은 본 클럽회원으로서 동시에 타 클럽회원이 될 수 없다.</p>
+    <p style="margin-top:10px"><b>제7조(입회 절차)</b><br>
+    1. 본 클럽의 입회자격은 굿 스탠딩 회원의 추천에 의하여 부여된다.<br>
+    2. 입회원서는 국제본부 소정양식으로 작성되며, 스폰서회원이 서명한 후 클럽총무에게 제출한다.<br>
+    3. 접수자는 회원확장 분과위원장의 서명을 받아 이사회에 제출한다.<br>
+    4. 입회승인은 재적이사 과반수 참석과 출석이사 중 과반수 이상 반대가 없을 시 승인된다.<br>
+    5. 입회가 승인되면 입회원자에게 이를 통보하고 입회금을 납부받아 다음 월례회시 입회 선서식을 거행하고 지구 및 협회에 보고함으로써 정회원이 된다.<br>
+    6. 언론계 종사자 입회시 공직자와 동등하게 입회비는 현금액의 50%, 제회비는 100% 완납하되 봉사금은 면제한다.</p>
+    <p style="margin-top:10px"><b>제8조(퇴회)</b> 회원은 본 클럽으로부터 퇴회할 수 있으며 이사회의 결의로 발효한다. 단, 탈회회원의 제반미납금이 납부되어야하며 모든 클럽자금 및 재산이 반환되고 라이온스의 명칭 휘장 및 기타 본 클럽 및 협회의 표지물 사용권리를 포기할 때까지 퇴회의 수리를 보류할 수 있다.</p>
+    <p style="margin-top:10px"><b>제9조(제명)</b> 본 클럽 회원이 다음 각항에 해당될 시에는 이사회의 결의로 제명할 수 있다.<br>
+    1. 정기 월례회에 정당한 사유없이 연4회 이상 불참할 시<br>
+    2. 정당한 사유의 보고없이 년간 제의무금 미납 시<br>
+    3. 회의 또는 행사장에서 폭력행위를 할 시<br>
+    4. 본 클럽 헌장에 위배되는 행위나 클럽의 명예를 훼손하는 경우<br>
+    5. 징계를 받은 회원이 재심을 받고자 할 때에는 1개월 이내에 재심 청구서를 본 클럽에 제출하여 차기 이사회의 심의에 의해 구제받을 수 있다.</p>
+    <p style="margin-top:10px"><b>제10조(결석보완)</b> 본 클럽의 정기회합에 불참한 회원은 다음과 같이 결석을 보완할 수 있다.<br>
+    1. 정기회합 전후 1주일 내에 클럽 및 지구사무실을 방문하였을 경우<br>
+    2. 정기 혹은 특별히 소집된 라이온스클럽의 집회에 참석할 시<br>
+    3. 본 클럽의 이사회에 옵저버로 참석할 시<br>
+    4. 클럽, 지대, 지구 및 협회가 인정하는 라이온스 집회에 참석할 시</p>
+    <p style="margin-top:10px"><b>제11조(회원의 재입회)</b> 본 클럽에서 퇴회한 회원은 이사회 결의에 의하여 제적일로부터 1년 이내에 재입회 할 수 있다.</p>
+    <p style="margin-top:10px"><b>제12조(전적)</b> 본 클럽은 타 클럽에서 제적되었거나 전임을 희망하는 자에게 다음 조건에 의거 회원자격을 부여 할 수 있다.<br>
+    1. 회원 전입원서를 전 소속클럽에서 제적일자로부터 1년 이내에 본 클럽 총무에게 제출하였을 경우<br>
+    2. 제적당시 굿 스탠딩회원이었을 경우<br>
+    3. 전입자는 전 소속클럽의 총무로부터 전출확인서를 받아 전입클럽 총무에게 제출하고 이사회의 승인을 받아야 한다.<br>
+    4. 전 클럽의 제적일자로부터 전입신청 시까지 1년이 경과하였을 경우는 신입회원 입회절차에 따른다.</p>
+    <div class="reg-h2" style="margin-top:18px">제3장 임원</div>
+    <p style="margin-top:10px"><b>제13조(임원의 구성)</b> 본 클럽의 임원은 회장, 직전회장, 제1부회장, 제2부회장, 제3부회장, 총무, 재무, L.T, T.T, 이사, 감사 및 분과위원장, 장학위원장을 포함하며 필요시 부총무, 부재무를 둘 수 있다.</p>
+    <p style="margin-top:10px"><b>제14조(임원의 자격)</b> 굿 스탠딩 정회원이 아니면 본 클럽의 임원이 될 자격이 없다.</p>
+    <p style="margin-top:10px"><b>제15조(임원의 임무 및 권한)</b><br>
+    1. <b>회장</b><br>
+    &nbsp;&nbsp;1) 본 클럽을 대표하며 최고 집행자이다.<br>
+    &nbsp;&nbsp;2) 이사회, 월례회 및 임시회의를 소집하며 주재한다.<br>
+    &nbsp;&nbsp;3) 본 클럽의 특별 및 상설위원을 임명하고 회무, 재정 및 위원회가 정상적 기능을 발휘하여 정기적으로 보고토록 각 임원과 협조한다.<br>
+    &nbsp;&nbsp;4) 본 클럽 소속지대 및 지구총재의 자문위원회 위원이 된다.<br>
+    2. <b>직전회장 및 전회장</b><br>
+    &nbsp;&nbsp;1) 직전회장과 전회장은 클럽회합에서 지구임원 및 내빈을 공식적으로 영접한다.<br>
+    &nbsp;&nbsp;2) 본 클럽이 봉사하는 지역사회에서 새로운 봉사의 뜻을 가진 모든 사람들을 영접함에 있어 본 클럽을 대표한다.<br>
+    3. <b>부회장</b><br>
+    &nbsp;&nbsp;1) 회장이 어떤 사유로 회장직의 임무를 수행하지 못할 경우 부회장이 서열에 따라 회장과 동등한 권한으로 회장의 임무를 수행한다.<br>
+    &nbsp;&nbsp;2) 부회장은 회장의 지휘 하에 회장이 할당한 클럽 위원회를 총괄한다.<br>
+    4. <b>총무</b>: 회장과 이사회의 감독과 지휘 하에 클럽, 지구 및 협회간의 연락임원으로서 활동한다.<br>
+    &nbsp;&nbsp;1) 협회의 소정양식을 사용 지구 및 협회에서 요구하는 정기적인 월례보고 및 기타보고(회원 및 활동보고 등)를 제출한다.<br>
+    &nbsp;&nbsp;2) 각종 회의록, 출석부, 위원회 위원임명부, 선거, 회원주소, 전화번호부, 회비수납장 및 영수증, 지출의 기록을 포함하는 모든 일반적 기록을 관리하고 보관, 유지한다.<br>
+    5. <b>재무</b><br>
+    &nbsp;&nbsp;1) 각 회원에게 클럽에 납부해야 할 회비 및 부담금의 청구·수금하여 이사회가 승인한 은행에 예금한다.<br>
+    &nbsp;&nbsp;2) 모든 지출은 이사회의 승인을 받아야하며 수표 및 영수증은 재무의 서명 외에 이사회가 선정한 임원의 연서라야 한다.<br>
+    &nbsp;&nbsp;3) 클럽 수입과 지출 총괄기록을 유지하고 보관, 관리한다.<br>
+    &nbsp;&nbsp;4) 지구와 본 클럽 이사회에 월별 및 반기별 재정 보고를 제출한다.<br>
+    6. <b>라이온테마</b><br>
+    &nbsp;&nbsp;1) 클럽기, 배너, 종, 타봉, 회원명찰, 라이온 노래책 등 클럽의 모든 재산과 비품을 관리하며 집회전 적절한 장소에 비치하고 집회 후 원래 위치로 정리, 보관한다.<br>
+    &nbsp;&nbsp;2) 집회시 참석자의 적당한 좌석배치에 유의하여 신입회원이 회원들과 친근해 질수 있도록 각별한 관심을 기울인다.<br>
+    7. <b>테일 트위스터</b><br>
+    &nbsp;&nbsp;1) 적절한 여흥과 게임을 행하여 명분있는 벌금을 회원에게 부과하여 집회의 조화, 우호, 생기 및 열성을 촉진시킨다.<br>
+    &nbsp;&nbsp;2) 벌금의 부과는 주관적으로 결정하지 않으며 금액 또한 적정한 금액을 초과해서는 안되며 한 집회에서 한 회원에게 두 번 이상 부과하지 않는다.<br>
+    &nbsp;&nbsp;3) 수금된 금액을 즉시 재무에게 인계하고 영수증을 받는다.<br>
+    8. <b>감사</b><br>
+    &nbsp;&nbsp;1) 감사는 2명으로 하며 회기 초에 이사회에서 선출한다.<br>
+    &nbsp;&nbsp;2) 감사는 본 클럽 회계회무일체를 수시로 감사하여 회계년도 종료 후 예·결산을 이사회에서 감사결과를 보고 한다. 단, 특별한 사안이 발생시 수시 감사 후 보고할 수 있다.<br>
+    9. <b>이사</b><br>
+    &nbsp;&nbsp;1) 이사는 당해연도 회장이 선출하며 이사회의 인준을 거쳐 클럽 회의에서 보고토록 한다.<br>
+    &nbsp;&nbsp;2) 회장, 직전회장, 부회장, 총무, 재무, 1년이사, 2년이사, 선택직 이사(전회장, 고문, 분과위원장, L.T, T.T, 부총무, 부재무)로 구성한다.<br>
+    10. <b>분과위원장</b><br>
+    &nbsp;&nbsp;1) 경조친선 : 회원의 경조사시 연락을 담당하며 회원 상호간의 친선 도모에 주력하고 축하 및 조의를 표한 라이온의 명단작성 및 보고를 담당한다.<br>
+    &nbsp;&nbsp;2) 국제친선 : 자매클럽과의 친선증진을 위한 상호방문 및 접대에 관한 활동<br>
+    &nbsp;&nbsp;3) 사업봉사 : 클럽의 제반 봉사사업 활동을 위한 구체적인 대안제시 및 방안을 마련한다.<br>
+    &nbsp;&nbsp;4) 회원확장 : 우수한 회원확장을 위한 적극적인 활동 및 회의 시 출석점검 보고와 회원친선에 관한 활동<br>
+    &nbsp;&nbsp;5) 회무재정 : 회무 및 재정상태를 수시점검하며 회비미납 회원과 잦은 연락접촉으로 미수금 및 결손금을 사전 방지하여 회원탈회를 최소화 한다.<br>
+    &nbsp;&nbsp;6) 의전교육 : 신입회원의 오리엔테이션을 담당하며, 매월 교육자료를 통한 라이오니즘 교육, 클럽현장, 운영세칙 작성, 클럽행사 시 시나리오, 기념지 편집<br>
+    &nbsp;&nbsp;7) 체육레저 : 각종 스포츠, 체육레저를 통한 회원간의 친선도모와 건강증진을 위한 계획수립, 골프, 등산, 낚시, 환경보존 등<br>
+    &nbsp;&nbsp;8) 문화홍보 : 라이온스 클럽활동에 필요한 지식, 정보, 문화활동의 개발 및 홍보를 담당<br>
+    11. <b>라이오네스회</b>: 네스 회원들의 친목도모와 본 클럽 회원과의 협조로 체험 봉사활동에 주력한다.</p>
+    <p style="margin-top:10px"><b>제16조(임원보선)</b><br>
+    1. 회장 및 부회장이 결원이 된 경우에는 차순위 부회장이 순위에 따라 승계토록 한다.<br>
+    2. 제3부회장이 결원일 경우 잔여임기가 6개월 이상일 때에는 보선하며, 6개월 미만일 때에는 다음 선거 때까지 공석으로 두었다가 그때에 선출한다.<br>
+    3. 기타 임원이 결원될 경우 회장이 임명한다. 단, 감사는 이사회의 승인을 받아야 한다.</p>
+    <p style="margin-top:10px"><b>제17조(대의원)</b><br>
+    1. 협회는 대회참여 클럽에 의하여 관할되므로 본 클럽은 협회 제반 문제에 제의하기 위하여 매년 연차대회에 대의원을 파견하는데 필요한 경비를 지출한다.<br>
+    2. 지구의 문제는 지구연차대회에 상정 채택되므로 본 클럽은 지구에서 할당된 대의원을 파견하며 필요 경비를 지출한다.<br>
+    3. 대의원의 수는 협회에 등록된 회원수에 의거 산출된다.<br>
+    &nbsp;&nbsp;1) 국제대회 : 회원 25명당, 나머지가 과반수 이상 경우에 대해, 1명의 대의원과 1명의 대체대의원을 협회의 모든 국제대회에 파견할 권한을 가진다. 단, 클럽은 최소 1명의 대의원 및 1명의 대체대의원을 파견할 권한이 있다. 본 항의 과반수는 회원 13명 이상을 가리킨다.<br>
+    &nbsp;&nbsp;2) 지구대회 : 회원 10명당, 그리고 나머지가 과반수 이상일 때 대의원 1명과 대체대의원 1명을 지구(단일,정,복합)의 각 연차대회에 파견할 권한을 갖는다.</p>
+    <div class="reg-h2" style="margin-top:18px">제4장 회의</div>
+    <p style="margin-top:10px"><b>제18조(월례회)</b> 정기 월례회는 매월 18일 이사회가 정한 장소에서 개최하되 공휴일인 경우 익일로 하며 심의된 내용을 결정 및 보고한다.</p>
+    <p style="margin-top:10px"><b>제19조(임시회의)</b> 임시회의는 다음에 의거 소집한다.<br>
+    1. 회장이 필요하다고 인정되거나 이사회 결의가 있을시 회장이 이를 소집한다.<br>
+    2. 소집통지서는 임시회의의 목적, 시기, 장소를 명시하여 7일전에 각 회원에게 우편 혹은 인편으로 발송되어야 한다.</p>
+    <p style="margin-top:10px"><b>제20조(이사회)</b><br>
+    1. <b>일시</b>: 이사회는 특별한 경우를 제외하고 매월 3일로 하되, 공휴일인 경우 익일로 한다.<br>
+    2. <b>임시이사회</b>: 회장 혹은 1/3 이상의 이사회 구성원의 요청시 회장은 임시 이사회를 개최할 수 있다.<br>
+    3. <b>임무 및 권한</b><br>
+    &nbsp;&nbsp;① 이사회는 클럽이 승인한 시책의 집행을 책임지며, 제반 신규사업 및 시책을 우선 입안, 심의한 후 클럽 정기, 임시회합에 회부, 회원의 승인을 받는다.<br>
+    &nbsp;&nbsp;② 이사회는 제반지출을 승인하며 클럽의 수입을 초과하는 부채를 조성하지 않는다.<br>
+    &nbsp;&nbsp;③ 이사회는 클럽의 모든 사업에 대하여 임원의 직무상 집행을 수정 또는 취소하는 권한을 가진다.<br>
+    &nbsp;&nbsp;④ 연례 또는 필요시 클럽의 재정 및 활동에 대하여 보고를 요청, 감사를 실시케 할 수도 있다.<br>
+    &nbsp;&nbsp;⑤ 이사회는 클럽자금을 예금 할 은행을 재정위원회의 추천에 의거 지정할 수 있다.<br>
+    &nbsp;&nbsp;⑥ 이사회는 클럽임원의 임무수행을 보증하는 담보설정을 요구할 수 있다.<br>
+    &nbsp;&nbsp;⑦ 이사회는 회기초 감사를 선임하고 회장이 임명한 각 임원의 선임을 인준 결의 한다.<br>
+    &nbsp;&nbsp;⑧ 이사회는 신규사업 및 시책에 대한 제 안건을 해당 상설 및 특별위원회에 검토케 하여 이사회에 상정토록 회부한다.<br>
+    &nbsp;&nbsp;⑨ 이사회는 클럽회원의 승인을 받아 지구 및 국제대회에 파견되는 본 클럽의 대의원 및 교체 대의원을 지명하여 임명한다.<br>
+    &nbsp;&nbsp;⑩ 이사회는 회계계정관례상 클럽자산 및 재정을 두개 이상의 기금으로 분리해서 유지, 관리할 수 있다.</p>
+    <p style="margin-top:10px"><b>제21조(전형위원회)</b><br>
+    1. <b>구성</b>: 전형위원의 구성은 본 클럽 회장직을 역임한 전회장, 직전회장, 당해연도 회장, 이사회에서 선임된 고문으로 한다.<br>
+    2. <b>기능</b>: 차기회장, 1, 2, 3부회장의 인준 및 선임, 매년 3월 차기회장단 선임을 위해 실시하며 회장단 보선의 필요 시는 수시로 회장이 소집한다.</p>
+    <p style="margin-top:10px"><b>제22조(장학위원회)</b><br>
+    1. <b>구성</b>: 전회장 전원과 이사회에서 선임된 고문으로 한다.<br>
+    2. <b>기능</b>: 장학기금 관리운영 및 당해연도 장학생 선발 지급에 관한 활동</p>
+    <p style="margin-top:10px"><b>제23조(주년행사)</b><br>
+    1. 주년행사는 이사회가 정한 일시와 장소에서 개최한다.<br>
+    2. 본 기념식에서는 라이오니즘의 목적, 윤리강령 및 본 클럽의 연혁에 특별한 관심을 기울이도록 한다.<br>
+    3. 본 기념식에서는 신구회장 및 임원의 이·취임식을 겸한다.</p>
+    <p style="margin-top:10px"><b>제24조(의결)</b> 본 클럽 헌장에 특별히 정한 경우를 제외하고는, 모든 회의의 의결은 재적인원 과반수 참석에 참석인원 과반수 동의로 한다.</p>
+    <p style="margin-top:10px"><b>제25조(의사진행)</b> 본 헌장 및 부칙에 별도로 규정된 것 외에 클럽의 회합과 활동, 이사회 및 위원회의 의사진행 절차는 수시로 개정되는 최신판 로버트 의사진행 규칙에 따른다.</p>
+    <p style="margin-top:10px"><b>제26조(헌장개정)</b> 이사회 구성원의 과반수 참석과 참석이사 2/3 이상의 찬성을 얻어, 본 클럽 정족수로 구성된 정기 월례회 혹은 임시회의에서 출석회원 2/3 이상의 찬성투표로 개정할 수 있다.</p>
+    <p style="margin-top:10px"><b>제27조(개정안 통보의무)</b> 개정안이 투표로 가부를 결정하는 회합 2주전에 개정안을 명시한 공고가 우편 혹은 인편으로 발송되지 아니하고는 개정안에 대한 투표를 실시할 수 없다.</p>
+    <div class="reg-h2" style="margin-top:18px">제5장 재정</div>
+    <p style="margin-top:10px"><b>제28조(회계년도)</b> 본 클럽의 회계연도는 7월 1일부터 익년 6월 30일까지로 한다.</p>
+    <p style="margin-top:10px"><b>제29조(재정)</b> 본 클럽의 재정은 입회비, 월회비, 봉사금, 특별협찬금, 기타 수입금으로 한다.</p>
+    <p style="margin-top:10px"><b>제30조(회비)</b><br>
+    1. 입회비, 월례회비, 이사회비, 의무봉사금등은 당해연도 이사회 결의에 따른다.<br>
+    2. 재입회, 전입 회원의 입회비는 전액 또는 일부를 면제할 수도 있다.<br>
+    3. 평생회원은 클럽 이사회에서 정한 소정의 연회비를 납부해야 한다.<br>
+    4. 원로회원은 연회비 및 의무봉사금을 면제한다.<br>
+    5. 이사회에 소속된 라이온은 이사회비를 납부해야 한다. 단, 원로회원은 면제한다. (평생회원은 이사로 재임할 경우 이사회비는 납부해야 한다.)<br>
+    6. 모든 회비 및 의무봉사금은 매 회기년도 초(매년 10월말 이전)까지 납부해야 한다.<br>
+    7. 재무로부터 미납금 통지를 받고도 소정의 기한 내에 미납금을 납부하지 않은 회원은 굿 스탠딩 자격을 상실하며 완납 후에 자격을 회복한다.</p>
+    <div class="reg-h2" style="margin-top:18px">제6장 각막기증봉사사업</div>
+    <p style="margin-top:10px"><b>제31조(명칭)</b> 부산라이온스클럽 본회가 주제하는 봉사사업으로 각막기증봉사사업이라 한다.</p>
+    <p style="margin-top:10px"><b>제32조(목적)</b> 미국LA코리아타운라이온스클럽과 부산라이온스클럽의 협력으로 시력보존을 위한 각막기증사업을 할 수 있다.</p>
+    <p style="margin-top:10px"><b>제33조(재정)</b><br>
+    1. 각막기증사업은 부산라이온스클럽 60주년 행사시 출연금 일천만원을 기본기금으로 한다.<br>
+    2. 각막기증 사업기금은 매년 각막운송비용 지출 후 기본기금(일천만원정)을 충당하여야 한다.<br>
+    3. 기본기금(일천만원)충당은 주년행사 후 잉여금이나 회원의 협찬금으로 충당한다.</p>
+    <p style="margin-top:10px"><b>제34조(수혜자선정)</b> 각막기증 수혜자 선정 및 이식수술에 관한 절차는 부산라이온스클럽 60주년 당시 부산 백병원과의 협약 원칙에 따른다. 단, 부산라이온스클럽의 모든 진행은 당해연도 본회 회장이 진행한다.</p>
+    <div class="reg-h2" style="margin-top:18px">부칙</div>
+    <p style="margin-top:10px"><b>제1조</b> 본 클럽은 회원 및 어느 특정인의 공직활동을 위한 여하한 서명이나 정치적 후보를 추천하지 아니하며 회합에서는 회원들이 정당이나 종파에 관한 토론을 하지 않는다.</p>
+    <p style="margin-top:10px"><b>제2조</b> 본 클럽의 임원과 회원은 라이오니즘을 성장시키는 경우를 제외하고는 개인적, 정치적 야심을 달성하는 수단으로 회원을 이용하지 못하며, 클럽목적에 위배되는 활동에 참여하지 않는다.</p>
+    <p style="margin-top:10px"><b>제3조</b> 회합중 회원이 아닌 어느 특정 단체나 개인에게 기부금이 모금될 수 없으며, 정규 의무금 이외에 수입 및 지출을 필요로 하는 제의 및 발의는 이사회에 회부한다.</p>
+    <p style="margin-top:10px"><b>제4조</b><br>
+    1. 본 클럽 규정에 의한다.<br>
+    2. 회장이 필요하다고 판단될 시 회장은 특별위원회를 설치할 수 있다.<br>
+    3. 회장은 모든 위원회의 표결권 없는 위원이 될 수 있다.<br>
+    4. 클럽의 운영 또는 사업에 관한 제반문제는 각 해당 위원회에서 검토한 후 이사회에 상정시킨다.</p>
+    <p style="margin-top:10px"><b>제5조(휘장, 뺏지)</b> 본 클럽의 휘장 및 뺏지의 색깔은 협회에서 사용하는 것과 동일한 것으로 하며, 전 회원은 공식행사시 필히 뺏지를 부착하여야 한다.</p>
+    <p style="margin-top:10px"><b>제6조</b> 본 클럽이 신생클럽을 스폰서 할 경우 라이온스 기, 타종, 사무용 책걸상, 배너, 테이블보 1점씩을 기증함을 원칙으로 하되, 이사회 결의에 따른다.</p>
+    <p style="margin-top:10px"><b>제7조</b> 본 클럽 사무직원은 신회계년도 이사회의 신임에 의한다.</p>
+    <p style="margin-top:10px"><b>제8조</b> 클럽 이사회 구성은 직전회장, 제1·2·3부회장, 총무, 재무, 라이온테마, 테일튀스터는 당연직 이사 또한 당해연도 회장이 추천하여 1년직, 2년직 이사를 추천하여 이사회에 선출된 이사를 5월에 결정하여 6월에 취임, 7월 1일 회장단과 업무 개시한다.</p>
+    <p style="margin-top:10px"><b>제9조</b> 평생회원은 국제기구에 의무금 면제, 클럽 및 기타 단체의무금은 납부해야 하며 클럽 연회비를 납부해야만 정회원의 의무를 다할 수 있다. 단, 클럽에서 이사회에 의한 결정에 따라 회비를 정할 수 있다. 회비 또는 기타 단체 지구에 클럽에 연회비를 납부하지 않을 경우에는 회원의 의무를 다할 수 없다.</p>
+    <p style="margin-top:10px"><b>제10조</b> 제명된 탈회 회원은 본 클럽이 소유하고 있는 고정 및 유동자산에 대한 권한이 소멸되며 자산에 분배권을 요구하지 못한다.</p>
+  </div>`,
+
+  'L.I.O.N.S': `<div class="reg-content">
+    <div class="reg-h1">L.I.O.N.S 상징</div>
+    <div style="display:grid;gap:12px;margin-top:12px">
+      ${['L — Liberty (자유)','I — Intelligence (지성)','O — Our (우리)','N — Nation\'s (국가의)','S — Safety (안전)'].map(s=>`<div style="padding:14px 16px;background:linear-gradient(135deg,#1c3e72,#0e2140);color:#fff;border-radius:12px;font-size:17px;font-weight:700;letter-spacing:.5px">${s}</div>`).join('')}
+    </div>
+    <div class="reg-h2" style="margin-top:20px">엠블럼 색상의 의미</div>
+    <p><b>보라색</b> — 국가, 친구, 자기자신, 특히 양심에 충실함을 의미한다.</p>
+    <p style="margin-top:8px"><b>황금색</b> — 청렴한 생활, 진지한 의지, 정확한 판단, 관대한 마음으로 사람을 접하고 물심양면으로 지원한다는 의미이다.</p>
+    <p style="margin-top:8px"><b>보라와 황금색의 배색</b> — 협조와 도야, 계몽과 호응, 개혁을 의미한다.</p>
+    <div class="reg-h2" style="margin-top:20px">엠블럼 상징</div>
+    <div style="display:flex;justify-content:center;margin:12px 0">
+      <img src="photo/lions_symbol.png" style="width:80%;max-width:320px;height:auto;object-fit:contain">
+    </div>
+    <ul style="padding-left:16px;line-height:2">
+      <li>과거의 빛나는 역사와 전통을 보는 눈</li>
+      <li>미래를 보는 눈</li>
+      <li>L.I.O.N.S 두문자로 구성된 협회 상징</li>
+      <li>원형은 회원과 클럽이 하나로 뭉친다는 의미</li>
+      <li>국제기구임을 표시</li>
+    </ul>
+  </div>`,
+
+  '라이온스 찬가': `<div class="reg-content">
+    <div class="reg-h1">라이온스 찬가</div>
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:2">
+      <b>1절</b><br>
+      불러라 라이온스 자유의 노래를<br>
+      가슴에 타오르는 데모크라시<br>
+      영원히 불붙게 지켜나가세<br>
+      리버티 인테리젠스 아워 네이션즈 세이프티<br><br>
+      <b>2절</b><br>
+      지성에 살아가는 라이온스<br>
+      사회봉사와 우애의 손을<br>
+      뻗어 나가세 항상 강하게<br>
+      리버티 인테리젠스 아워 네이션즈 세이프티<br><br>
+      <b>3절</b><br>
+      전쟁의 마수에서 나라를 지키는<br>
+      강한 동지의 성을 쌓아라<br>
+      목숨과 명예와 부귀를 걸고<br>
+      리버티 인테리젠스 아워 네이션즈 세이프티
+    </div>
+  </div>`,
+
+  '클럽 노래': `<div class="reg-content">
+    <div class="reg-h1">부산라이온스클럽 노래</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">작사 박근식 · 작곡 김진호</p>
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:2">
+      <b>1절</b><br>
+      높고 깊은 우리 뜻은 사회봉사 위하여<br>
+      다같이 한데 뭉쳐 정성모아 일하세<br>
+      라이온스 라이온스 우리 부산 라이온<br>
+      소리높여 노래하자 발맞추어 나가리<br><br>
+      <b>2절</b><br>
+      높고 깊은 우리 뜻은 세계평화 위하여<br>
+      힘을 모아 이룩하세 인류사회 복되게<br>
+      라이온스 라이온스 우리 부산 라이온<br>
+      소리높여 노래하자 희망차게 나가리
+    </div>
+  </div>`,
+
+  '경조규정': `<div class="reg-content">
+    <div class="reg-h1">경·조의 규정</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽</p>
+    <div class="reg-h2">흉사</div>
+    <ul style="padding-left:16px;line-height:2">
+      <li>라이온 본인 사망 시 — 조의금 300,000원, 조화 1점</li>
+      <li>네스(부인) 사망 시 — 조의금 200,000원, 조화 1점</li>
+      <li>부모 및 처 부모, 자녀 사망 시 — 조의금 200,000원, 조화 1점</li>
+      <li>조부모 사망 시 — 조의금 100,000원, 조화 1점 (집행부만 조문)</li>
+    </ul>
+    <div class="reg-h2" style="margin-top:14px">길사</div>
+    <ul style="padding-left:16px;line-height:2">
+      <li>라이온 본인 칠순, 팔순 시 (초청이 있을 때) — 화환 1점</li>
+      <li>자녀 결혼 시 — 축의금 200,000원, 화환 1점</li>
+      <li>자녀 돌기념 (초청이 있을 때) — 100,000원 상당 또는 꽃바구니 1점 (본인이 원하는 것)</li>
+      <li>개업(이전·확장 포함) 및 취임식, 기념식 시 — 화환 1점</li>
+    </ul>
+    <div class="reg-h2" style="margin-top:18px">355-A지구 조의규정</div>
+    <ul style="padding-left:16px;line-height:2">
+      <li>입회 3년 미만 라이온 사망 시 — 조화 1점</li>
+      <li>입회 3년 이상 재적한 라이온 사망 시 — 비석 1점(일백만원 상당) 및 조화 1점. 화장에 한하여 비석 대신 금액으로 환산하여 지불 가능.</li>
+      <li>평생회원 사망 시 — 조의금 200,000원, 조화 1점, 비석 일금 백오십만원 상당액. 화장시 비석 대신 금액으로 환산하여 지불 가능.</li>
+    </ul>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">※ 클럽 회원 작고 시 클럽에서 지구사무국에 즉시 통보할 것.</p>
+  </div>`,
+
+  '장학규정': `<div class="reg-content">
+    <div class="reg-h1">장학회 정관 · 운영규정</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 장학회 (최종 개정 2025.5.19)</p>
+    <div class="reg-h2" style="margin-top:18px">제1장 총칙</div>
+    <p style="margin-top:10px"><b>제1조(명칭)</b> 본회는 부산라이온스클럽 장학회라 한다.</p>
+    <p style="margin-top:10px"><b>제2조(목적)</b><br>
+    1. 본회는 부산라이온스클럽(이하 부산클럽이라 칭함) 봉사사업의 일환(一環)으로 본회 운영규정에 정한 장학사업을 목적으로 한다.</p>
+    <p style="margin-top:10px"><b>제3조(사무소 소재지)</b> 본회 사무소는 부산클럽 사무국 내에 둔다.</p>
+    <p style="margin-top:10px"><b>제4조(회계연도)</b> 본회는 부산클럽 회계연도(매년 7월 1일 ~ 익년 6월 30일) 기준에 따른다.</p>
+    <div class="reg-h2" style="margin-top:18px">제2장 조직</div>
+    <p style="margin-top:10px"><b>제5조(회원 및 임원 자격)</b><br>
+    1. 본회 회원은 부산클럽 소속 굿 스탠딩 회원으로 한다.<br>
+    2. 본회는 의결기구로 다음 3항에 준하는 운영위원을 두고, 원활한 운영을 위하여 다음임원을 둔다.<br>
+    &nbsp;&nbsp;① 회장 1명, 부회장 1명, 총무 1명, 감사 1명.<br>
+    &nbsp;&nbsp;② 전항 회장, 부회장은 운영위원회 총회에서 선출하고, 총무는 당해연도 부산클럽 회장이, 감사는 직전회장이 맡는다.<br>
+    &nbsp;&nbsp;③ 본회 발전에 지대한 공로가 인정된 회장의 경우 퇴임 후 명예회장으로 추대할 수 있다.<br>
+    3. 운영위원 자격은 다음과 같다.<br>
+    &nbsp;&nbsp;① 부산클럽 역대 회장(전 회장 및 현 회장 포함)과 고문 중에서 장학기금 일백만 원 이상 출연한 자.<br>
+    &nbsp;&nbsp;② 부산클럽 회원으로서 장학기금 이백만 원 이상 출연한 자.</p>
+    <p style="margin-top:10px"><b>제6조(임원의 임무)</b><br>
+    1. 회장은 본회를 대표하며 회무를 총괄하고, 각종 회의 시 의장이 된다.<br>
+    2. 부회장은 회장을 보좌하며, 회장 유고시 그 직무를 대행한다.<br>
+    3. 총무는 회장의 명에 따라 회무·회계 관리 및 의사 진행을 담당한다.<br>
+    4. 운영위원은 각종 회의에 참석하여 본회 운영에 따른 제반 안건을 심의 의결한다.<br>
+    5. 운영위원은 본회 정관과 운영규정에 따라 소정의 장학생을 추천한다.<br>
+    6. 감사는 본회 회계·회무일체를 감사하여 총회 시 감사의견서를 첨부, 보고한다.</p>
+    <p style="margin-top:10px"><b>제7조(임원 임기)</b> 모든 임원의 임기는 2년으로 하며 연임할 수 있다.</p>
+    <div class="reg-h2" style="margin-top:18px">제3장 운영</div>
+    <p style="margin-top:10px"><b>제8조(회의)</b> 본회 회의는 정기총회, 임시총회, 임원회로 구분한다.<br>
+    1. 정기총회는 매년7월 부산클럽 월례회 직전에 개최하고, 다음 각 호의 안건을 심의 의결한다.<br>
+    &nbsp;&nbsp;① 사업계획 및 예·결산 승인<br>
+    &nbsp;&nbsp;② 임원개선 및 운영위원 선출 및 승인<br>
+    &nbsp;&nbsp;③ 정관제정 및 개정<br>
+    &nbsp;&nbsp;④ 기타본회 운영에 필요한 사항<br>
+    2. 임시총회는 다음 각 호의 사안이 발생 시 회원 1/3 서면동의를 받아 회장이 소집할 수 있다.<br>
+    &nbsp;&nbsp;① 임원 결원으로 보선을 요할 시<br>
+    &nbsp;&nbsp;② 총회 상정안건 심의 및 긴급을 요하는 중요사안 발생 시<br>
+    3. 운영위원회는 매년 3, 6, 12월(연중 3회)에 개최하며, 다음안건을 심의 의결한다.<br>
+    &nbsp;&nbsp;① 장학생 선발, 심사, 추천에 관한 건<br>
+    &nbsp;&nbsp;② 부산클럽 이사회로부터 수임안건 심의 의결에 관한 건<br>
+    &nbsp;&nbsp;③ 임원 개선에 관한 건<br>
+    &nbsp;&nbsp;④ 기타본회 운영에 필요한 사항<br>
+    4. 모든 회의는 개최일로부터 3일 전에 통고해야 하며, 중대안건 승인의 경우는 서면 통고를 원칙으로 한다.</p>
+    <p style="margin-top:10px"><b>제9조(의사결정)</b><br>
+    1. 모든 회의는 재적 과반수 참석으로 성립되며, 참석회원 과반수 찬성으로 의결한다.<br>
+    2. 불참회원 위임계출은 통신문자나, 서면 위임장이 첨부되어야 한다.<br>
+    3. 각종 회의록 작성은 부산클럽 사무장 또는 의장의 지명인에 한하며, 회장의 서명을 받아 보존한다.</p>
+    <div class="reg-h2" style="margin-top:18px">제4장 재정</div>
+    <p style="margin-top:10px"><b>제10조(기금조성)</b> 본회 장학기금조성을 위한 건물 매입 경위는 다음과 같다.<br>
+    1. 2014년도 초 부산클럽 이사회에서 당시 시중은행에 예치되어 있던 장학기금과 부산클럽 사무국을 매각한 자금에 일부 대출금을 활용하여 임대용 부동산을 매입하기로 결의함.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;background:var(--card);border:1px solid var(--line)"><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">2014년 5월 10일 현재 시중은행에 예치된 장학기금</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">249,736,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">부산클럽 사무실 매각대금 (범일동 자유시장 4층)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">128,970,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">건물 매입을 위한 대출금 (농협 채무금)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">230,000,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px"><b>건물 매입금 합계</b> (취득세, 매매수수료, 기타공과금 포함)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">608,706,000원</td></tr></table>
+    <p>2. 전항 부동산 소재지는 '부산 중구 중앙대로 124' 면적 20평에 5층 건물임.<br>
+    3. 본 건물 한 개 층은 부산클럽 사무국 용도로 사용하고 잔여공간은 임대수입을 목적으로 함.</p>
+    <p style="margin-top:10px"><b>제11조(장학기금 운용)</b><br>
+    1. 전 조의 건물 임대수입금에서 건물 관리에 소요되는 제반 경비 및 조세를 제한 금액으로 한다.<br>
+    2. 본회 회원이 출연한 기탁금 및 일반 독지가의 지정 기탁금으로 한다.<br>
+    3. 매년 6월 부산클럽 회계 결산 후 이월현금 및 미수금은 본회 기금에 대체키로 한다.<br>
+    4. 본 건물의 연중 임차료를 정산하여 부산클럽 주년행사 시 장학금을 지급한다.<br>
+    5. 본 건물에 관한 제반 회계는 부산클럽 특별회계로 관리한다.</p>
+    <p style="margin-top:10px"><b>제12조(소유권)</b><br>
+    1. 건물 소유권 등기는 '부산라이온스클럽·부산라이온스클럽장학회' 명의로 한다. 단 법규상 실명을 요할 시 매입 당시 회장 명의로 하되, 임의단체 등록 규정 서식을 반드시 첨부해야 한다.<br>
+    2. 본 부동산의 매각이나 청산은 부산클럽 정관 관계규정에 따른다.</p>
+    <p style="margin-top:10px"><b>제13조(출납결의)</b><br>
+    1. 본회 재정의 출납결의는 정관과 운영규정에 따라 회장이 이를 집행한다.<br>
+    2. 본회 회계사무처리절차는 부산클럽 회계처리 기준에 따른다.</p>
+    <div class="reg-h2" style="margin-top:18px">제5장 부칙</div>
+    <p style="margin-top:10px"><b>제1조</b> 본 정관은 총회에 상정하여 통과된 날로부터 시행한다.</p>
+    <p style="margin-top:10px"><b>제2조</b> 본 정관 및 운영규정에 없는 사항은 일반 관례에 따른다.</p>
+    <p style="margin-top:10px"><b>제3조</b> 본 정관은 2005년 7월 18일자로부터 개정 시행한다.</p>
+    <p style="margin-top:10px"><b>제4조</b> 본 정관은 2009년 11월 18일자로부터 개정 시행한다.</p>
+    <p style="margin-top:10px"><b>제5조</b> 본 정관은 2014년 9월 10일자로부터 개정 시행한다.</p>
+    <p style="margin-top:10px"><b>제6조</b> 본 정관은 2015년 1월 19일자로부터 개정 시행한다.</p>
+    <p style="margin-top:10px"><b>제7조</b> 본 정관은 2022년 7월 1일자로부터 개정 시행한다.</p>
+    <p style="margin-top:10px"><b>제8조</b> 본 정관은 2025년 5월 19일자로부터 개정 시행한다.</p>
+    <div class="reg-h1" style="margin-top:28px">장학회 운영규정</div>
+    <p style="margin-top:10px"><b>제1조(목적)</b> 부산라이온스클럽 장학회 운영의 효율성을 기하기 위해 본회 정관 제2조에 준하는 세부 운영규정을 둔다.</p>
+    <p style="margin-top:10px"><b>제2조(기금운영·관리)</b><br>
+    1. 본회 기금은 부산라이온스클럽 장학회 명의로 시중은행에 예치하며, 인감은 회장 사인(私印)과 본회 직인을 공동날인한다.<br>
+    2. 본회는 기금관리의 안전성과 세율 절감을 위해 관계기관에 비영리 임의단체 명의 등록을 필해야 한다.<br>
+    3. 장학금 지급은 정관 제11조 4항에 따라 연간 임대수입금에서 매년 일천만원씩 지급한다.<br>
+    4. 장학금 지급 후 여유자금은 운영위원회 의결을 거쳐 채무상환토록 한다.<br>
+    5. 부산클럽 회원이나 독지가의 수급자 지정 장학금의 경우 최저 오십만원 단위로 수급(受給) 한다.</p>
+    <p style="margin-top:10px"><b>제3조(장학생 선발)</b><br>
+    1. 장학생 선발은 부산광역시내에 거주한 중·고·대학생을 원칙으로 하되, 가정형편이 어려운 우수성적자 순위로 한다.<br>
+    2. 추천에 필요한 구비서류는 다음과 같다.<br>
+    &nbsp;&nbsp;① 본회 소정 추천서<br>
+    &nbsp;&nbsp;② 주민등록등본<br>
+    &nbsp;&nbsp;③ 본인 주민등록증 사본<br>
+    &nbsp;&nbsp;④ 보호자 또는 본인 통장 사본</p>
+    <p style="margin-top:10px"><b>제4조(장학금 지급시기 및 방법)</b><br>
+    1. 장학금은 매년 6월 부산클럽 주년행사 시 지급을 원칙으로 한다.<br>
+    2. 지급방법은 행사장 내 당사자 수여를 원칙으로 하되, 당해 운영위원회 결의에 따른다.<br>
+    3. 장학금은 동일학생에 중복지급할 수 있다.</p>
+    <p style="margin-top:10px"><b>제5조(운영 및 문서관리)</b><br>
+    1. 장학회 사무에 필요한 서류는 임원회 승인으로 한다.<br>
+    2. 장학회 운영에 필요한 제반 경비는 운영위원회 결의에 따라 실비로 지급한다.<br>
+    3. 사무행정 및 제반 문서관리는 부산클럽 사무국에서 담당토록 한다.<br>
+    4. 각종 문서는 부산클럽 사무국에서 관리하고, 보존기간은 특별결의가 없을 시 10년으로 한다.<br>
+    5. 각 인영은 당사자가 관리하고, 직인은 부산클럽 사무국에서 관리한다.</p>
+    <p style="margin-top:10px"><b>제6조(감사)</b><br>
+    1. 감사는 정기 감사와 수시감사로 하며 정기 감사는 정기총회 직전 연 1회 실시하고, 수시감사는 특별한 사유가 발생 시 할 수 있다.<br>
+    2. 감사결과는 감사의견서를 첨부하여 총회 시 또는 수시감사 직후에 서면으로 보고해야 한다.</p>
+    <p style="margin-top:10px"><b>제7조(규정 변경)</b><br>
+    1. 장학금 지급액의 증감이나 본 운영규정에 명시되지 않는 사안이 발생 시는 운영위원회 총회 결의에 따른다.<br>
+    2. 본 운영규정은 총회 또는 임시총회 결의에 따라 제정 또는 개정할 수 있다.</p>
+  </div>`,
+
+  '공적심사': `<div class="reg-content">
+    <div class="reg-h1">공적심사규정</div>
+    <p><b>제1조(목적)</b> 회원에게 수여하는 각종 표창에 대하여 공정한 집행을 목적으로 한다.</p>
+    <p style="margin-top:10px"><b>제2조(표창대상)</b> 클럽발전에 공헌하거나 지역발전 및 사회봉사에 공로가 지대한 회원에게 수여한다.</p>
+    <p style="margin-top:10px"><b>제3조(표창심의)</b><br>
+    1. 당해년도 집행부로 구성하며, 최다점수 획득 회원 우선순위를 원칙으로 하되 클럽 기여도를 감안하여 포상할 수 있다.<br>
+    2. 동일 공적에 대하여 이중포상하지 않으며 항목별 공적심사 규정외의 사항은 이사회의 결정에 따른다.</p>
+    <div class="reg-h2" style="margin-top:18px">점수 산정 기준</div>
+    <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line)">
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:8px 0;color:var(--muted);font-size:12px">항목</td><td style="padding:8px 0;text-align:right;color:var(--muted);font-size:12px">점수</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">회원 입회 1명당</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">30점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">월례회 · 각종 행사 참석</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">10점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">1년 100% 출석 시</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">30점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">국제대회 · 해외 자매클럽 행사 참석</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">20점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">회원의 경조사 참석</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">10점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">월회비 완납 (10월 이전)</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">30점</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">월회비 완납 (익년 3월 이전)</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">20점</td></tr>
+        <tr><td style="padding:10px 0">특별 찬조금품 (1만원당, 경조시 찬조금 제외)</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">2점</td></tr>
+      </table>
+    </div>
+  </div>`,
+
+  '문서규정': `<div class="reg-content">
+    <div class="reg-h1">문서규정</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 (2003년 3월 3일 개정 시행)</p>
+    <p style="margin-top:10px"><b>제1조(목적)</b> 이 규정은 부산라이온스클럽의 업무와 관련되는 문서의 작성 및 수발, 보존과 직인에 관한 사항을 규정함을 목적으로 한다.</p>
+    <p style="margin-top:10px"><b>제2조(문서의 용어)</b><br>
+    1. 문서는 한글로 쓰되 표준어를 사용한다. 단 뜻의 전달이 곤란한 것은 한자 또는 외국어를 병용할수 있다.<br>
+    2. 문서에 병용 및 사용하는 숫자는 아라비아 숫자로 표시하되 년월일의 끝자는 생략하고 점(.)을 찍어 년월일을 구분한다.<br>
+    3. 외국어를 사용할 때는 이 각항에 준하되, 한글로 원문 또는 번역문을 작성하여야 한다.</p>
+    <p style="margin-top:10px"><b>제3조(수정)</b> 문서 원안의 일부분을 삭제하거나 수정 할 때는 삭제자 또는 수정자가 삭제, 수정한 곳에 날인을 하되, 회계장부는 붉은선으로 보이도록 수정하여야 한다.</p>
+    <p style="margin-top:10px"><b>제4조(직인의 종류와 규정)</b> 직인은 클럽인, 사인(회장인, 총무인, 재무인), 사무장으로 구분한다.</p>
+    <p style="margin-top:10px"><b>제5조(직인날인)</b><br>
+    1. 임용장 및 상장 등 각종 서류에 속하는 문서와 대외로 발신하는 문서에는 직인을 찍고 직인대장을 비치하되, 단 전신에 의한 발신문서에는 제외한다.<br>
+    2. 경미한 발신문서와 홍보문서는 직인날인을 생략할 수 있으며, 발신자 표시 밑에 직인생략이라 표한다.<br>
+    3. 직인은 문서를 발신, 교부 또는 임용하는 자의 라이온(L)자 가운데 찍는다.<br>
+    4. 클럽인은 클럽명칭의 글자 가운데 찍는다.</p>
+    <p style="margin-top:10px"><b>제6조(문서의 구성)</b><br>
+    1. 일반 문서중 발신문서는 두문, 본문, 결문으로 구성한다.<br>
+    &nbsp;&nbsp;가. 두문은 클럽의 분류기호 및 문서번호, 시행년월일, 수신기관으로 한다.<br>
+    &nbsp;&nbsp;나. 본문은 제목 및 내용으로 한다.<br>
+    &nbsp;&nbsp;다. 결문은 발신자명의 및 수신처란으로 한다.<br>
+    2. 문서의 두문 중 수신기관의 표시는 수신 및 참조로 구분한다.<br>
+    3. 문서의 본문 중 제목은 문서내용을 알기쉽게 파악할 수 있도록 간명하게 표시한다.</p>
+    <p style="margin-top:10px"><b>제7조(끝 표시와 첨부(붙임)의 표시)</b><br>
+    1. 본문이 끝나면 한자를 띄우고 끝자를 쓰며, 본문에 밝힐 필요가 있는 서류가 첨부(붙임)될 때는 첨부(붙임)의 표시를 한 다음 끝자를 쓴다.<br>
+    2. 본문이나 첨부(붙임)의 표시문이 오른쪽 한계선에 닿을때에는 다음 줄의 왼쪽 한계선에서 한자를 띄우고 끝자를 쓴다.</p>
+    <p style="margin-top:10px"><b>제8조(항목구분)</b> 문서의 내용을 2이상의 항목으로 구분할 필요가 있을 때에는 다음과 같이 나누어 표시한다.<br>
+    1. 첫째 항목은 1,2,3,4로 나누어 표시한다.<br>
+    2. 둘째 항목은 가,나,다,라로 나누어 표시한다.<br>
+    3. 셋째 항목은 (1)(2)(3)(4)로 나누어 표시한다.<br>
+    4. 넷째 항목은 (가)(나)(다)(라)로 나누어 표시한다.</p>
+    <p style="margin-top:10px"><b>제9조(결재)</b><br>
+    1. 기안한 문서는 결재권자의 결재를 받아야 한다.<br>
+    2. 결재권자의 결재를 받지 아니한 문서는 시행할 수 없다.</p>
+    <p style="margin-top:10px"><b>제10조(전결, 대결, 후결)</b><br>
+    1. 회장은 사업내용에 따라 총무로 하여금 위임전결하게 할 수 있다.<br>
+    2. 전항의 위임전결 사항은 규정에 정해진 것을 제외하고는 이사회의 의결을 거쳐 회장이 따로 정한다.<br>
+    3. 총무는 사업내용에 따라 재무 또는 부총무로 하여금 위임전결하게 한다.<br>
+    4. 전항의 위임전결 사항은 회장의 결재를 얻어 총무가 따로 정한다.<br>
+    5. 결재권자가 출장, 휴가 기타의 사유로 상당한 기간 부재중에는 그 직무를 대행하는 자가 대결할 수 있으며, 내용이 중요한 문서와 회계에 관한문서는 결재권자의 후결을 받아야 한다.<br>
+    6. 위임, 전결사항의 처리사항은 주별 또는 월별로 회장에게 보고해야하며, 단 지급을 요하거나 주요사항은 회장에게 즉시 보고한다.</p>
+    <p style="margin-top:10px"><b>제11조(발신명의)</b> 문서는 회장의 명의로 발신한다. 단 총무전행에 속하는 문서와 클럽운영 관련보고, 안내, 공고, 협조 등에 관한 문서는 총무 및 재무 명의로 발신할 수 있다.</p>
+    <p style="margin-top:10px"><b>제12조(문서의 수발부)</b><br>
+    1. 총무는 문서의 수발부를 비치하고 이에 의하여 문서의 접수와 발송상황을 기록, 정리하여야 한다.<br>
+    2. 접수대장과 발송대장은 흑색 볼펜으로 기재한다.</p>
+    <p style="margin-top:10px"><b>제13조(문서의 통제)</b><br>
+    1. 총무는 서식과 같은 문서 통제인을 두고 문서에 관한 통제를 하여야 한다.<br>
+    2. 문서를 통제할 때에는 다음 각호의 사항을 검토하고, 기안지의 통제란에 문서 통제 검열인을 찍는다.<br>
+    &nbsp;&nbsp;가. 결재권자의 결재여부<br>
+    &nbsp;&nbsp;나. 기안문과 시행문의 대조<br>
+    &nbsp;&nbsp;다. 문서처리 기한과 경과여부<br>
+    &nbsp;&nbsp;라. 첨부물의 확인</p>
+    <p style="margin-top:10px"><b>제14조(문서의 접수)</b> 접수된 문서는 접수대장에 기록하고 결재권자의 결재를 받은 후 처리인을 찍어 처리한다.</p>
+    <p style="margin-top:10px"><b>제15조(문서의 발송)</b> 문서를 우편 또는 인편에 의하여 발송할 때에는 발송대장에 기록하고, 문서의 첫면 하단에 발송인을 찍어 발송한다.</p>
+    <p style="margin-top:10px"><b>제16조(보고)</b><br>
+    1. 보고는 정기보고, 수시보고, 특별보고로 구분한다.<br>
+    2. 보고문서 수불대장은 따로 비치한다.<br>
+    3. 총무는 보고책임자를 지명하여 보고에 관한 책임을 명백히 하여야 한다.<br>
+    4. 회신을 요하는 보고문서는 지정하는 기일까지 회신하되, 보고 부서의 책임자가 기명날인 하여야한다.</p>
+    <p style="margin-top:10px"><b>제17조(편찬 및 보관방법)</b><br>
+    1. 문서는 매 건마다 그 발생결과 및 완결에 관계되는 문서를 일괄하여 발생순으로 표지를 사용하여 보관한다.<br>
+    2. 보관철 내의 문서량은 200매를 기준함을 원칙으로 하되 월별 또는 기별로 할 수 있다.<br>
+    3. 보관철의 설정은 문서분류 기준으로서 기능별, 보존기간별로 설정하여야 한다.<br>
+    4. 완결된 문서는 완결일자 순으로 최근문서가 위에 오도록 철하고 문서철의 서두에 색인목록을 붙인다.<br>
+    5. 보관철 내외 장수표시는 한계선 좌측에 기입한다.</p>
+    <p style="margin-top:10px"><b>제18조(문서의 보관)</b><br>
+    1. 완결된 문서는 서류함(파일박스, 캐비넷 또는 이에 준하는 곳)에 보관한다.<br>
+    2. 완결되지 아니한 미결문서는 보관철에 1건으로 가철하여 완결될 때까지 지정된 서류함에 보관한다.<br>
+    3. 문서는 봉투 및 책상, 서랍 등에 보관해서는 안된다.<br>
+    4. 문서는 담당자가 부재중이라도 찾을 수 있도록 정리 보관한다.<br>
+    5. 권리증서, 신원보증서, 재정보증서, 기타 주요문건은 총무가 관리 보관하며 단 금융기관 또는 기타기관에 보관 위탁할 수 있다.</p>
+    <p style="margin-top:10px"><b>제19조(보존기간)</b><br>
+    1. 문서의 보존기간은 영구보존, 10년 보존, 5년 보존, 1년 보존으로 구분하며 보존기간별 문서의 종별은 월별 또는 기별로 할 수 있다.<br>
+    2. 보존기간이 완료된 문서일지라도 계속해서 보관할 필요가 있다고 판단할 때에는 상당기간을 정하여 보관할 수 있다.</p>
+    <p style="margin-top:10px"><b>제20조(보존기간의 기산)</b> 보존기간은 처리 완결된 사업년도의 다음 사업년도 개시일로부터 기산한다.</p>
+    <p style="margin-top:10px"><b>제21조(보존의 방법)</b><br>
+    1. 모든 보관철은 연도별, 분류번호별, 보존기간별로 보존한다.<br>
+    2. 보존되는 보관철의 현황을 파악하기 위하여 보조문서대장에 보존 기간별로 현황을 기록하여 비치한다.</p>
+    <p style="margin-top:10px"><b>제22조(문서의 열람 및 복사)</b> 관계기관 또는 외부 관계자가 클럽에 보존하고 있는 문서를 열람 또는 복사하고자 할 때에는 그 이유가 정당한 때에 한하여 총무의 허가를 얻어 열람 또는 복사 할 수 있다.</p>
+    <p style="margin-top:10px"><b>제23조(보존기간 경과문서의 폐기)</b><br>
+    1. 보존기간이 끝난 문서는 회장의 결재를 얻어 보존 문서를 기록대장에 홍색글씨로 폐기일자를 기입한 후 폐기해야하며, 기록대장 비고란에는 담당자가 날인하여야 한다.<br>
+    2. 보존기간이 끝난 문서라 하여도 그 내용이 클럽운영에 참고가 될 것으로 인정되는것에 대하여는 이를 따로 분류하여 보존기간을 연장보관 할 수 있다.<br>
+    3. 폐기문서는 특별한 경우의 문서를 제외하고는 소각하지 않고 재생 활용 할 수 있다.</p>
+    <div class="reg-h2" style="margin-top:18px">부칙</div>
+    <p style="margin-top:10px"><b>제1조(시행일)</b> 이 규정은 2003년 3월 3일부터 개정되어 시행한다.</p>
+    <p style="margin-top:10px"><b>제2조(경과조치)</b> 이 규정은 시행전의 보존문서는 물론 발생되는 보존 문서를 규정에 의하여 이를 재분류하여 보존한다.</p>
+  </div>`,
+
+  '지도자수칙': `<div class="reg-content">
+    <div class="reg-h1">라이온스 지도자의 수칙</div>
+    <ol style="padding-left:20px;line-height:2">
+      <li>솔직한 마음으로 사람들에게 감사하고, 칭찬하는 말로 이야기를 한다.</li>
+      <li>사람들의 실수를 조심스럽게 지적한다.</li>
+      <li>남을 비판하기 전에 자기 자신이 실수했던 경험을 이야기한다.</li>
+      <li>직접적인 명령을 내리기보다 질문을 통해 옳은 대답과 운영방향을 끌어내고, 상대 라이온의 생각을 칭찬해주고 의견을 따르자고 이야기한다.</li>
+      <li>남의 체면을 세워준다.</li>
+      <li>조그만 일이라도 개선된 일에 관련된 라이온들은 잊지 말고 칭찬해준다.</li>
+      <li>남을 높이 평가해줌으로써 상대가 그 품위를 지키도록 노력한다.</li>
+      <li>남을 격려한다. 잘못된 일은 노력만 하면 금방 고쳐진다는 느낌을 준다.</li>
+      <li>자기가 제시한 일을 상대도 즐겁게 할 수 있도록 분위기를 조성한다.</li>
+    </ol>
+    <div class="reg-h2" style="margin-top:24px">회원들이 지켜야 할 수칙</div>
+    <ol style="padding-left:20px;line-height:2">
+      <li>언쟁은 어느 경우나 피해야 한다.</li>
+      <li>남의 의견을 존중하라. "당신은 틀렸어"라고 이야기 한다면 안 된다.</li>
+      <li>자신이 잘못을 저질렀을 때, 즉시 서슴치 말고 이를 인정한다.</li>
+      <li>친근하게 이야기를 시작한다.</li>
+      <li>상대방이 "그래, 그래"하고 대답하도록 논리를 전개한다.</li>
+      <li>상대방이 많은 말을 하도록 유도한다.</li>
+      <li>내가 제시한 생각을 상대방이 자기의 생각인 것처럼 느끼게 유도한다.</li>
+      <li>상대방의 입장에서 사물을 볼 수 있는 수양된 마음을 갖는다.</li>
+      <li>남의 아이디어나 요구를 우선 동정적인 마음을 가지고 본다.</li>
+      <li>차원 높은 진리에 호소한다.</li>
+      <li>자신의 아이디어를 드라마틱하게 제시한다.</li>
+      <li>남에게 도전할 기회를 제시한다.</li>
+    </ol>
+  </div>`
+};
+
+let currentRegTab = '윤리강령';
+
+function renderRules(el) {
+  const tabs = ['윤리강령','L.I.O.N.S','라이온스 찬가','클럽 노래','헌장·부칙','문서규정','경조규정','장학규정','지도자수칙','공적심사'];
+  el.innerHTML = `
+  <div class="appbar">
+    <div>
+      <div class="appbar-title">헌장 · 규정</div>
+      <div class="appbar-sub">부산라이온스클럽</div>
+    </div>
+  </div>
+  <input id="reg-search" class="search-box" placeholder="규정 내 검색..." oninput="searchReg(this.value)" autocomplete="off" style="margin-top:10px"/>
+  <div class="tab-row" id="reg-tabrow">
+    ${tabs.map(t=>`<button class="reg-tab${t===currentRegTab?' active':''}" onclick="switchRegTab('${t}')" id="rtab-${t.replace(/[^a-zA-Z가-힣]/g,'_')}">${t}</button>`).join('')}
+  </div>
+  <div id="reg-body" class="scroll">${REGS[currentRegTab]}</div>`;
+}
+
+function switchRegTab(t) {
+  currentRegTab = t;
+  document.querySelectorAll('.reg-tab').forEach(b => b.classList.remove('active'));
+  const safe = t.replace(/[^a-zA-Z가-힣]/g,'_');
+  const btn = document.getElementById('rtab-'+safe);
+  if (btn) btn.classList.add('active');
+  document.getElementById('reg-body').innerHTML = REGS[t];
+  document.getElementById('reg-search').value = '';
+}
+
+function searchReg(q) {
+  const kw = q.trim();
+  const body = document.getElementById('reg-body');
+  if (!kw) { body.innerHTML = REGS[currentRegTab]; return; }
+  let html = REGS[currentRegTab];
+  const re = new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+  body.innerHTML = html.replace(re, m => `<mark class="highlight">${m}</mark>`);
+}
+
+// ===== 연혁 =====
+const EXEC_HISTORY = [
+  {gen:1,president:'박근수',총무:'박원표',재무:'최우식',lt:'우신출',tt:'김명찬'},
+  {gen:2,president:'박근수',총무:'박원표',재무:'최우식',lt:'문만수',tt:'손정현'},
+  {gen:3,president:'강재호',총무:'박원표',재무:'허윤',lt:'문만수',tt:'김명찬'},
+  {gen:4,president:'강재호',총무:'박원표',재무:'박원표',lt:'허윤',tt:'이형순'},
+  {gen:5,president:'박하윤',총무:'박원표',재무:'박원표',lt:'허윤',tt:'조영재'},
+  {gen:6,president:'양학진',총무:'조영재',재무:'박원표',lt:'허윤',tt:'고재훈'},
+  {gen:7,president:'양학진',총무:'이재용',재무:'박원표',lt:'김자장',tt:'이형순'},
+  {gen:8,president:'박원표',총무:'고재훈',재무:'박정달',lt:'박정순',tt:'이형순'},
+  {gen:9,president:'배종호',총무:'이형순',재무:'송창홍',lt:'이규녕',tt:'김응종'},
+  {gen:10,president:'조영재',총무:'김응종',재무:'이이진',lt:'김명수',tt:'김대언'},
+  {gen:11,president:'이형순',총무:'양사문',재무:'김대언',lt:'진근수',tt:'이이진'},
+  {gen:12,president:'김준기',총무:'김충환',재무:'이규녕',lt:'정옥균',tt:'박성준'},
+  {gen:13,president:'김호지',총무:'김충환',재무:'권태성',lt:'윤용원',tt:'전익환'},
+  {gen:14,president:'정연주',총무:'박성준',재무:'윤용원',lt:'양사문',tt:'김오혁'},
+  {gen:15,president:'김명수',총무:'박성중',재무:'윤용원',lt:'김중근',tt:'이승원'},
+  {gen:16,president:'정옥균',총무:'허진',재무:'양사문',lt:'김오혁',tt:'조정섭'},
+  {gen:17,president:'윤용원',총무:'이승원',재무:'김오혁',lt:'이상태',tt:'김두남'},
+  {gen:18,president:'이동욱',총무:'김창석',재무:'김현배',lt:'권태성',tt:'김두남'},
+  {gen:19,president:'허진',총무:'최진웅',재무:'방종수',lt:'이광세',tt:'유영준'},
+  {gen:20,president:'박경태',총무:'김종래',재무:'최창락',lt:'김창석',tt:'이상태'},
+  {gen:21,president:'김오혁',총무:'김두남',재무:'홍정식',lt:'김영우',tt:'김윤수'},
+  {gen:22,president:'김위상',총무:'김두남',재무:'김재목',lt:'김길연',tt:'임현호'},
+  {gen:23,president:'김창석',총무:'권오근',재무:'김원도',lt:'이진호',tt:'조용웅'},
+  {gen:24,president:'정의석',총무:'김길연',재무:'박성기',lt:'최창락',tt:'박승희'},
+  {gen:25,president:'김창오',총무:'권오근',재무:'박성기',lt:'조용웅',tt:'이용정'},
+  {gen:26,president:'김현배',총무:'이광세',재무:'한재구',lt:'김영우',tt:'하규순'},
+  {gen:27,president:'방종수',총무:'김영우',재무:'하규순',lt:'방만영',tt:'김용찬'},
+  {gen:28,president:'권태성',총무:'하규순',재무:'송영출',lt:'최창락',tt:'이화준'},
+  {gen:29,president:'황석동',총무:'이화준',재무:'주정만',lt:'김종열',tt:'김동규'},
+  {gen:30,president:'권오근',총무:'황상영',재무:'노재형',lt:'송영출',tt:'하규순'},
+  {gen:31,president:'이광세',총무:'하규순',재무:'송영출',lt:'이정희',tt:'남수우'},
+  {gen:32,president:'김영우',총무:'김동규',재무:'배정기',lt:'이상영',tt:'하규순'},
+  {gen:33,president:'최정석',총무:'김상묵',재무:'이정희',lt:'하규순',tt:'이상영'},
+  {gen:34,president:'김길연',총무:'김진석',재무:'박윤화',lt:'남수우',tt:'문헌순'},
+  {gen:35,president:'황상영',총무:'이상영',재무:'석진규',lt:'김영기',tt:'김진석'},
+  {gen:36,president:'이화준',총무:'송영출',재무:'김성하',lt:'문헌순',tt:'이주한'},
+  {gen:37,president:'남수우',총무:'안태봉',재무:'이주한',lt:'김학천',tt:'박진희'},
+  {gen:38,president:'이상영',총무:'박진희',재무:'오복만',lt:'박시윤',tt:'백봉주'},
+  {gen:39,president:'허상붕',총무:'백봉주',재무:'김학천',lt:'김두화',tt:'정원기'},
+  {gen:40,president:'김진석',총무:'정원기',재무:'윤철수',lt:'남호달',tt:'박호석'},
+  {gen:41,president:'안태봉',총무:'이경신',재무:'김두화',lt:'황상영',tt:'전기호'},
+  {gen:42,president:'박진희',총무:'박재민',재무:'송우근',lt:'배병태',tt:'심도섭'},
+  {gen:43,president:'양한조',총무:'박동철',재무:'윤철수',lt:'정종희',tt:'강인구'},
+  {gen:44,president:'백봉주',총무:'정종희',재무:'정종국',lt:'김상락',tt:'이동철'},
+  {gen:45,president:'이경신',총무:'이동철',재무:'김상락',lt:'권영근',tt:'남정현'},
+  {gen:46,president:'윤철수',총무:'김상락',재무:'심도섭',lt:'박재호',tt:'박재우'},
+  {gen:47,president:'박재민',총무:'정종국',재무:'장규식',lt:'박경재',tt:'이상호'},
+  {gen:48,president:'김학천',총무:'박재우',재무:'박재호',lt:'김병희',tt:'강병린'},
+  {gen:49,president:'박시윤',총무:'박경재',재무:'이상오',lt:'김근우',tt:'송근석'},
+  {gen:50,president:'김상락',총무:'신수범',재무:'김갑상',lt:'김인식',tt:'박재호'},
+  {gen:51,president:'정종국',총무:'성경우',재무:'이충우',lt:'박치열',tt:'윤철수'},
+  {gen:52,president:'이상오',총무:'김근우',재무:'송우근',lt:'박태언',tt:'박송근'},
+  {gen:53,president:'이장우',총무:'김형출',재무:'김인식',lt:'양기정',tt:'최기권'},
+  {gen:54,president:'박재호',총무:'이동철',재무:'최기권',lt:'양기정',tt:'윤철수'},
+  {gen:55,president:'신수범',총무:'정세현',재무:'송우근',lt:'이현욱',tt:'임승호'},
+  {gen:56,president:'최성두',총무:'최기권',재무:'허광탁',lt:'임승호',tt:'임행수'},
+  {gen:57,president:'박송근',총무:'성경우',재무:'김성태',lt:'임행수',tt:'박정옥'},
+  {gen:58,president:'김형출',총무:'이현욱',재무:'송우근',lt:'성윤경',tt:'양기정'},
+  {gen:59,president:'정세현',총무:'손인활',재무:'임행수',lt:'곽대훈',tt:'김병도'},
+  {gen:60,president:'김귀동',총무:'김근우',재무:'허광탁',lt:'임행수',tt:'손인활'},
+  {gen:61,president:'김인식',총무:'양승현',재무:'곽대훈',lt:'손인활',tt:'조현철'},
+  {gen:62,president:'이현욱',총무:'곽대훈',재무:'임행수',lt:'조현철',tt:'이무준'},
+  {gen:63,president:'김영대',총무:'손인활',재무:'곽대훈',lt:'양승현',tt:'이청원'},
+  {gen:64,president:'곽대훈',총무:'김두석',재무:'조현철',lt:'이무준',tt:'채현식'},
+  {gen:65,president:'허광탁',총무:'김근우',재무:'양승현',lt:'박성민',tt:'장영민'},
+  {gen:66,president:'김두석',총무:'김삼대',재무:'박성민',lt:'김영주',tt:'곽승진'},
+  {gen:67,president:'김근우',총무:'박성민',재무:'장무렬',lt:'김병찬',tt:'강민수'},
+];
+
+const HISTORY = [
+  {year:'2026–2027',gen:'제67대',president:'김근우',guide:'웃으며 봉사하고, 즐기며 성장하는 라이온!',officers:'총무 박성민 · 재무 장무렬 · L.T 김병찬 · T.T 강민수',current:true},
+  {year:'2025–2026',gen:'제66대',president:'김두석',guide:'',officers:'총무 김삼대 · 재무 박성민 · L.T 김영주 · T.T 곽승진'},
+  {year:'2024–2025',gen:'제65대',president:'허광탁',guide:'다 함께 행복한 나눔 봉사!',officers:'총무 김근우 · 재무 양승현 · L.T 박성민 · T.T 장영민'},
+  {year:'2023–2024',gen:'제64대',president:'곽대훈',guide:'',officers:'총무 김두석 · 재무 조현철 · L.T 이무준 · T.T 채현식'},
+  {year:'2022–2023',gen:'제63대',president:'김영대',guide:'',officers:'총무 손인활 · 재무 곽대훈 · L.T 양승현 · T.T 이청원'},
+  {year:'2021–2022',gen:'제62대',president:'이현욱',guide:'',officers:'총무 곽대훈 · 재무 임행수 · L.T 조현철 · T.T 이무준'},
+  {year:'2020–2021',gen:'제61대',president:'김인식',guide:'',officers:'총무 양승현 · 재무 곽대훈 · L.T 손인활 · T.T 조현철'},
+  {year:'2019–2020',gen:'제60대',president:'김귀동',guide:'',officers:'총무 김근우 · 재무 허광탁 · L.T 임행수 · T.T 손인활'},
+  {year:'2018–2019',gen:'제59대',president:'정세현',guide:'',officers:'총무 손인활 · 재무 임행수 · L.T 곽대훈 · T.T 김병도'},
+  {year:'2017–2018',gen:'제58대',president:'김형출',guide:'',officers:'총무 이현욱 · 재무 송우근 · L.T 성윤경 · T.T 양기정'},
+  {year:'2016–2017',gen:'제57대',president:'박송근',guide:'',officers:'총무 성경우 · 재무 김성태 · L.T 임행수 · T.T 박정옥'},
+  {year:'2015–2016',gen:'제56대',president:'최성두',guide:'',officers:'총무 최기권 · 재무 허광탁 · L.T 임승호 · T.T 임행수'},
+  {year:'2014–2015',gen:'제55대',president:'신수범',guide:'',officers:'총무 정세현 · 재무 송우근 · L.T 이현욱 · T.T 임승호'},
+];
+
+let selectedYear = null;
+
+function renderHistory(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <div>
+      <div class="appbar-title">연혁 아카이브</div>
+      <div class="appbar-sub">부산라이온스클럽 67년</div>
+    </div>
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div class="section-label">클럽 연혁</div>
+    <div onclick="showHistoryImage()" style="margin:0 16px 10px;border-radius:14px;background:linear-gradient(135deg,#1c3e72,#0e2140);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(240,192,64,.2);border:1px solid rgba(240,192,64,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px">📋</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700;color:#fff">부산라이온스클럽 67주년 연혁</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px">클럽 확장 · 자매결연 현황 등</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="rgba(255,255,255,.6)" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </div>
+
+    <div class="section-label" style="margin-top:8px">역대 집행부 5역 (초대~67대)</div>
+    <div style="overflow-x:auto;margin:0 16px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:340px">
+        <thead><tr style="background:var(--navy);color:#fff;position:sticky;top:0">
+          <th style="padding:9px 6px;text-align:center;font-weight:700;width:36px">대</th>
+          <th style="padding:9px 6px;text-align:center;font-weight:700">회장</th>
+          <th style="padding:9px 6px;text-align:center;font-weight:700">총무</th>
+          <th style="padding:9px 6px;text-align:center;font-weight:700">재무</th>
+          <th style="padding:9px 6px;text-align:center;font-weight:700">L.T</th>
+          <th style="padding:9px 6px;text-align:center;font-weight:700">T.T</th>
+        </tr></thead>
+        <tbody>
+          ${EXEC_HISTORY.map((r,i) => `<tr style="background:${i%2===0?'var(--card)':'var(--paper)'}${r.gen===CLUB.genNo?';outline:2px solid var(--navy)':''}">
+            <td style="padding:8px 6px;text-align:center;font-weight:800;color:${r.gen===CLUB.genNo?'var(--gold-d)':'var(--muted)'};font-size:11px">${r.gen}</td>
+            <td style="padding:8px 6px;text-align:center;font-weight:700;color:var(--navy)">${r.president}</td>
+            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.총무}</td>
+            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.재무}</td>
+            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.lt}</td>
+            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.tt}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function showHistoryImage() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:16px';
+  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:430px">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+        <button onclick="this.closest('[style]').remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:14px;font-weight:700;cursor:pointer">✕ 닫기</button>
+      </div>
+      <img src="연혁.png" style="width:100%;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+// ===== 공지사항 탭 =====
+const NOTICES = [
+  {id:1, title:'2025년 6월 월례회 안내', date:'2025-06-10', content:'6월 월례회는 6월 18일(수) 오후 6시, 부산라이온스 빌딩 4층에서 개최됩니다.', author:'사무장'},
+  {id:2, title:'장학금 신청 안내', date:'2025-05-20', content:'2025년도 장학금 신청을 받습니다. 신청서는 사무국으로 제출해주세요.', author:'사무장'},
+  {id:3, title:'6월 봉사활동 안내', date:'2025-06-01', content:'6월 봉사활동은 6월 14일(토) 오전 10시, 부산 사회복지관에서 진행됩니다.', author:'회장'},
+];
+
+function renderNoticeList(listEl, notices) {
+  if (!notices || notices.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:15px">등록된 공지사항이 없습니다</div>';
+    return;
+  }
+  listEl.innerHTML = notices.map(n => `
+    <div onclick="showNoticeDetail('${String(n.id).replace(/'/g,'')}')" style="background:var(--card);border-bottom:1px solid var(--line);padding:16px 20px;cursor:pointer">
+      <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">${n.title}</div>
+      <div style="display:flex;gap:12px;font-size:12px;color:var(--muted)">
+        <span>${n.date||''}</span>
+        <span>${n.author||''}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderNews(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <div><div class="appbar-title">소식 · 공지사항</div><div class="appbar-sub">부산라이온스클럽</div></div>
+    ${isAdmin?`<button onclick="showAdminAddNotice()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--navy-d);cursor:pointer">+ 등록</button>`:''}
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div id="notice-list"><div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div></div>
+  </div>`;
+
+  const listEl = el.querySelector('#notice-list');
+  _unsubs['news'] = db.collection('notices').orderBy('createdAt','desc').onSnapshot(snap => {
+    if (snap.empty) { renderNoticeList(listEl, NOTICES); return; }
+    firestoreNotices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderNoticeList(listEl, firestoreNotices);
+  }, () => { renderNoticeList(listEl, NOTICES); });
+}
+
+function showNoticeDetail(id) {
+  const pool = firestoreNotices || NOTICES;
+  const n = pool.find(x => String(x.id) === String(id));
+  if(!n) return;
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">공지사항</div>
+    ${isAdmin ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
+  </div>
+  <div class="scroll" style="padding:20px">
+    <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:10px">${n.title}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:20px">${n.date} · ${n.author}</div>
+    <div style="font-size:15px;color:var(--ink);line-height:1.8">${n.content}</div>
+  </div>`;
+}
+
+async function deleteNotice(id, btn) {
+  if (!confirm('이 공지를 삭제할까요?')) return;
+  if (btn) { btn.disabled = true; btn.textContent = '삭제 중...'; }
+  try {
+    await db.collection('notices').doc(id).delete();
+    showToast('공지가 삭제됐습니다');
+    setTimeout(() => { const s = btn && btn.closest('.screen'); if(s) s.remove(); }, 800);
+  } catch(e) {
+    showToast('삭제 실패: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '삭제'; }
+  }
+}
+
+// ===== 갤러리 탭 =====
+const GALLERY = [
+  {id:1, title:'2025년 5월 월례회', date:'2025-05-18', thumb:'', desc:'5월 정기 월례회 행사'},
+  {id:2, title:'봄 봉사활동', date:'2025-04-12', thumb:'', desc:'지역 사회복지관 봉사활동'},
+  {id:3, title:'신년하례회', date:'2025-01-10', thumb:'', desc:'2025년 신년하례회 행사'},
+];
+
+function galleryThumb(g) {
+  const src = g.url || g.thumb;
+  if (src) return `<img src="${src}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"/>`;
+  return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="rgba(255,255,255,.4)"/><path d="M21 15l-5-5L5 21" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+}
+
+function renderGalleryGrid(gridEl, list) {
+  if (!list || list.length === 0) {
+    gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:14px">등록된 사진이 없습니다</div>';
+    return;
+  }
+  gridEl.innerHTML = list.map(g => `
+    <div onclick="showGalleryDetail('${String(g.id).replace(/'/g,'')}')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer">
+      <div style="height:100px;background:linear-gradient(135deg,#1c3e72,#0e2140);display:flex;align-items:center;justify-content:center;overflow:hidden">
+        ${galleryThumb(g)}
+      </div>
+      <div style="padding:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">${g.title}</div>
+        <div style="font-size:11px;color:var(--muted)">${g.date||''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderGallery(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <div><div class="appbar-title">행사 갤러리</div><div class="appbar-sub">부산라이온스클럽</div></div>
+    ${isAdmin?`<button onclick="showAdminAddGallery()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--navy-d);cursor:pointer">+ 등록</button>`:''}
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:24px">
+    <div id="gallery-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div>
+    </div>
+  </div>`;
+
+  const gridEl = el.querySelector('#gallery-grid');
+  _unsubs['gallery'] = db.collection('gallery').orderBy('createdAt','desc').onSnapshot(snap => {
+    if (snap.empty) { renderGalleryGrid(gridEl, GALLERY); return; }
+    firestoreGallery = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderGalleryGrid(gridEl, firestoreGallery);
+  }, () => { renderGalleryGrid(gridEl, GALLERY); });
+}
+
+function showGalleryDetail(id) {
+  const pool = firestoreGallery || GALLERY;
+  const g = pool.find(x => String(x.id) === String(id));
+  if(!g) return;
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">${g.title}</div>
+  </div>
+  <div class="scroll" style="padding:20px">
+    <div style="background:linear-gradient(135deg,#1c3e72,#0e2140);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
+      ${(g.url||g.thumb) ? `<img src="${g.url||g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
+    </div>
+    <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px">${g.title}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
+    <div style="font-size:15px;color:var(--ink)">${g.desc||''}</div>
+  </div>`;
+}
+
+
+// ===== 관리자 페이지 =====
+function showAdmin() {
+  if (!isAdmin) { showToast('관리자만 접근할 수 있습니다'); return; }
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  renderAdminPage(div);
+}
+
+function renderAdminPage(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div><div class="appbar-title">관리자 페이지</div><div class="appbar-sub">사무장 · 총무 전용</div></div>
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div style="margin:16px;padding:14px 16px;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:14px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:20px">👤</span>
+      <div><div style="font-size:14px;font-weight:700;color:var(--navy)">${currentUser?.name} 관리자</div><div style="font-size:12px;color:var(--muted)">관리자 권한으로 로그인됨</div></div>
+    </div>
+
+    <div class="section-label">회원 관리</div>
+    <div class="card">
+      <div class="row" onclick="showAdminMemberList()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">👥</div>
+        <div style="flex:1"><div class="row-val">회원 목록 관리</div><div class="row-label">회원 추가 · 수정 · 삭제</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="row" onclick="showAdminAddMember()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">➕</div>
+        <div style="flex:1"><div class="row-val">신규 회원 등록</div><div class="row-label">새 회원 정보 입력</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="row" onclick="showAdminPhotoUpload()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">📷</div>
+        <div style="flex:1"><div class="row-val">회원 사진 등록</div><div class="row-label">프로필 사진 업로드</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="section-label">공지 · 갤러리</div>
+    <div class="card">
+      <div class="row" onclick="showAdminAddNotice()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">📢</div>
+        <div style="flex:1"><div class="row-val">공지사항 등록</div><div class="row-label">새 공지 작성</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="row" onclick="showAdminAddGallery()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">🖼️</div>
+        <div style="flex:1"><div class="row-val">행사 사진 등록</div><div class="row-label">갤러리에 사진 추가</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="section-label">접근 관리</div>
+    <div class="card">
+      <div class="row" onclick="showAdminBlockList()" style="cursor:pointer">
+        <div style="font-size:20px;margin-right:4px">🚫</div>
+        <div style="flex:1"><div class="row-val">탈퇴 회원 관리</div><div class="row-label">접근 차단 · 해제</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div style="margin:16px;padding:12px 16px;background:var(--paper-d);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7">
+      ℹ️ 공지·갤러리·일정은 Firebase에 저장됩니다.<br>회원 정보 수정, 탈퇴(접근 차단), 로그인 코드 재발급은 암호화 파일을 다시 만들어야 적용됩니다.
+    </div>
+  </div>`;
+}
+
+function renderAdminMemberListIn(el) {
+  el.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">회원 목록 관리</div>
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    ${MEMBERS_CLEAN.map(m => `
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px">
+      ${avatar(m.name, false, 40, m.id)}
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700;color:var(--ink)">${m.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${m.role||''}${m.j?' · '+m.j+' 입회':''}</div>
+      </div>
+      <button onclick="showAdminEditMember(${m.id})" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">수정</button>
+      <button onclick="if(confirm('${m.name} 회원을 삭제(탈퇴)하시겠습니까?')) blockMember(${m.id})" style="padding:6px 12px;background:none;border:1.5px solid #e44;color:#e44;border-radius:8px;font-size:12px;cursor:pointer">삭제</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+function showAdminMemberList() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  renderAdminMemberListIn(div);
+}
+
+function showAdminEditMember(id) {
+  const m = MEMBERS_CLEAN.find(x=>x.id===id);
+  if (!m) return;
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:22;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">${m.name} 수정</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px">
+    ${['name:이름', 'role:LC직책', 'group:소속그룹', 'co:직업/회사', 'coAddr:근무처 주소', 'f:휴대폰', 'b:생년월일', 'j:입회년도', 'spouse:배우자'].map(field => {
+      const [key, label] = field.split(':');
+      return `
+      <div style="margin-bottom:14px">
+        <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">${label}</label>
+        <input id="edit-${key}-${id}" value="${m[key]||''}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+      </div>`;
+    }).join('')}
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">DiCA 명함 링크</label>
+      <input id="edit-dica-${id}" value="${m.dicaUrl||''}" placeholder="https://..." style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">명함 이미지 파일명 (photo/ 폴더)</label>
+      <input id="edit-bizImg-${id}" value="${m.bizImg||''}" placeholder="예: biz_1.jpg" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">명함 텍스트 (이미지 없을 때 표시)</label>
+      <input id="edit-bizText-${id}" value="${m.bizText||''}" placeholder="예: 세림기업 · 대표이사" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <button onclick="saveAdminEdit(${id})" class="btn-primary" style="margin-top:8px">저장하기</button>
+    <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id})" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid #e44;color:#e44;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
+  </div>`;
+}
+
+async function saveAdminEdit(id) {
+  const m = MEMBERS_CLEAN.find(x=>x.id===id);
+  if (!m) return;
+  const g = k => (document.getElementById('edit-'+k+'-'+id)||{}).value?.trim()||'';
+  const birth = parseBirth(m.b);
+  if (!birth || birth.length !== 8) { showToast('생년월일이 올바르지 않습니다'); return; }
+  const data = {
+    name: g('name'), role: g('role'), group: g('group'), co: g('co'), coAddr: g('coAddr'),
+    f: g('f'), b: g('b'), j: g('j'), spouse: g('spouse'),
+    dicaUrl: g('dica'), bizImg: g('bizImg'), bizText: g('bizText'),
+    id: m.id, birth: birth, status: m.status || 'active',
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  const btn = document.querySelector('[onclick="saveAdminEdit('+id+')"]');
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+  try {
+    await db.collection('members').doc(birth).set(data, { merge: true });
+    Object.assign(m, data);
+    showToast('저장됐습니다');
+    setTimeout(() => {
+      const ss = document.querySelectorAll('#screens .screen');
+      if (ss.length > 0) {
+        ss[ss.length-1].remove();
+        const remaining = document.querySelectorAll('#screens .screen');
+        if (remaining.length > 0) {
+          const top = remaining[remaining.length-1];
+          const title = top.querySelector('.appbar-title');
+          if (title && title.textContent === '회원 목록 관리') renderAdminMemberListIn(top);
+        }
+      }
+    }, 800);
+  } catch(e) {
+    showToast('저장 실패: ' + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = '저장하기'; }
+  }
+}
+
+async function blockMember(id) {
+  const m = MEMBERS_CLEAN.find(x=>x.id===id);
+  if (!m) return;
+  const birth = parseBirth(m.b);
+  try {
+    await db.collection('members').doc(birth).set({ status: '탈퇴' }, { merge: true });
+    showToast(m.name + ' 탈퇴 처리됐습니다');
+    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+  } catch(e) { showToast('처리 실패: ' + e.message); }
+}
+
+function showAdminAddMember() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">신규 회원 등록</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px">
+    ${[['이름','new-name'],['LC직책','new-role'],['직업/회사','new-co'],['근무처 주소','new-coAddr'],['휴대폰','new-f'],['생년월일 (예:1990.1.1)','new-b'],['배우자 이름','new-spouse'],['입회연도','new-j']].map(([label,id]) => `
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">${label}</label>
+      <input id="${id}" placeholder="${label}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>`).join('')}
+    <button onclick="saveNewMember()" class="btn-primary" style="margin-top:8px">등록하기</button>
+  </div>`;
+}
+
+function showAdminPhotoUpload() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">회원 사진 등록</div>
+  </div>
+  <div class="scroll" style="padding-bottom:24px">
+    <div style="padding:12px 16px;background:var(--paper-d);font-size:13px;color:var(--muted)">
+      회원을 선택하고 사진을 업로드하세요
+    </div>
+    ${MEMBERS_CLEAN.slice(0,20).map(m => `
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px">
+      ${avatar(m.name, false, 44, m.id)}
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:700">${m.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${m.role||'회원'}</div>
+      </div>
+      <label style="padding:6px 12px;background:var(--navy);color:#fff;border-radius:8px;font-size:12px;cursor:pointer">
+        사진 선택
+        <input type="file" accept="image/*" style="display:none" onchange="uploadMemberPhoto(${m.id}, this)"/>
+      </label>
+    </div>`).join('')}
+  </div>`;
+}
+
+async function uploadMemberPhoto(id, input) {
+  const file = input.files[0];
+  if (!file) return;
+  showToast('업로드 중...');
+  try {
+    const ref = storage.ref('members/' + id + '.jpg');
+    const snap = await ref.put(file);
+    const url = await snap.ref.getDownloadURL();
+    const m = MEMBERS_CLEAN.find(x=>x.id===id);
+    if (m) {
+      const birth = parseBirth(m.b);
+      await db.collection('members').doc(birth).set({ photoUrl: url }, { merge: true });
+    }
+    showToast('사진이 업로드됐습니다');
+  } catch(e) { showToast('업로드 실패: ' + e.message); }
+}
+
+function showAdminAddNotice() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">공지사항 등록</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px">
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">제목</label>
+      <input id="notice-title" placeholder="공지 제목" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">내용</label>
+      <textarea id="notice-content" placeholder="공지 내용을 입력하세요" rows="8" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none;line-height:1.7"></textarea>
+    </div>
+    <button onclick="saveNotice()" class="btn-primary">등록하기</button>
+  </div>`;
+}
+
+function showAdminAddGallery() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">행사 사진 등록</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px">
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">행사명</label>
+      <input id="gallery-title" placeholder="예: 2025년 6월 월례회" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">행사 날짜</label>
+      <input id="gallery-date" type="date" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">사진 선택</label>
+      <label style="display:block;border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted)">
+        <div style="font-size:32px;margin-bottom:8px">📷</div>
+        <div id="gallery-file-label" style="font-size:14px">사진을 선택하거나 여기에 끌어다 놓으세요</div>
+        <input id="gallery-file" type="file" accept="image/*" style="display:none" onchange="(function(f){if(!f)return;document.getElementById('gallery-file-label').textContent=f.name;var r=new FileReader();r.onload=function(e){var p=document.getElementById('gallery-preview');var i=document.getElementById('gallery-preview-img');if(p&&i){i.src=e.target.result;p.style.display='block'}};r.readAsDataURL(f)})(this.files[0])"/>
+      </label>
+      <div id="gallery-preview" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden;height:160px;background:var(--line)">
+        <img id="gallery-preview-img" style="width:100%;height:100%;object-fit:cover"/>
+      </div>
+      <div id="gallery-progress-wrap" style="display:none;margin-top:10px">
+        <div style="background:var(--line);border-radius:99px;height:8px;overflow:hidden">
+          <div id="gallery-progress-bar" style="height:100%;background:var(--navy);border-radius:99px;width:0%;transition:width .2s"></div>
+        </div>
+        <div id="gallery-progress-text" style="font-size:12px;color:var(--muted);text-align:right;margin-top:4px">0%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">설명</label>
+      <textarea id="gallery-desc" placeholder="행사 설명" rows="4" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none"></textarea>
+    </div>
+    <button id="gallery-save-btn" onclick="saveGalleryEntry()" class="btn-primary">등록하기</button>
+  </div>`;
+}
+
+function showAdminBlockList() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">탈퇴 회원 관리</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px" id="block-list-content">
+    <div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div>
+  </div>`;
+
+  db.collection('members').where('status','==','탈퇴').get().then(snap => {
+    const listEl = div.querySelector('#block-list-content');
+    if (snap.empty) {
+      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
+      return;
+    }
+    listEl.innerHTML = snap.docs.map(d => {
+      const m = d.data();
+      return `<div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px">
+        ${avatar(m.name||'?', false, 40, null)}
+        <div style="flex:1"><div style="font-size:15px;font-weight:700">${m.name||'?'}</div><div style="font-size:12px;color:var(--muted)">${m.birth||d.id}</div></div>
+        <button onclick="restoreMember('${d.id}')" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">복귀</button>
+      </div>`;
+    }).join('');
+  }).catch(() => {
+    const listEl = div.querySelector('#block-list-content');
+    listEl.innerHTML = '<div style="text-align:center;color:#e44;padding:30px">불러오기 실패</div>';
+  });
+}
+
+
+function showAdminEditPresident() {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">회장 정보 수정</div>
+  </div>
+  <div class="scroll" style="padding:16px;padding-bottom:30px">
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">회장 이름</label>
+      <input id="pres-name" value="${CLUB.president}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대 수</label>
+      <input id="pres-gen" value="${CLUB.gen}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">회장 지침 (슬로건)</label>
+      <textarea id="pres-guide" rows="3" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none;line-height:1.7">${CLUB.presidentGuide}</textarea>
+    </div>
+    <button onclick="savePresidentInfo()" class="btn-primary">저장하기</button>
+  </div>`;
+}
+
+function showSpouseCard(spouseName, memberId) {
+  const screens = document.getElementById('screens');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:15;display:flex;flex-direction:column';
+  screens.appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="appbar-title">배우자 정보</div>
+  </div>
+  <div class="scroll" style="padding-bottom:30px">
+    <div class="card-hero">
+      ${avatar(spouseName, false, 68, 'spouse_'+memberId)}
+      <div style="flex:1;min-width:0">
+        <div class="card-name">${spouseName}</div>
+        <div class="card-rom">배우자 (Spouse)</div>
+        <div class="card-role-badge" style="background:rgba(255,255,255,.15)">N</div>
+      </div>
+    </div>
+    <div style="padding:30px 20px;text-align:center;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:12px">👫</div>
+      <div style="font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px">${spouseName}</div>
+      <div style="font-size:14px;line-height:1.8">배우자 상세 정보는<br>관리자 페이지에서 등록 가능합니다</div>
+    </div>
+  </div>`;
+}
+
+// 로그인 유지: 저장된 세션이 있으면 표지를 건너뛰고 바로 연다
+if (window._savedUser) restoreSession().then(ok => { if (ok) onLoginSuccess(); });
+
+// ===== 안드로이드 뒤로가기 =====
+(function() {
+  // 탭 이동 히스토리 직접 관리 (history API 보조용)
+  var tabStack = ['home'];
+  var lastBackTime = 0;
+
+  // showTab 호출될 때 탭 스택에 기록
+  var _origShowTab = null;
+  window.addEventListener('load', function() {
+    _origShowTab = showTab;
+    window.showTab = function(tab) {
+      if (tabStack[tabStack.length - 1] !== tab) {
+        tabStack.push(tab);
+      }
+      // 스택 유지 (popstate 소비용)
+      history.pushState({ idx: tabStack.length }, '', location.href);
+      _origShowTab(tab);
+    };
+    // 초기 홈 스택
+    history.pushState({ idx: 1 }, '', location.href);
+  });
+
+  window.addEventListener('popstate', function() {
+    // 스택 즉시 복원 (앱 밖 이탈 방지)
+    history.pushState({ idx: tabStack.length }, '', location.href);
+
+    // 1순위: body 팝업 오버레이 닫기
+    var bodyOverlay = document.body.querySelector('div[style*="position:fixed"][style*="z-index:9999"]');
+    if (bodyOverlay) { bodyOverlay.remove(); return; }
+
+    // 2순위: screens 상세 화면 닫기
+    var screens = document.getElementById('screens');
+    var layers = screens ? screens.querySelectorAll('.screen') : [];
+    if (layers.length > 1) {
+      layers[layers.length - 1].remove();
+      return;
+    }
+
+    // 3순위: 이전 탭으로 (탭 스택에서 꺼내기)
+    if (tabStack.length > 1) {
+      tabStack.pop();
+      var prevTab = tabStack[tabStack.length - 1];
+      if (_origShowTab) _origShowTab(prevTab);
+      return;
+    }
+
+    // 4순위: 홈에서 2초내 2번 → 종료
+    var now = Date.now();
+    if (now - lastBackTime < 2000) {
+      history.go(-history.length);
+      return;
+    }
+    lastBackTime = now;
+    showToast('한 번 더 누르면 종료됩니다');
+  });
+})();
+
+</script>
+</body>
+</html>
