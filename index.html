@@ -20,120 +20,334 @@
 @font-face{font-family:'Paperlogy';src:url('fonts/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:750 900;font-display:swap}
 @font-face{font-family:'Material Symbols Outlined';src:url('fonts/material-symbols-lions.woff2') format('woff2');font-weight:300 600;font-display:block}
 :root{
-  --navy:#1a3a6b;--navy-d:#142d52;--gold:#f0c040;--gold-l:#f7e6ad;--gold-d:#b88a1e;
-  --paper:#f4efe3;--paper-d:#ebe3d2;--card:#fffdf8;--ink:#23262b;--muted:#6a6d75;--line:#e3dccb;
+  /* 라이온스 파랑·노랑을 중심으로, 바탕은 차가운 흰색 */
+  --navy:#00338d;--navy-d:#0a1f4d;--deep:#071a45;--gold:#ffc61a;--gold-l:#ffe7a0;--gold-d:#805a00;--rose:#c2334d;
+  --paper:#f3f5fa;--paper-d:#e8ecf5;--card:#fff;--ink:#0c1428;--muted:#566078;--line:#dfe4ef;
+  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;background:#1a1e25;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;background:#040d26;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden;color:var(--ink)}
 button,input,select,textarea{font-family:inherit}
+button{color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
 /* 아이콘: 만두 앱과 같은 선 아이콘. 새 아이콘을 쓰려면 fonts/README.md 참고 */
 .ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.3em;line-height:1;width:1em;height:1em;overflow:hidden;display:inline-block;flex-shrink:0;vertical-align:-.24em;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400;user-select:none}
 .ms.fill{font-variation-settings:'FILL' 1,'wght' 400}
-.appbar-back .ms{font-size:24px}
-.ico{width:40px;height:40px;border-radius:50%;background:rgba(26,58,107,.09);color:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ico .ms{font-size:21px}
-.ico.gold{background:rgba(240,192,64,.24);color:#8a6510}
-.ico.danger{background:rgba(192,57,43,.1);color:#c0392b}
-#app{width:min(412px,100vw);height:min(892px,100vh);background:var(--paper);border-radius:min(46px,0px);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 11px #0c0f14}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);animation:fadeUp .25s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ico{width:46px;height:46px;border-radius:16px;background:var(--paper-d);color:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico .ms{font-size:24px}
+.ico.gold{background:var(--gold);color:var(--navy-d)}
+.ico.danger{background:#fbe9ec;color:var(--rose)}
+
+/* 앱 틀 */
+#app{width:min(412px,100vw);height:min(892px,100vh);height:min(892px,100dvh);background:var(--deep);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.stage{display:none}
+@media (min-width:600px){
+  #app{height:min(892px,calc(100vh - 48px));border-radius:44px;box-shadow:0 0 0 10px #0b1838,0 50px 120px rgba(0,0,0,.6)}
+}
+@media (min-width:1040px){
+  .stage{display:block;position:fixed;inset:0;overflow:hidden;color:#fff}
+  .stage img{position:absolute;width:min(92vh,60vw);right:-14vw;bottom:-18vh;opacity:.16}
+  .stage p{position:absolute;left:5vw;bottom:15vh;font-size:min(6.6vw,120px);line-height:1.02;font-weight:800;letter-spacing:-.045em}
+  .stage small{position:absolute;left:5.4vw;bottom:9vh;font-size:18px;color:var(--gold);font-weight:500}
+}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+.screen:not(:first-child){animation:push .38s var(--ease) both}
+@keyframes push{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(22px);opacity:0}to{transform:none;opacity:1}}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .scroll::-webkit-scrollbar{display:none}
+.scroll{scrollbar-width:none}
 
-/* 공통 */
-.appbar{background:var(--navy);padding:14px 16px;flex-shrink:0;display:flex;align-items:center;gap:10px}
-.appbar-back{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.appbar-title{color:#fff;font-size:17px;font-weight:700;flex:1}
-.appbar-sub{color:rgba(255,255,255,.65);font-size:12px;margin-top:1px}
-.section-label{padding:14px 20px 6px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px 14px;overflow:hidden}
-.row{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);gap:12px}
-.row:last-child{border-bottom:none}
-.row-label{font-size:12px;color:var(--muted);margin-bottom:2px}
-.row-val{font-size:14px;color:var(--ink);font-weight:500;word-break:keep-all;line-height:1.4}
-.btn-primary{width:100%;min-height:56px;border-radius:14px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+/* 제목 */
+.appbar{padding:22px 20px 14px;flex-shrink:0;display:flex;align-items:center;gap:12px;background:var(--paper)}
+.appbar>div{flex:1;min-width:0}
+.appbar-back{width:46px;height:46px;border-radius:16px;background:var(--card);color:var(--ink);border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.appbar-back .ms{font-size:26px}
+.appbar-title{color:var(--ink);font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.035em;flex:1}
+.appbar-title .num{color:var(--navy);margin-left:2px}
+.appbar-back~.appbar-title,.appbar-back~div .appbar-title{font-size:22px;letter-spacing:-.03em}
+.appbar-sub{color:var(--muted);font-size:15px;margin-top:4px}
+.section-label{padding:40px 20px 14px;font-size:24px;line-height:1.2;font-weight:800;color:var(--ink);letter-spacing:-.035em}
+.card{background:var(--card);border-radius:24px;margin:0 20px 14px;overflow:hidden}
+.row{display:flex;align-items:center;padding:16px 18px;gap:14px}
+.row+.row{border-top:1px solid var(--line)}
+.row-label{font-size:14px;color:var(--muted);margin-top:2px}
+.row-val{font-size:17px;color:var(--ink);font-weight:600;word-break:keep-all;line-height:1.4}
+.btn-primary{width:100%;min-height:62px;border-radius:20px;background:var(--navy);color:#fff;font-size:18px;font-weight:700;letter-spacing:-.02em;border:none;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .18s var(--ease),background .18s}
+.btn-primary:active,.face:active,.chief:active,.shot:active{transform:scale(.975)}
+.btn-primary:disabled{opacity:.6}
 .btn-gold{background:var(--gold);color:var(--navy-d)}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
-.badge-exec{background:rgba(240,192,64,.18);color:var(--gold-d)}
-.badge-status{background:rgba(26,58,107,.1);color:var(--navy)}
+.btn-quiet{background:var(--paper-d);color:var(--navy);margin-top:28px}
+
+/* 얼굴 */
+.av{flex-shrink:0;overflow:hidden;background:#d9e2f5;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800}
+.av.gold{background:var(--gold);color:var(--navy-d)}
+.av img,.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt{width:100%;aspect-ratio:1;overflow:hidden;background:#d9e2f5;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800}
+.pt span{font-size:44px;opacity:.55}
 
 /* 탭바 */
-#tabbar{background:var(--card);border-top:1px solid var(--line);display:flex;flex-shrink:0;padding:4px 2px calc(6px + env(safe-area-inset-bottom,0px))}
-.tab-btn{flex:1;padding:6px 0 4px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);transition:color .15s;min-width:0;white-space:nowrap;position:relative}
-.tab-btn .ms{font-size:24px;font-variation-settings:'FILL' 0,'wght' 300}
+#tabbar{background:var(--card);display:flex;flex-shrink:0;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 var(--line)}
+.tab-btn{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--muted);min-width:0;white-space:nowrap;letter-spacing:-.03em}
+.tab-btn .ms{font-size:25px;width:48px;height:32px;line-height:32px;text-align:center;border-radius:16px;font-variation-settings:'FILL' 0,'wght' 350;transition:background .25s var(--ease),color .2s}
 .tab-btn.active{color:var(--navy);font-weight:700}
-.tab-btn.active .ms{font-variation-settings:'FILL' 0,'wght' 500}
-.tab-btn.active::before{content:'';position:absolute;top:-5px;left:50%;width:24px;height:2px;margin-left:-12px;border-radius:2px;background:var(--navy)}
+.tab-btn.active .ms{background:var(--navy);color:#fff;font-variation-settings:'FILL' 1,'wght' 400}
 
 /* 표지 */
-#cover{background:radial-gradient(130% 90% at 50% 8%,#21477f,#0d1f3d);color:#fff;align-items:center;justify-content:space-between;padding:0;text-align:center;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
-.cover-frame{position:absolute;inset:16px;border:1.5px solid rgba(240,192,64,.5);border-radius:22px;pointer-events:none}
-.cover-frame2{position:absolute;inset:22px;border:1px solid rgba(240,192,64,.22);border-radius:17px;pointer-events:none}
-.crest{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a017);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:var(--navy-d);box-shadow:0 0 0 6px rgba(240,192,64,.25),0 8px 28px rgba(0,0,0,.3);letter-spacing:-2px}
+#cover{background:#060e1f;color:#fff;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
+#cover-mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:40px}
+#cover-emblem{width:min(250px,34vh);height:min(250px,34vh);object-fit:contain;display:block}
+.cover-foot{padding:0 24px calc(28px + env(safe-area-inset-bottom,0px))}
+.cover-term{font-size:17px;color:rgba(255,255,255,.72)}
+.cover-term b{color:var(--gold);font-weight:700;margin-right:4px}
+.cover-foot h1{font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.055em;margin:10px 0 30px}
+.cover-guest{width:100%;min-height:52px;margin-top:8px;background:none;border:none;color:rgba(255,255,255,.75);font-size:16px;font-weight:500}
 
 /* 표지 포효 영상 */
 #intro{position:absolute;inset:0;z-index:20;background:#060e1f;overflow:hidden;cursor:pointer;display:none;transition:opacity .45s ease}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.intro-btn{position:absolute;min-height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(240,192,64,.45);background:rgba(6,14,31,.6);color:#f7e6ad;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
-#cover-replay{position:absolute;top:32px;right:32px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(240,192,64,.4);background:rgba(240,192,64,.12);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
-#cover.intro-on>div:not(.cover-frame):not(.cover-frame2),#cover.intro-on #cover-text,#cover.intro-on>#cover-replay{opacity:0}
+.intro-btn{position:absolute;min-height:50px;padding:0 20px;border-radius:18px;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+#cover-replay{position:absolute;top:22px;right:20px;width:48px;height:48px;border-radius:16px;border:none;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
+#cover.intro-on>div,#cover.intro-on>#cover-replay{opacity:0}
 #cover.intro-on>#cover-mid{opacity:1}
-#cover.intro-out>div,#cover.intro-out #cover-text,#cover.intro-out>#cover-replay{transition:opacity .6s ease .35s}
+#cover.intro-out>div,#cover.intro-out>#cover-replay{transition:opacity .6s ease .35s}
 
-/* 회원 행 */
-.member-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;gap:13px;background:none;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line)}
-.member-row:active{background:var(--paper-d)}
-.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2a4d8f,#1a3060);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
-.avatar.gold{background:linear-gradient(135deg,var(--gold),#d4a017);color:var(--navy-d)}
-.member-name{font-size:17px;font-weight:700;color:var(--ink)}
-.member-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+/* 로그인 */
+#login-screen{position:absolute;inset:0;z-index:30;background:var(--deep);overflow:hidden auto}
+.login{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:40px 24px 32px;color:#fff;animation:rise .6s var(--ease) both}
+.login-mark{position:absolute;width:360px;right:-120px;top:-80px;pointer-events:none}
+.login h1{font-size:46px;line-height:1.1;font-weight:800;letter-spacing:-.05em;margin:250px 0 30px}
+.login label{font-size:16px;color:rgba(255,255,255,.78);margin-bottom:8px}
+.login input{width:100%;height:66px;padding:0 20px;margin-bottom:18px;border:2px solid transparent;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:700;letter-spacing:.04em;outline:none;transition:border-color .2s,background .2s}
+.login input::placeholder{color:rgba(255,255,255,.28);font-weight:500}
+.login input:focus{border-color:var(--gold);background:rgba(255,255,255,.14)}
+#login-err{color:#ffb3bd;font-size:16px;line-height:1.5;margin-bottom:16px}
+.login p{font-size:15px;line-height:1.7;color:rgba(255,255,255,.66);margin-top:20px}
+.login a{color:#fff}
 
-/* 인덱스 사이드바 */
-#index-rail{position:absolute;right:0;top:0;bottom:0;width:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.idx-btn{width:22px;height:20px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:700;color:var(--navy);border-radius:5px;transition:background .1s}
-.idx-btn:active{background:var(--gold);color:var(--navy-d)}
-.idx-btn.disabled{color:#ccc;cursor:default}
+/* 홈 */
+.hero{position:relative;overflow:hidden;background:var(--deep);color:#fff;padding:18px 20px 64px}
+.hero-mark{position:absolute;width:350px;right:-118px;top:-62px;pointer-events:none;will-change:transform}
+.hero-bar{position:relative;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;letter-spacing:-.03em}
+.hero-bar small{display:block;font-size:15px;font-weight:400;color:rgba(255,255,255,.72);margin-top:2px}
+.hero-me{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 15px 0 6px;border:none;border-radius:18px;background:var(--deep);color:#fff;font-size:15px;font-weight:600}
+.hero-me:not(:has(.av)){padding:0 18px;background:var(--gold);color:var(--navy-d)}
+.hero-gen{position:relative;margin-top:196px;font-size:22px;font-weight:800;color:var(--gold);letter-spacing:-.03em}
+.hero-gen small{font-size:17px;font-weight:500;color:rgba(255,255,255,.85);margin-left:9px;letter-spacing:-.01em}
+.hero h1{position:relative;font-size:min(40px,9.5vw);line-height:1.16;font-weight:800;letter-spacing:-.055em;word-break:keep-all;white-space:pre-line;margin-top:10px}
+.hero-pres{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:26px}
+.hero-pres button{display:flex;align-items:center;gap:14px;background:none;border:none;color:#fff;text-align:left;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.hero-pres small{display:block;font-size:15px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-.01em;margin-bottom:1px}
+.hero-pres .hero-edit{gap:5px;min-height:46px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,.14);font-size:15px;font-weight:600}
+.sheet{position:relative;margin-top:-32px;border-radius:32px 32px 0 0;background:var(--paper);padding:24px 0 28px}
+.admin-link{width:calc(100% - 40px);margin:0 20px 12px;display:flex;align-items:center;gap:14px;min-height:70px;padding:12px 18px;border:none;border-radius:24px;background:var(--navy);color:#fff;text-align:left;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.admin-link>span:nth-child(2){flex:1}
+.admin-link small{display:block;font-size:14px;font-weight:400;color:rgba(255,255,255,.75);margin-top:2px}
+.admin-link .ms{font-size:26px}
+.meet{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 20px}
+.meet>div{background:var(--card);border-radius:28px;padding:18px 18px 20px}
+.meet span{font-size:18px;font-weight:700;letter-spacing:-.03em}
+.meet span small{color:var(--muted);font-weight:500;font-size:15px}
+.meet b{display:block;font-size:92px;line-height:1;font-weight:800;letter-spacing:-.07em;color:var(--navy);margin:14px 0 10px}
+.one{text-indent:-.07em}
+.meet i{font-style:normal;font-size:24px;letter-spacing:0;margin-left:6px}
+.meet>div>small{font-size:14px;line-height:1.45;color:var(--muted);word-break:keep-all;display:block}
+.bank{margin:12px 20px 0;padding:22px 20px 20px;border-radius:28px;background:var(--gold);color:var(--navy-d)}
+.bank-label{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.bank-no{font-size:min(30px,7.2vw);line-height:1.2;font-weight:800;letter-spacing:-.045em;margin-top:26px;word-break:keep-all}
+.bank-owner{font-size:16px;margin-top:4px}
+.bank button{width:100%;min-height:58px;margin-top:20px;border:none;border-radius:18px;background:var(--navy-d);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 
-/* 회원카드 */
-.card-hero{background:linear-gradient(135deg,#1c3e72,#0e2140);padding:24px 20px 20px;color:#fff;display:flex;align-items:center;gap:16px}
-.avatar-lg{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a017);color:var(--navy-d);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.card-name{font-size:24px;font-weight:800;letter-spacing:.5px}
-.card-rom{font-size:12px;color:rgba(247,230,173,.8);margin-top:4px}
-.card-role-badge{display:inline-block;padding:4px 12px;border-radius:20px;background:rgba(240,192,64,.2);border:1px solid rgba(240,192,64,.4);font-size:13px;font-weight:700;color:var(--gold);margin-top:8px}
+/* 달력 */
+#home-calendar{margin:0 20px}
+.cal{background:var(--card);border-radius:28px;padding:18px 14px 8px}
+.cal-head{display:flex;align-items:baseline;padding:0 6px 14px}
+.cal-head b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.cal-head b i{font-style:normal;font-size:24px;margin-left:3px}
+.cal-head small{flex:1;font-size:17px;color:var(--muted);margin-left:9px}
+.cal-head button{align-self:center;width:46px;height:46px;margin-left:8px;border:none;border-radius:16px;background:var(--paper);color:var(--navy);display:flex;align-items:center;justify-content:center}
+.cal-head button .ms{font-size:26px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-dow{text-align:center;font-size:14px;color:var(--muted);padding-bottom:6px}
+.cal-day{height:50px;border:none;background:none;font-size:18px;font-weight:600;letter-spacing:-.02em;display:flex;flex-direction:column;align-items:center;padding-top:3px}
+.cal-day span{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.cal .sun{color:var(--rose)}
+.cal .sat{color:#1b5fd0}
+.cal-day.today span{background:var(--navy);color:#fff}
+.cal-day i{display:flex;gap:4px;height:7px;margin-top:2px}
+.cal em{width:7px;height:7px;border-radius:50%;display:inline-block}
+.cal em.ev{background:#e0a300}
+.cal em.bd{background:var(--navy)}
+.cal-item{display:flex;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid var(--line)}
+.cal-item b{width:54px;font-size:26px;font-weight:800;letter-spacing:-.05em}
+.cal-item b i{font-style:normal;font-size:15px;font-weight:600;margin-left:1px;letter-spacing:0}
+.cal-item span{flex:1;font-size:18px;font-weight:700;letter-spacing:-.02em;min-width:0}
+.cal-item small{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+
+/* 공지 */
+#home-notices,#notice-list{padding:0 20px}
+.notice{width:100%;display:flex;gap:16px;align-items:flex-start;text-align:left;background:none;border:none;padding:18px 0;border-top:1px solid var(--line)}
+.notice:first-child{border-top:none;padding-top:4px}
+.notice-date{width:66px;flex-shrink:0}
+.notice-date b{display:block;font-size:42px;line-height:.95;font-weight:800;letter-spacing:-.06em;color:var(--navy)}
+.notice-date small{font-size:14px;color:var(--muted);display:block;margin-top:5px}
+.notice-body{min-width:0;flex:1}
+.notice-body b{display:block;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
+.notice-body small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.55;color:var(--muted);margin-top:5px;word-break:keep-all}
+.read-title{font-size:32px;line-height:1.24;font-weight:800;letter-spacing:-.045em;word-break:keep-all;margin-bottom:10px}
+.read-meta{font-size:15px;color:var(--muted);margin-bottom:26px}
+
+/* 지표·사무국 */
+.themes{display:grid;gap:12px;margin:0 20px}
+.themes figure{background:var(--card);border-radius:28px;padding:20px;display:grid;grid-template-columns:84px 1fr;column-gap:16px;align-items:start}
+.themes img{width:84px;height:84px;border-radius:26px;object-fit:cover;grid-row:1/3}
+.themes blockquote{font-size:19px;line-height:1.38;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
+.themes figcaption{font-size:14.5px;line-height:1.45;color:var(--muted);margin-top:8px;word-break:keep-all}
+.office{margin:0 20px}
+.office p{font-size:19px;line-height:1.5;font-weight:600;letter-spacing:-.025em;word-break:keep-all}
+.office-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 10px}
+.office-act a{background:var(--card);border-radius:24px;padding:16px;color:var(--ink);text-decoration:none;font-size:17px;font-weight:700;letter-spacing:-.02em;min-width:0}
+.office-act .ms{display:block;font-size:28px;color:var(--navy);margin-bottom:18px}
+.office-act small{display:block;font-size:13.5px;font-weight:400;color:var(--muted);margin-top:3px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:92px 1fr;margin:0 20px}
+.office .facts{margin:0}
+.facts dt,.facts dd{padding:15px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.facts dt{font-size:15.5px;color:var(--muted);padding-top:16px}
+.facts dd{font-size:18px;font-weight:500;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.facts dt:last-of-type,.facts dd:last-of-type{border-bottom:none}
+.facts .big{font-size:25px;font-weight:800;letter-spacing:-.02em;padding-top:10px;padding-bottom:12px}
+.facts .map{display:flex;align-items:center;gap:4px;width:max-content;min-height:44px;margin-top:4px;color:var(--navy);font-size:16px;font-weight:700;text-decoration:none}
+.colophon{margin:46px 20px 0;font-size:min(80px,19.4vw);line-height:.95;font-weight:800;letter-spacing:-.06em;color:var(--navy);white-space:nowrap}
+
+/* 회원 명부 */
+.search-box{display:block;width:calc(100% - 40px);height:58px;margin:0 20px 14px;padding:0 20px;border-radius:20px;border:2px solid transparent;background:var(--card);font-size:18px;outline:none;color:var(--ink);transition:border-color .2s;flex-shrink:0;-webkit-appearance:none;appearance:none}
+.search-box::placeholder{color:#6d768c}
+.search-box:focus{border-color:var(--navy)}
+#member-list{padding:0 34px 24px 20px}
+[id^="group-"]{scroll-margin-top:0}
+.ini{position:sticky;top:0;z-index:1;background:var(--paper);padding:14px 0 6px;font-size:30px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.04em}
+.ini small{font-size:15px;font-weight:500;color:var(--muted);margin-left:7px;letter-spacing:0}
+.mrow{width:100%;display:flex;align-items:center;gap:15px;padding:9px 0;text-align:left;border:none;background:none;transition:transform .18s var(--ease)}
+.mrow:active{transform:translateX(4px)}
+.mrow>span{flex:1;min-width:0}
+.mrow b{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;letter-spacing:-.03em}
+.mrow em{font-style:normal;font-size:13.5px;font-weight:700;letter-spacing:-.02em;padding:3px 9px;border-radius:9px;background:var(--gold);color:var(--navy-d);white-space:nowrap}
+.mrow small{display:block;font-size:15.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#index-rail{position:absolute;right:2px;top:0;bottom:0;width:30px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.idx-btn{width:30px;flex:0 1 32px;border:none;background:none;font-size:15px;font-weight:700;color:var(--navy);border-radius:10px}
+.idx-btn:active{background:var(--gold)}
+.idx-btn.disabled{color:#b9c0cf;font-weight:400;cursor:default}
+
+/* 회원 카드 */
+[data-member] .appbar,.screen:has(.mc-hero) .appbar{background:var(--deep)}
+.screen:has(.mc-hero) .appbar-title{color:#fff}
+.screen:has(.mc-hero) .appbar-back{background:rgba(255,255,255,.12);color:#fff}
+.mc-hero{background:var(--deep);color:#fff;padding:6px 20px 58px}
+.mc-hero .pt{width:178px;border-radius:52px}
+.mc-hero .pt span{font-size:80px}
+.mc-hero h1{font-size:54px;line-height:1;font-weight:800;letter-spacing:-.06em;margin-top:22px}
+.mc-hero h1 small{display:block;font-size:15px;font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.66);margin-top:10px}
+.mc-hero p{font-size:19px;line-height:1.4;font-weight:600;color:var(--gold);letter-spacing:-.025em;margin-top:12px;word-break:keep-all}
+.mc-hero .mc-biz{color:rgba(255,255,255,.8);font-size:17px;font-weight:500;margin-top:4px}
+.mc-act{display:grid;gap:10px;margin:0 20px 12px}
+.mc-spouse{width:calc(100% - 40px);margin:16px 20px 0;padding:12px;border:none;border-radius:26px;background:var(--card);display:flex;align-items:center;gap:15px;text-align:left;font-size:20px;font-weight:700;letter-spacing:-.03em}
+.mc-spouse>span:nth-child(2){flex:1}
+.mc-spouse small{display:block;font-size:15px;font-weight:400;color:var(--muted)}
+.sheet>.btn-quiet{width:calc(100% - 40px);margin-left:20px;margin-right:20px}
 
 /* 집행부 */
-.exec-chief{background:var(--card);border:2px solid var(--navy);border-radius:16px;margin:0 16px 10px;padding:16px;display:flex;align-items:center;gap:14px}
-.exec-row{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 16px 8px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 8px}
-.exec-mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
-.exec-mini-role{font-size:11px;color:var(--muted);margin-bottom:3px}
-.exec-mini-name{font-size:15px;font-weight:700;color:var(--ink)}
+.chiefs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 20px}
+.chief{position:relative;border:none;border-radius:30px;overflow:hidden;background:none;color:#fff;text-align:left;transition:transform .2s var(--ease)}
+.chief .pt{background:#1b3a80;color:#fff}
+.chief>span{display:block;background:var(--deep);padding:14px 16px 18px;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.05em}
+.chief small{display:block;font-size:15px;font-weight:600;color:var(--gold);letter-spacing:-.02em;margin-bottom:5px}
+.chief:first-child{grid-column:1/-1;display:flex;align-items:stretch;background:var(--gold);color:var(--navy-d);min-height:200px}
+.chief:first-child .pt{width:52%;aspect-ratio:auto;flex-shrink:0;order:2}
+.chief:first-child>span:last-child{flex:1;background:none;display:flex;flex-direction:column;justify-content:flex-end;font-size:44px;padding:20px;white-space:nowrap}
+.chief:first-child small{color:var(--navy-d);font-size:18px;margin-bottom:6px}
+.two-col{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px;margin:0 20px}
+.face{border:none;background:none;text-align:left;min-width:0;transition:transform .2s var(--ease)}
+.face .pt{border-radius:32px;margin-bottom:10px}
+.face small{display:block;font-size:14.5px;color:var(--muted);letter-spacing:-.03em;white-space:nowrap}
+.face b{display:block;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.04em}
 
 /* 헌장 */
-.tab-row{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--line);background:var(--card);flex-shrink:0}
-.reg-tab{width:20%;padding:9px 4px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;border:none;border-bottom:2px solid transparent;background:none;cursor:pointer;text-align:center;box-sizing:border-box}
-.reg-tab.active{color:var(--navy);border-bottom-color:var(--navy);background:rgba(26,58,107,.05)}
-.reg-content{padding:16px 20px;line-height:1.85;font-size:14px;color:var(--ink)}
-.reg-h1{font-size:18px;font-weight:800;color:var(--navy);margin:20px 0 8px}
-.reg-h2{font-size:15px;font-weight:700;color:var(--navy-d);margin:14px 0 6px}
-.search-box{margin:10px 16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:15px;width:calc(100% - 32px);outline:none;color:var(--ink)}
-.search-box:focus{border-color:var(--navy)}
-.highlight{background:#ffe27a;color:inherit;border-radius:2px;padding:0 1px}
-.reg-hit-target{outline:2px solid var(--gold);outline-offset:6px;border-radius:4px}
-.reg-count{padding:14px 16px 6px;font-size:13px;color:var(--muted);font-weight:600}
-.reg-hit{display:block;width:calc(100% - 32px);margin:0 16px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
-.reg-hit-where{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px}
-.reg-hit-text{font-size:14.5px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
-.reg-back{position:sticky;top:0;z-index:2;display:block;width:100%;padding:12px 16px;border:none;border-bottom:1px solid var(--line);background:var(--paper-d);color:var(--navy);font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.tab-row{display:flex;gap:8px;overflow-x:auto;padding:0 20px 14px;flex-shrink:0;scrollbar-width:none;scroll-padding:0 20px;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+.tab-row::-webkit-scrollbar{display:none}
+.reg-tab{flex-shrink:0;min-height:46px;padding:0 17px;font-size:16px;font-weight:600;letter-spacing:-.025em;color:var(--ink);white-space:nowrap;border:none;border-radius:16px;background:var(--card);transition:background .2s,color .2s}
+.reg-tab:last-child{margin-right:40px}
+.reg-tab.active{color:#fff;background:var(--navy)}
+.reg-content{padding:14px 20px 32px;line-height:1.85;font-size:17px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.reg-h1{font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.045em;color:var(--ink);margin:10px 0 12px}
+.reg-h2{font-size:21px;line-height:1.4;font-weight:800;letter-spacing:-.03em;color:var(--navy);margin:30px 0 10px}
+.highlight,mark{background:var(--gold);color:var(--navy-d);border-radius:4px;padding:0 2px}
+.reg-hit-target{outline:3px solid var(--gold);outline-offset:8px;border-radius:6px}
+.reg-count{padding:6px 20px 12px;font-size:17px;color:var(--ink);font-weight:700;letter-spacing:-.02em}
+.reg-hit{display:block;width:calc(100% - 40px);margin:0 20px 10px;padding:18px;border:none;border-radius:24px;background:var(--card);text-align:left;color:var(--ink)}
+.reg-hit-where{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.reg-hit-text{font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.reg-back{position:sticky;top:0;z-index:2;display:block;width:100%;min-height:52px;padding:0 20px;border:none;background:var(--navy);color:#fff;font-size:16px;font-weight:700;text-align:left}
 
 /* 연혁 */
-.year-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 16px 10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.year-card.current{border:2px solid var(--navy)}
-.year-badge-current{background:var(--navy);color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.year-badge-past{background:var(--paper-d);color:var(--muted);padding:3px 10px;border-radius:20px;font-size:11px}
+.since{position:relative;display:block;width:calc(100% - 40px);margin:0 20px;padding:20px 20px 20px;border:none;border-radius:32px;background:var(--navy);color:#fff;text-align:left;overflow:hidden}
+.since-y{display:block;font-size:min(134px,32.5vw);line-height:.9;font-weight:800;letter-spacing:-.065em;color:var(--gold);margin-left:-.09em}
+.since-t{display:block;font-size:19px;line-height:1.45;font-weight:600;letter-spacing:-.03em;margin-top:22px;word-break:keep-all}
+.since-go{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:700}
+.gens{margin:0 20px}
+.gens table{width:100%;border-collapse:collapse;font-size:16px;letter-spacing:-.04em}
+.gens th{font-size:14px;font-weight:500;color:var(--muted);text-align:left;padding:0 0 8px}
+.gens td{padding:12px 0;border-top:1px solid var(--line);white-space:nowrap}
+.gens td:first-child{font-weight:800;color:var(--navy);width:40px}
+.gens td:nth-child(2){font-weight:700;font-size:18px}
+.gens .now td{background:var(--gold);color:var(--navy-d);border-top:none;padding:16px 0}
+.gens .now td:first-child{border-radius:16px 0 0 16px;padding-left:10px}
+.gens .now td:last-child{border-radius:0 16px 16px 0}
+
+/* 갤러리 */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px}
+.shot{border:none;background:none;text-align:left;min-width:0;transition:transform .2s var(--ease)}
+.shot>span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--deep)}
+.shot:first-child{grid-column:1/-1}
+.shot:first-child>span{aspect-ratio:5/4;border-radius:34px}
+.shot:nth-child(3n+2)>span{background:var(--gold)}
+.shot:nth-child(3n)>span{background:var(--navy)}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot img.blank{object-fit:contain;transform:scale(1.35) translate(22%,20%)}
+.shot b{display:block;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.035em;margin-top:12px;word-break:keep-all}
+.shot:first-child b{font-size:26px;font-weight:800;letter-spacing:-.045em}
+.shot small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+
+/* 날짜를 누르면 올라오는 창 */
+#day-detail>div{width:100%;max-width:412px;max-height:86vh;overflow-y:auto;padding:26px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--paper);animation:up .4s var(--ease) both}
+@keyframes up{from{transform:translateY(60%)}to{transform:none}}
+#day-detail h2{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.05em;margin-bottom:18px}
+.dd{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:24px;background:var(--card);font-size:19px;font-weight:700;letter-spacing:-.03em}
+.dd>span:first-of-type{flex:1;min-width:0}
+.dd small{display:block;font-size:15.5px;font-weight:400;color:var(--muted);letter-spacing:-.01em;margin-top:2px}
+#day-detail .field{margin-bottom:10px}
+#day-detail .btn-quiet{margin-top:4px}
+@media (min-width:600px){#day-detail{align-items:center!important}#day-detail>div{border-radius:32px}}
+
+/* 입력 화면 */
+.field{width:100%;min-height:58px;padding:15px 18px;border:2px solid transparent;border-radius:18px;font-size:18px;line-height:1.5;background:var(--card);color:var(--ink);outline:none;resize:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.field:focus{border-color:var(--navy)}
+.field::placeholder{color:#6d768c}
+.add{display:flex;align-items:center;gap:4px;min-height:46px;padding:0 18px;border:none;border-radius:16px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:700}
+.del{min-height:46px;padding:0 18px;border:none;border-radius:16px;background:#fbe9ec;color:var(--rose);font-size:16px;font-weight:700}
+.note{margin:20px;padding:18px;border-radius:22px;background:var(--paper-d);font-size:15.5px;line-height:1.65;color:var(--muted);word-break:keep-all}
 
 /* 토스트 */
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(14,33,64,.94);color:#fff;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:10000;display:none;width:max-content;max-width:88vw;text-align:center;line-height:1.5;word-break:keep-all;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:15px 24px;border-radius:20px;font-size:16px;font-weight:600;z-index:10000;display:none;width:max-content;max-width:min(88vw,372px);text-align:center;line-height:1.5;word-break:keep-all;box-shadow:0 14px 40px rgba(7,26,69,.3);animation:rise .3s var(--ease)}
+
+/* 탭을 열 때 한 번만 차례로 올라온다 */
+.enter .hero-mark{animation:mark 1s var(--ease) both}
+@keyframes mark{from{transform:translate(60px,-40px) rotate(-24deg) scale(1.12);opacity:0}to{transform:none;opacity:1}}
+.enter .hero-gen,.enter .hero h1,.enter .hero-pres,.enter .sheet,.enter .chief,.enter .since,.enter .shot,.enter .notice,.enter .two-col{animation:rise .6s var(--ease) both}
+.enter .hero h1,.enter .chief:nth-child(2),.enter .shot:nth-child(2),.enter .notice:nth-child(2){animation-delay:.07s}
+.enter .hero-pres,.enter .chief:nth-child(3),.enter .shot:nth-child(3),.enter .notice:nth-child(3){animation-delay:.14s}
+.enter .sheet,.enter .two-col{animation-delay:.18s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -150,43 +364,26 @@ button,input,select,textarea{font-family:inherit}
   } catch(e) {}
 })();
 </script>
-<div id="app"><div id="login-screen" style="display:none;position:fixed;inset:0;z-index:9999;background:#0d1f3d"></div>
+<div class="stage" aria-hidden="true">
+  <img src="photo/lions_emblem.svg" alt="">
+  <p>부산<br>라이온스<br>클럽</p>
+  <small>1960년부터, 우리는 봉사한다</small>
+</div>
+<div id="app"><div id="login-screen" style="display:none"></div>
 
   <!-- 표지 -->
   <div id="cover">
-    <div class="cover-frame"></div>
-    <div class="cover-frame2"></div>
-    <div style="padding-top:56px">
-      <div style="font-size:12px;letter-spacing:3px;color:var(--gold-l);font-weight:600">국제라이온스협회 355-A지구</div>
-      <div style="width:36px;height:1px;background:var(--gold);margin:12px auto 0;opacity:.7"></div>
-    </div>
     <button id="cover-replay" type="button" onclick="playIntro(true)" aria-label="사자 포효 영상 소리와 함께 다시 보기">
       <span class="ms" aria-hidden="true" style="font-size:24px">volume_up</span>
     </button>
-    <div id="cover-mid" style="display:flex;flex-direction:column;align-items:center">
-      <img id="cover-emblem" src="photo/lions_emblem.svg" alt="라이온스 마크" style="width:160px;height:160px;object-fit:contain;margin:0 auto 16px;display:block" onerror="this.onerror=null;this.src='photo/lions_logo_transparent.png'">
-      <div id="cover-text" style="display:flex;flex-direction:column;align-items:center">
-      <div style="text-align:center">
-        <h1 style="font-size:30px;font-weight:800;letter-spacing:1px">부산라이온스클럽</h1>
-        <div style="font-size:13px;letter-spacing:4px;color:var(--gold-l);margin-top:10px;font-weight:500">BUSAN LIONS CLUB</div>
-      </div>
-      <div style="display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:9px 20px;border-radius:30px;background:rgba(240,192,64,.13);border:1px solid rgba(240,192,64,.4)">
-        <span style="font-size:15px;color:var(--gold);font-weight:700">제67대</span>
-        <span style="width:5px;height:5px;border-radius:5px;background:var(--gold)"></span>
-        <span style="font-size:15px;color:#fff;font-weight:700">2026 – 2027</span>
-      </div>
-      </div>
+    <div id="cover-mid">
+      <img id="cover-emblem" src="photo/lions_emblem.svg" alt="라이온스 마크" onerror="this.onerror=null;this.src='photo/lions_logo_transparent.png'">
     </div>
-    <div style="width:100%;padding:0 28px 44px">
-      <div style="font-size:14px;letter-spacing:7px;color:var(--gold-l);margin-bottom:24px;font-weight:500;text-align:center">WE&nbsp;&nbsp;SERVE</div>
-      <button class="btn-primary btn-gold" onclick="startApp()" style="font-size:18px">
-        회원수첩 펼치기
-        <span class="ms" aria-hidden="true" style="font-size:24px">chevron_right</span>
-      </button>
-      <button onclick="startGuest()" style="width:100%;margin-top:12px;padding:13px;background:transparent;border:1.5px solid rgba(240,192,64,.4);border-radius:14px;color:rgba(247,230,173,.7);font-size:15px;font-weight:600;cursor:pointer;letter-spacing:1px">
-        게스트로 둘러보기
-      </button>
-      <div style="font-size:11px;color:rgba(247,230,173,.5);margin-top:14px;text-align:center;letter-spacing:1px">No. 025769 · 조직총회 1960. 6. 18</div>
+    <div class="cover-foot">
+      <div class="cover-term"><b>제67대</b> 2026 – 2027</div>
+      <h1>부산<br>라이온스클럽</h1>
+      <button class="btn-primary btn-gold" onclick="startApp()">회원수첩 펼치기 <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      <button class="cover-guest" onclick="startGuest()">게스트로 둘러보기</button>
     </div>
   </div>
 
@@ -480,21 +677,21 @@ function showMyInfo() {
     <div class="appbar-title">내 정보</div>
   </div>
   <div class="scroll" style="padding-bottom:30px">
-    <div style="padding:20px 16px 10px;display:flex;align-items:center;gap:14px">
+    <div style="padding:12px 20px 4px;display:flex;align-items:center;gap:14px">
       ${avatar(currentUser ? currentUser.name : '', false, 56, currentUser ? currentUser.id : 0)}
       <div>
         <div style="font-size:20px;font-weight:800;color:var(--ink)">${currentUser ? currentUser.name : ''}${m ? ' L' : ''}</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:2px">${m ? (m.role||'') : ''}</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:2px">${m ? (m.role||'') : ''}</div>
       </div>
     </div>
     <div class="section-label">계정</div>
     <div class="card">
       <div class="row" onclick="doLogout()" style="cursor:pointer">
         <div class="ico danger"><span class="ms" aria-hidden="true">logout</span></div>
-        <div style="flex:1"><div class="row-val" style="color:#e44">로그아웃</div></div>
+        <div style="flex:1"><div class="row-val" style="color:var(--rose)">로그아웃</div></div>
       </div>
     </div>
-    <div style="margin:16px;padding:12px 14px;background:var(--paper-d);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7">
+    <div class="note">
       휴대폰 번호가 바뀌면 <b style="color:var(--ink)">사무국</b>에 알려주세요. 로그인 번호도 새 번호로 바뀝니다.
     </div>
   </div>`;
@@ -520,39 +717,19 @@ function showLoginScreen() {
   const el = document.getElementById('login-screen');
   el.style.display = 'block';
   el.innerHTML = `
-  <div style="position:fixed;inset:0;background:radial-gradient(130% 90% at 50% 8%,#21477f,#0d1f3d);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;z-index:100">
-    <img src="photo/lions_logo_transparent.png" style="width:110px;height:110px;object-fit:contain;margin-bottom:20px"/>
-    <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:4px">부산라이온스클럽</div>
-    <div style="font-size:13px;color:rgba(247,230,173,.7);margin-bottom:36px;letter-spacing:2px">BUSAN LIONS CLUB</div>
-    
-    <div style="width:100%;max-width:320px;background:rgba(255,255,255,.08);border-radius:20px;padding:24px;backdrop-filter:blur(10px)">
-      <div style="margin-bottom:16px">
-        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">생년월일 (8자리)</label>
-        <input id="login-id" type="tel" placeholder="예: 19600101" maxlength="8" autocomplete="off"
-          style="width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;outline:none;letter-spacing:2px"
-          oninput="if(this.value.length===8)document.getElementById('login-pw').focus()"
-        />
-      </div>
-      <div style="margin-bottom:24px">
-        <label style="font-size:12px;color:rgba(247,230,173,.8);font-weight:600;display:block;margin-bottom:6px">휴대폰 번호 뒤 4자리</label>
-        <input id="login-pw" type="tel" placeholder="예: 1234" maxlength="4" autocomplete="off"
-          style="width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:16px;outline:none;letter-spacing:2px"
-          oninput="this.value=this.value.replace(/\\D/g,'')"
-          onkeydown="if(event.key==='Enter')tryLogin()"
-        />
-      </div>
-      <button id="login-btn" onclick="tryLogin()" style="width:100%;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#d4a017);color:#142d52;font-size:16px;font-weight:800;border:none;cursor:pointer">
-        회원수첩 열기
-      </button>
-      <div id="login-err" style="text-align:center;color:#ff8080;font-size:13px;margin-top:12px;display:none">
-        생년월일 또는 전화번호가 맞지 않습니다
-      </div>
-    </div>
-    <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,.4);text-align:center;line-height:1.8">
-      한 번 로그인하면 다음부터는 바로 열립니다<br>
-      로그인 문의: 클럽 사무국 (051) 634-7288
-    </div>
-  </div>`;
+  <form class="login" onsubmit="event.preventDefault();tryLogin()">
+    <img src="photo/lions_emblem.svg" alt="" class="login-mark">
+    <h1>반갑습니다,<br>라이온.</h1>
+    <label for="login-id">생년월일 8자리</label>
+    <input id="login-id" type="tel" inputmode="numeric" placeholder="19600101" maxlength="8" autocomplete="off"
+      oninput="if(this.value.length===8)document.getElementById('login-pw').focus()"/>
+    <label for="login-pw">휴대폰 번호 뒤 4자리</label>
+    <input id="login-pw" type="tel" inputmode="numeric" placeholder="1234" maxlength="4" autocomplete="off"
+      oninput="this.value=this.value.replace(/\\D/g,'')"/>
+    <div id="login-err" role="alert" style="display:none"></div>
+    <button id="login-btn" class="btn-primary btn-gold">회원수첩 열기</button>
+    <p>한 번 로그인하면 다음부터는 바로 열립니다.<br>로그인 문의 <a href="tel:0516347288">클럽 사무국 (051) 634-7288</a></p>
+  </form>`;
   el.style.display = 'block';
 }
 
@@ -720,16 +897,15 @@ function connectAdmin() {
   return new Promise((done, stop) => {
     const box = document.createElement('div');
     box.id = 'admin-connect';
-    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px';
-    const field = 'width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink);outline:none;box-sizing:border-box;margin-bottom:10px';
-    box.innerHTML = `<form style="background:var(--paper);border-radius:20px;width:100%;max-width:340px;padding:22px 18px">
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:center;justify-content:center;padding:24px';
+      box.innerHTML = `<form style="background:var(--card);border-radius:32px;width:100%;max-width:340px;padding:22px 18px">
       <div style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:6px">관리자 확인</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px">이 기기에서 처음 저장할 때 한 번만 확인합니다.</div>
-      <input name="birth" type="tel" maxlength="8" autocomplete="off" placeholder="생년월일 8자리" aria-label="생년월일 8자리" style="${field}">
-      <input name="pin" type="tel" maxlength="4" autocomplete="off" placeholder="휴대폰 번호 뒤 4자리" aria-label="휴대폰 번호 뒤 4자리" style="${field}">
-      <div data-msg role="alert" style="font-size:13px;color:#c0392b;min-height:20px;margin-bottom:8px"></div>
+      <div style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:14px">이 기기에서 처음 저장할 때 한 번만 확인합니다.</div>
+      <input name="birth" type="tel" maxlength="8" autocomplete="off" placeholder="생년월일 8자리" aria-label="생년월일 8자리" class="field" style="background:var(--paper);margin-bottom:10px">
+      <input name="pin" type="tel" maxlength="4" autocomplete="off" placeholder="휴대폰 번호 뒤 4자리" aria-label="휴대폰 번호 뒤 4자리" class="field" style="background:var(--paper);margin-bottom:10px">
+      <div data-msg role="alert" style="font-size:14px;color:var(--rose);min-height:20px;margin-bottom:8px"></div>
       <button class="btn-primary btn-gold">확인하고 저장</button>
-      <button type="button" data-cancel style="width:100%;padding:12px;margin-top:6px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer">취소</button>
+      <button type="button" data-cancel style="width:100%;padding:12px;margin-top:6px;background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer">취소</button>
     </form>`;
     const form = box.firstElementChild, msg = box.querySelector('[data-msg]'), btn = box.querySelector('.btn-primary');
     box.querySelector('[data-cancel]').onclick = () => { box.remove(); stop(new Error('취소했습니다')); };
@@ -948,17 +1124,14 @@ function showToast(msg) {
 }
 
 function avatar(name, gold=false, size=48, id=null) {
-  const ch = name ? name[0] : '?';
-  const bg = gold ? 'linear-gradient(135deg,var(--gold),#d4a017)' : 'linear-gradient(135deg,#2a4d8f,#1a3060)';
-  const color = gold ? 'var(--navy-d)' : '#fff';
-  const fs = Math.round(size * 0.35);
-  const fallback = `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:${color};display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:800;flex-shrink:0">${ch}</div>`;
   const src = id && PHOTOS[id];
-  if (!src) return fallback;
-  return `<div style="width:${size}px;height:${size}px;border-radius:50%;flex-shrink:0;overflow:hidden;background:${bg}">
-    <img src="${src}" style="width:100%;height:100%;object-fit:cover"/>
-  </div>`;
+  const box = `width:${size}px;height:${size}px;border-radius:${Math.round(size * .34)}px`;
+  return src
+    ? `<div class="av" style="${box}"><img src="${src}" alt=""/></div>`
+    : `<div class="av${gold ? ' gold' : ''}" style="${box};font-size:${Math.round(size * .4)}px">${name ? name[0] : '?'}</div>`;
 }
+// 칸을 가득 채우는 큰 얼굴 사진
+const portrait = (id, name) => `<div class="pt">${PHOTOS[id] ? `<img src="${PHOTOS[id]}" alt=""/>` : `<span>${name ? name[0] : '?'}</span>`}</div>`;
 
 // ===== 네비게이션 =====
 let currentTab = 'home';
@@ -1000,7 +1173,8 @@ function showTab(tab) {
   const screens = document.getElementById('screens');
   screens.innerHTML = '';
   const div = document.createElement('div');
-  div.className = 'screen';
+  div.className = 'screen enter';
+  setTimeout(() => div.classList.remove('enter'), 1000);
   div.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column';
   screens.appendChild(div);
   if (tab==='home') renderHome(div);
@@ -1047,7 +1221,7 @@ function getBirthdays(year, month) {
     const bMonth = parseInt(parts[1]);
     const bDay = parseInt(parts[2]);
     if (bMonth === month) {
-      birthdays.push({ day: bDay, name: m.name });
+      birthdays.push({ day: bDay, name: m.name, id: m.id });
     }
   });
   return birthdays;
@@ -1057,7 +1231,6 @@ function renderCalendar(year, month, events, birthdays) {
   const today = new Date();
   const firstDay = new Date(year, month - 1, 1).getDay();
   const lastDate = new Date(year, month, 0).getDate();
-  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
 
   // 날짜별 이벤트 맵
   const evtMap = {};
@@ -1069,87 +1242,30 @@ function renderCalendar(year, month, events, birthdays) {
   birthdays.forEach(b => {
     const d = b.day;
     if (!evtMap[d]) evtMap[d] = [];
-    evtMap[d].push({ type: 'birthday', name: b.name });
+    evtMap[d].push({ type: 'birthday', name: b.name, id: b.id });
   });
 
-  let html = `
-  <div style="margin:0 16px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden">
-    <!-- 달력 헤더 -->
-    <div style="background:var(--navy);padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
-      <button onclick="calendarMove(-1)" style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer" aria-label="이전 달"><span class="ms" aria-hidden="true" style="font-size:24px">chevron_left</span></button>
-      <div style="color:#fff;font-weight:800;font-size:16px">${year}년 ${monthNames[month-1]}</div>
-      <button onclick="calendarMove(1)" style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer" aria-label="다음 달"><span class="ms" aria-hidden="true" style="font-size:24px">chevron_right</span></button>
+  let html = `<div class="cal">
+    <div class="cal-head">
+      <b${one(month)}>${month}<i>월</i></b><small>${year}</small>
+      <button onclick="calendarMove(-1)" aria-label="이전 달"><span class="ms" aria-hidden="true">chevron_left</span></button>
+      <button onclick="calendarMove(1)" aria-label="다음 달"><span class="ms" aria-hidden="true">chevron_right</span></button>
     </div>
-    <!-- 요일 헤더 -->
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);background:rgba(0,0,0,.04)">
-      ${['일','월','화','수','목','금','토'].map((d,i) =>
-        `<div style="text-align:center;padding:8px 0;font-size:11px;font-weight:700;color:${i===0?'#e53935':i===6?'#1565c0':'var(--muted)'}">${d}</div>`
-      ).join('')}
-    </div>
-    <!-- 날짜 -->
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line)">`;
-
-  // 빈칸 채우기
-  for (let i = 0; i < firstDay; i++) {
-    html += `<div style="background:var(--card);min-height:52px"></div>`;
-  }
-
+    <div class="cal-grid">
+      ${['일','월','화','수','목','금','토'].map((d,i) => `<div class="cal-dow${i===0?' sun':i===6?' sat':''}">${d}</div>`).join('')}
+      ${'<div></div>'.repeat(firstDay)}`;
   for (let d = 1; d <= lastDate; d++) {
-    const isToday = (year === today.getFullYear() && month === today.getMonth()+1 && d === today.getDate());
-    const dayOfWeek = (firstDay + d - 1) % 7;
-    const isSun = dayOfWeek === 0;
-    const isSat = dayOfWeek === 6;
-    const dayEvents = evtMap[d] || [];
-    const hasBirthday = dayEvents.some(e => e.type === 'birthday');
-    const hasEvent = dayEvents.some(e => e.type === 'event');
-
-    html += `<div onclick="showDayDetail(${year},${month},${d})" style="background:var(--card);min-height:52px;padding:4px;cursor:${dayEvents.length?'pointer':'default'}">
-      <div style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;
-        background:${isToday?'var(--navy)':'transparent'};
-        font-size:13px;font-weight:${isToday?'800':'600'};
-        color:${isToday?'#fff':isSun?'#e53935':isSat?'#1565c0':'var(--ink)'}">${d}</div>
-      <div style="display:flex;flex-direction:column;gap:2px;align-items:center">
-        ${hasEvent ? `<div style="width:6px;height:6px;border-radius:50%;background:var(--gold-d)"></div>` : ''}
-        ${hasBirthday ? `<div style="font-size:9px;text-align:center;color:#e91e8c;line-height:1.2"><span class="ms" aria-hidden="true" style="font-size:14px">cake</span></div>` : ''}
-      </div>
-    </div>`;
+    const isToday = year === today.getFullYear() && month === today.getMonth() + 1 && d === today.getDate();
+    const dow = (firstDay + d - 1) % 7, items = evtMap[d] || [];
+    html += `<button class="cal-day${dow===0?' sun':dow===6?' sat':''}${isToday?' today':''}" onclick="showDayDetail(${year},${month},${d})"${items.length||isAdmin?'':' tabindex="-1"'}><span>${d}</span>
+      <i>${items.some(e => e.type==='event') ? '<em class="ev"></em>' : ''}${items.some(e => e.type==='birthday') ? '<em class="bd"></em>' : ''}</i></button>`;
   }
-
-  html += `</div>`;
-
-  // 이번달 일정/생일 목록
-  const allItems = [];
-  Object.keys(evtMap).sort((a,b)=>a-b).forEach(d => {
-    evtMap[d].forEach(e => {
-      allItems.push({ day: parseInt(d), ...e });
-    });
-  });
-
-  if (allItems.length) {
-    html += `<div style="margin-top:8px;border-top:1px solid var(--line)">`;
-    allItems.forEach(item => {
-      if (item.type === 'event') {
-        html += `<div style="padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
-          <div style="width:32px;height:32px;border-radius:8px;background:rgba(240,192,64,.15);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gold-d);flex-shrink:0">${item.day}</div>
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.title}</div>
-            <div style="font-size:11px;color:var(--muted)"><span class="ms" aria-hidden="true">event</span> 라이온스 일정</div>
-          </div>
-        </div>`;
-      } else {
-        html += `<div style="padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)">
-          <div style="width:32px;height:32px;border-radius:8px;background:rgba(233,30,140,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#e91e8c;flex-shrink:0">${item.day}</div>
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.name} L</div>
-            <div style="font-size:11px;color:#e91e8c"><span class="ms" aria-hidden="true">cake</span> 생일</div>
-          </div>
-        </div>`;
-      }
-    });
-    html += `</div>`;
-  }
-
-  html += `</div>`;
+  html += '</div>';
+  const list = Object.keys(evtMap).sort((a, b) => a - b).flatMap(d => evtMap[d].map(e => ({ day: d, ...e })));
+  html += list.map(e => `<div class="cal-item"><b${one(e.day)}>${e.day}<i>일</i></b>${e.type==='event'
+    ? `<span>${e.title}<small><em class="ev"></em>클럽 일정</small></span>`
+    : `<span>${e.name} L<small><em class="bd"></em>생일</small></span>${avatar(e.name, false, 44, e.id)}`}</div>`).join('');
+  html += '</div>';
   return html;
 }
 
@@ -1179,43 +1295,30 @@ function showDayDetail(year, month, day) {
 
   const overlay = document.createElement('div');
   overlay.id = 'day-detail';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:flex-end;justify-content:center';
   overlay.onclick = e => { if(e.target===overlay) overlay.remove(); };
 
-  let html = `<div style="background:var(--paper);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:20px 16px 40px">
-    <div style="font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px">${month}월 ${day}일</div>`;
-
+  let html = `<div><h2>${month}월 ${day}일</h2>`;
   events.forEach(e => {
-    html += `<div style="background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:12px;padding:12px 14px;margin-bottom:8px">
-      <div style="font-size:14px;font-weight:700;color:var(--ink)"><span class="ms" aria-hidden="true">event</span> ${e.title}</div>
-      ${e.memo?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${e.memo}</div>`:''}
-      ${isAdmin?`<button onclick="deleteCalEvent('${e.id}',this)" style="margin-top:8px;padding:5px 12px;background:none;border:1.5px solid #e44;color:#e44;border-radius:8px;font-size:12px;cursor:pointer">일정 삭제</button>`:''}
-    </div>`;
+    html += `<div class="dd"><span>${e.title}${e.memo?`<small>${e.memo}</small>`:''}</span>${isAdmin?`<button class="del" onclick="deleteCalEvent('${e.id}',this)">일정 삭제</button>`:''}</div>`;
   });
-
   birthdays.forEach(b => {
-    html += `<div style="background:rgba(233,30,140,.08);border:1px solid rgba(233,30,140,.2);border-radius:12px;padding:12px 14px;margin-bottom:8px">
-      <div style="font-size:14px;font-weight:700;color:#c2185b"><span class="ms" aria-hidden="true">cake</span> ${b.name} L 생일</div>
-    </div>`;
+    html += `<div class="dd">${avatar(b.name, false, 52, b.id)}<span>${b.name} L<small>생일을 축하합니다</small></span></div>`;
   });
-
-  if (isAdmin) {
-    html += `<button onclick="showAddEvent(${year},${month},${day},this)" style="width:100%;margin-top:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">add</span> 일정 추가</button>`;
-  }
-
+  if (isAdmin) html += `<button class="btn-primary btn-quiet" onclick="showAddEvent(${year},${month},${day},this)"><span class="ms" aria-hidden="true">add</span> 일정 추가</button>`;
   html += `</div>`;
   overlay.innerHTML = html;
   document.body.appendChild(overlay);
 }
 
 function showAddEvent(year, month, day, btn) {
-  const container = btn.closest('div[style*="border-radius:20px"]');
+  const container = btn.closest('#day-detail > div');
   btn.remove();
   const form = document.createElement('div');
   form.innerHTML = `
     <div style="margin-top:8px">
-      <input id="evt-title" placeholder="일정 제목" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;box-sizing:border-box;background:var(--card);margin-bottom:8px">
-      <input id="evt-memo" placeholder="메모 (선택)" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;box-sizing:border-box;background:var(--card);margin-bottom:8px">
+      <input id="evt-title" placeholder="일정 제목" class="field">
+      <input id="evt-memo" placeholder="메모 (선택)" class="field">
       <button onclick="saveCalEvent(${year},${month},${day})" class="btn-primary btn-gold">저장</button>
     </div>`;
   container.appendChild(form);
@@ -1249,89 +1352,82 @@ function loadCalEvents() {
 }
 
 function renderHome(el) {
-  const userName = currentUser ? currentUser.name : '';
+  const me = currentUser || {};
+  // '매월 3일' → 다음 모임 날짜
+  const meet = text => {
+    const day = +(text.match(/\d+/) || [0])[0], now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), day);
+    if (t < new Date(now.getFullYear(), now.getMonth(), now.getDate())) t.setMonth(t.getMonth() + 1);
+    return { day, next: `다음은 ${t.getMonth() + 1}월 ${t.getDate()}일 ${'일월화수목금토'[t.getDay()]}요일` };
+  };
+  const board = meet(CLUB.board), monthly = meet(CLUB.monthly);
   el.innerHTML = `
-  <div class="appbar">
-    <div style="flex:1">
-      <div class="appbar-title">부산라이온스클럽</div>
-      <div class="appbar-sub">${CLUB.gen} · ${CLUB.term} ${userName?'· '+userName+(isGuest||currentUser.id==='admin1'?'':' L'):''}</div>
-    </div>
-    ${isGuest
-      ? `<button onclick="doLogout()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;color:var(--navy-d);font-size:12px;font-weight:700;cursor:pointer">로그인</button>`
-      : `<button onclick="showMyInfo()" style="background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:6px 10px;color:#fff;font-size:12px;cursor:pointer;margin-right:6px">내 정보</button>
-    <button onclick="doLogout()" style="background:rgba(255,255,255,.15);border:none;border-radius:10px;padding:6px 10px;color:#fff;font-size:12px;cursor:pointer">로그아웃</button>`
-    }
-  </div>
-  <div class="scroll" style="padding-bottom:24px">
-    <div style="display:flex;align-items:center;justify-content:center;padding:24px 0">
-      <img src="photo/lions_logo_transparent.png" style="width:160px;height:160px;object-fit:contain">
-    </div>
+  <div class="scroll home">
+    <header class="hero">
+      <img class="hero-mark" src="photo/lions_emblem.svg" alt="">
+      <div class="hero-bar">
+        <span>부산라이온스클럽${isGuest ? '<small>게스트로 보는 중</small>' : ''}</span>
+        ${isGuest
+          ? `<button class="hero-me" onclick="doLogout()">로그인</button>`
+          : `<button class="hero-me" onclick="showMyInfo()">${avatar(me.name, true, 34, me.id)}내 정보</button>`}
+      </div>
+      <div class="hero-gen">${CLUB.gen}<small>${CLUB.term}</small></div>
+      <h1>${CLUB.presidentGuide}</h1>
+      <div class="hero-pres">
+        <button onclick="showMember(${CLUB.presidentId})">${avatar(CLUB.president, true, 60, CLUB.presidentId)}<span><small>회장</small>${CLUB.president} L</span></button>
+        ${isAdmin ? `<button class="hero-edit" onclick="showAdminEditPresident()"><span class="ms" aria-hidden="true">edit</span> 수정</button>` : ''}
+      </div>
+    </header>
+    <div class="sheet">
+      ${isAdmin ? `<button class="admin-link" onclick="showAdmin()"><span class="ms" aria-hidden="true">settings</span><span>관리자 페이지<small>회원, 공지, 갤러리 관리</small></span><span class="ms" aria-hidden="true">chevron_right</span></button>` : ''}
 
-    ${isAdmin ? `<div onclick="showAdmin()" style="margin:0 16px 10px;border-radius:14px;background:rgba(240,192,64,.12);border:1.5px solid rgba(240,192,64,.4);padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer">
-      <div class="ico gold"><span class="ms" aria-hidden="true">settings</span></div>
-      <div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--gold-d)">관리자 페이지</div><div style="font-size:12px;color:var(--muted)">회원 · 공지 · 갤러리 관리</div></div>
-      <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
-    </div>` : ''}
-    <div style="margin:0 16px 18px;position:relative">
-      <div onclick="showMember(${CLUB.presidentId})" style="border-radius:16px;background:var(--card);border:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer">
-        ${avatar(CLUB.president,true,56,CLUB.presidentId)}
-        <div style="flex:1;min-width:0">
-          <div style="font-size:11px;color:var(--gold-d);font-weight:700">${CLUB.gen} 회장 · 회장지침</div>
-          <div style="font-size:18px;font-weight:800;color:var(--navy);margin-top:3px;line-height:1.3;word-break:keep-all;white-space:pre-line">${CLUB.presidentGuide}</div>
-          <div style="font-size:13px;color:var(--muted);margin-top:3px">회장 <b style="color:var(--ink)">${CLUB.president}</b> L</div>
+      <div class="meet">
+        <div><span>이사회 <small>매월</small></span><b${one(board.day)}>${board.day}<i>일</i></b><small>${board.next}</small></div>
+        <div><span>월례회 <small>매월</small></span><b${one(monthly.day)}>${monthly.day}<i>일</i></b><small>${monthly.next}</small></div>
+      </div>
+
+      <div class="bank">
+        <div class="bank-label">회비 · 봉사금 계좌</div>
+        <div class="bank-no">${CLUB.bank.replace(' ', '<br>')}</div>
+        <div class="bank-owner">${CLUB.bankHolder}</div>
+        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${CLUB.bank}').then(()=>showToast('계좌번호가 복사됐어요'))"><span class="ms" aria-hidden="true">content_copy</span> 계좌번호 복사하기</button>
+      </div>
+
+      <div class="section-label">일정과 생일</div>
+      <div id="home-calendar"></div>
+
+      <div class="section-label">최근 공지</div>
+      <div id="home-notices">
+        ${homeNoticesHtml()}
+      </div>
+
+      <div class="section-label">올해의 지표</div>
+      <div class="themes">
+        <figure><img src="photo/president_intl.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.intlTheme}</blockquote><figcaption>국제회장 ${CLUB.intlPresident}</figcaption></figure>
+        <figure><img src="photo/president_dist.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.governorTheme}</blockquote><figcaption>355-A지구 총재 ${CLUB.governor}</figcaption></figure>
+      </div>
+
+      <div class="section-label">클럽 사무국</div>
+      <div class="office">
+        <p>${CLUB.addr}</p>
+        <div class="office-act">
+          <a href="tel:${CLUB.tel.replace(/[^0-9]/g,'')}"><span class="ms" aria-hidden="true">call</span>전화걸기<small>${CLUB.tel}</small></a>
+          <a href="mailto:${CLUB.email}"><span class="ms" aria-hidden="true">mail</span>메일 보내기<small>${CLUB.email}</small></a>
         </div>
-        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
+        <dl class="facts">
+          <dt>팩스</dt><dd>${CLUB.fax}</dd>
+          <dt>클럽 번호</dt><dd>${CLUB.no}<br>${CLUB.district}</dd>
+          <dt>조직총회</dt><dd>${CLUB.founded}</dd>
+          <dt>헌장의 밤</dt><dd>${CLUB.charter}</dd>
+        </dl>
       </div>
-      ${isAdmin?`<button onclick="showAdminEditPresident()" style="position:absolute;top:8px;right:8px;background:var(--gold);border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--navy-d);cursor:pointer;z-index:1"><span class="ms" aria-hidden="true">edit</span> 수정</button>`:''}
-    </div>
-
-    <div class="section-label">클럽 기본정보</div>
-    <div class="card">
-      <div class="row"><div><div class="row-label">클럽 번호</div><div class="row-val">${CLUB.no} · ${CLUB.district}</div></div></div>
-      <div class="row"><div><div class="row-label">조직총회 / 헌장의 밤</div><div class="row-val">${CLUB.founded} · ${CLUB.charter}</div></div></div>
-      <div class="row"><div><div class="row-label">정기 회합</div><div class="row-val">이사회 ${CLUB.board} · 월례회 ${CLUB.monthly}</div></div></div>
-      <div class="row"><div style="flex:1"><div class="row-label">클럽 사무국</div><div class="row-val">${CLUB.addr}</div></div></div>
-      <div class="row" onclick="window.location.href='tel:0516347288'" style="cursor:pointer">
-        <div style="flex:1"><div class="row-label">전화</div><div class="row-val" style="color:var(--navy)">${CLUB.tel}</div></div>
-        <span style="font-size:12px;color:var(--navy);font-weight:600">전화걸기</span>
-      </div>
-      <div class="row"><div><div class="row-label">팩스</div><div class="row-val">${CLUB.fax}</div></div></div>
-      <div class="row" onclick="window.location.href='mailto:${CLUB.email}'" style="cursor:pointer">
-        <div style="flex:1"><div class="row-label">이메일</div><div class="row-val" style="color:var(--navy)">${CLUB.email}</div></div>
-        <span style="font-size:12px;color:var(--navy);font-weight:600">메일</span>
-      </div>
-    </div>
-
-    <div class="section-label">회비 · 봉사금 납부</div>
-    <div style="margin:0 16px 18px;border-radius:16px;background:linear-gradient(135deg,#1c3e72,#122a51);padding:18px">
-      <div style="font-size:12px;color:var(--gold-l);font-weight:600;letter-spacing:.5px">회비 및 봉사금 계좌</div>
-      <div style="font-size:21px;font-weight:800;color:#fff;margin-top:10px;letter-spacing:.5px">${CLUB.bank}</div>
-      <div style="font-size:13px;color:rgba(247,230,173,.8);margin-top:6px">${CLUB.bankHolder}</div>
-      <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${CLUB.bank}').then(()=>showToast('계좌번호가 복사됐어요'));return false" style="margin-top:14px;height:46px;width:100%;border-radius:12px;background:var(--gold);color:var(--navy-d);font-size:15px;font-weight:800;border:none;cursor:pointer">계좌번호 복사하기</button>
-    </div>
-
-    <div class="section-label">${CLUB.term} 지표</div>
-    <div class="card" style="margin-bottom:6px">
-      <div class="row" style="gap:12px">
-        <img src="photo/president_intl.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>
-        <div><div class="row-label">국제회장 · ${CLUB.intlPresident}</div><div class="row-val">${CLUB.intlTheme}</div></div>
-      </div>
-      <div class="row" style="gap:12px">
-        <img src="photo/president_dist.jpg" style="width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'"/>
-        <div><div class="row-label">355-A지구 총재 · ${CLUB.governor}</div><div class="row-val">${CLUB.governorTheme}</div></div>
-      </div>
-    </div>
-
-    <div class="section-label">클럽 일정 · 생일</div>
-    <div id="home-calendar" style="margin:0 16px 18px">
-      <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">달력 로딩 중...</div>
-    </div>
-
-    <div class="section-label">최근 공지사항</div>
-    <div id="home-notices" style="margin:0 16px 18px">
-      ${homeNoticesHtml()}
+      <div class="colophon">We Serve</div>
     </div>
   </div>`;
+  // 내리면 마크가 천천히 따라온다
+  const mark = el.querySelector('.hero-mark'), sc = el.querySelector('.scroll');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sc.addEventListener('scroll', () => {
+    if (sc.scrollTop < 700) mark.style.transform = `translateY(${sc.scrollTop * .35}px) rotate(${sc.scrollTop * .04}deg)`;
+  }, { passive: true });
 
   loadCalEvents();
 }
@@ -1344,12 +1440,17 @@ function refreshNotices() {
   const list = document.getElementById('notice-list');
   if (list) renderNoticeList(list, noticeList());
 }
+const one = n => String(n)[0] === '1' ? ' class="one"' : '';
+// 날짜를 크게 보여 주는 공지 한 줄
+function noticeRow(n, action) {
+  const [y, m, d] = (n.date || '').split('-');
+  return `<button class="notice" onclick="${action}">
+    <span class="notice-date"><b${one(+d)}>${+d || '·'}</b><small>${y ? `${y}.${+m}` : ''}</small></span>
+    <span class="notice-body"><b>${n.title}</b><small>${(n.content || '').replace(/\n/g, ' ')}</small></span>
+  </button>`;
+}
 function homeNoticesHtml() {
-  return noticeList().slice(0,3).map(n=>`
-      <div onclick="showTab('news')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer">
-        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.title}</div>
-        <div style="font-size:12px;color:var(--muted)">${n.date||''} · ${n.author||''}</div>
-      </div>`).join('');
+  return noticeList().slice(0,3).map(n => noticeRow(n, `showTab('news');showNoticeDetail('${n.id}')`)).join('');
 }
 
 // ===== 회원 명부 =====
@@ -1364,16 +1465,13 @@ function renderMembers(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">회원 명부</div>
-      <div class="appbar-sub">정회원 ${MEMBERS_CLEAN.length}명</div>
+      <div class="appbar-title">회원 <span class="num">${MEMBERS_CLEAN.length}</span></div>
     </div>
   </div>
-  <div style="padding:12px 16px 8px;background:var(--paper);flex-shrink:0">
-    <input id="member-search" class="search-box" placeholder="이름 · 직책 · 회사 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
-  </div>
+  <input id="member-search" class="search-box" placeholder="이름, 직책, 회사 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
   <div style="flex:1;display:flex;min-height:0;position:relative">
-    <div id="member-list" class="scroll" style="flex:1;padding-bottom:20px;padding-right:28px"></div>
-    <div id="index-rail" style="position:absolute;right:0;top:0;bottom:0;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px"></div>
+    <div id="member-list" class="scroll"></div>
+    <div id="index-rail"></div>
   </div>`;
 
   window._membersSorted = sorted;
@@ -1395,25 +1493,11 @@ function renderMemberList(list) {
   let html = '';
   KA.forEach(k => {
     if (!groups[k]) return;
-    html += `<div id="group-${k}" style="scroll-margin-top:8px">
-      <div style="position:sticky;top:0;z-index:1;background:var(--paper-d);padding:5px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)">
-        <span style="font-size:15px;font-weight:800;color:var(--navy)">${k}</span>
-        <span style="font-size:12px;color:var(--muted)">${groups[k].length}</span>
-      </div>`;
+    html += `<div id="group-${k}"><div class="ini">${k}<small>${groups[k].length}</small></div>`;
     groups[k].forEach(m => {
-      html += `<button onclick="showMember(${m.id})" style="width:100%;display:flex;align-items:center;padding:11px 14px;gap:12px;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;cursor:pointer">
-        ${avatar(m.name, m.id===CLUB.presidentId, 46, m.id)}
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:7px">
-            <span style="font-size:17px;font-weight:700;color:var(--ink)">${m.name}</span>
-            ${m.group==='집행부'?`<span class="badge badge-exec">${m.role}</span>`:''}
-          </div>
-          <div style="font-size:13px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.status||'회원'}${m.co?' · '+m.co.split(' · ')[0]:''}</div>
-        </div>
-        <div style="flex-shrink:0;text-align:right">
-          <div style="font-size:11px;color:var(--muted)">${m.j?m.j+' 입회':''}</div>
-          <span class="ms" aria-hidden="true" style="margin-top:3px;color:#bbb;font-size:20px">chevron_right</span>
-        </div>
+      html += `<button class="mrow" onclick="showMember(${m.id})">
+        ${avatar(m.name, m.id===CLUB.presidentId, 60, m.id)}
+        <span><b>${m.name}${m.group==='집행부' ? `<em>${m.role}</em>` : ''}</b><small>${m.co ? m.co.split(' · ')[0] : (m.status||'회원')}</small></span>
       </button>`;
     });
     html += `</div>`;
@@ -1451,7 +1535,6 @@ function filterMembers(q) {
 // ===== 회원 카드 =====
 function renderMemberCard(el, m) {
   const dicaUrl = m.dicaUrl || '';
-  const dica = dicaUrl || m.dica;
   el.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
@@ -1460,45 +1543,31 @@ function renderMemberCard(el, m) {
     <div class="appbar-title">회원 카드</div>
   </div>
   <div class="scroll" style="padding-bottom:30px">
-    <div class="card-hero" style="position:relative">
-      ${avatar(m.name, true, 68, m.id)}
-      <div style="flex:1;min-width:0;${m.bizImg||m.bizText?'padding-right:100px':''}">
-        <div class="card-name">${m.name}</div>
-        <div class="card-rom">${m.rom||''}</div>
-        <div class="card-role-badge">${m.role||''}</div>
-        ${dica?'<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--gold);font-weight:700"><span class="ms fill" aria-hidden="true" style="font-size:16px">star</span>DiCA 명함 있음</div>':''}
+    <div class="mc-hero">
+      ${portrait(m.id, m.name)}
+      <h1>${m.name}<small>${m.rom||''}</small></h1>
+      <p>${m.status||m.role||''}</p>
+      ${m.bizText ? `<p class="mc-biz">${m.bizText}</p>` : ''}
+    </div>
+    <div class="sheet">
+      <div class="mc-act">
+        ${m.f && !isGuest ? `<a class="btn-primary" href="tel:${m.f.replace(/[^0-9]/g,'')}"><span class="ms fill" aria-hidden="true">call</span> 전화 연결</a>` : ''}
+        ${dicaUrl
+          ? `<a href="${dicaUrl}" target="_blank" rel="noopener" class="btn-primary btn-gold"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
+          : m.bizPhoto
+            ? `<button onclick="openBizPhoto(${m.id}, this)" class="btn-primary btn-gold"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
+            : ''}
       </div>
-      ${m.bizImg
-        ? `<div style="position:absolute;top:16px;right:16px;width:88px;height:88px;border-radius:10px;overflow:hidden"><img src="photo/${m.bizImg}" style="width:100%;height:100%;object-fit:cover"/></div>`
-        : m.bizText
-          ? `<div style="position:absolute;top:16px;right:16px;width:88px;min-height:60px;border:1.5px solid var(--gold);border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><div style="font-size:11px;font-weight:700;color:var(--gold);text-align:center;line-height:1.6;word-break:keep-all">${m.bizText}</div></div>`
-          : ''}
-    </div>
-
-    <div style="padding:14px 16px 0">
-      ${m.status?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">LC직책</div><div class="row-val">${m.status}</div></div></div>`:''}
-      ${m.co?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">직업 / 소속</div><div class="row-val">${m.co}</div></div></div>`:''}
-      ${m.b?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">생년월일</div><div class="row-val">${m.b}${m.cal?' ('+m.cal+')':''}</div></div></div>`:''}
-      ${m.j?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">입회연도</div><div class="row-val">${m.j}</div></div></div>`:''}
-      ${m.spouse?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="showSpouseCard('${m.spouse}',${m.id})">
-        <div style="flex:1"><div class="row-label">배우자 (클릭하면 정보 보기)</div><div class="row-val" style="color:var(--navy);font-weight:600">${m.spouse} N <span class="ms" aria-hidden="true">chevron_right</span></div></div>
-        ${avatar(m.spouse, false, 36, 'spouse_'+m.id)}
-      </div>`:''}
-      ${m.coAddr?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center"><div style="flex:1"><div class="row-label">근무처 주소</div><div class="row-val">${m.coAddr}</div></div><a href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;text-decoration:none;margin-left:8px"><span class="ms" aria-hidden="true" style="color:var(--navy-d);font-size:22px">location_on</span></a></div>`:''}
-      ${m.f && !isGuest ?`<div class="row" style="padding:10px 0" onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" style="cursor:pointer">
-        <div style="flex:1"><div class="row-label">휴대폰</div><div class="row-val" style="color:var(--navy);font-size:18px;font-weight:700">${m.f}</div></div>
-        <span class="ms" aria-hidden="true" style="color:var(--navy);font-size:24px">call</span>
-      </div>`:''}
-    </div>
-
-    <div style="padding:16px">
-      ${dicaUrl
-        ? `<a href="${dicaUrl}" target="_blank" rel="noopener" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
-        : m.bizPhoto
-          ? `<button onclick="openBizPhoto(${m.id}, this)" class="btn-primary" style="margin-bottom:10px;background:var(--navy)"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
-          : ''}
-      ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px"><span class="ms" aria-hidden="true">call</span> 전화 연결</button>` : ''}
-      ${isAdmin ? `<button onclick="showAdminEditMember(${m.id})" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px"><span class="ms" aria-hidden="true">edit</span> 회원 정보 · 명함 편집</button>` : ''}
+      <dl class="facts">
+        ${m.f && !isGuest ? `<dt>휴대폰</dt><dd class="big">${m.f}</dd>` : ''}
+        ${m.co ? `<dt>직업</dt><dd>${m.co}</dd>` : ''}
+        ${m.coAddr ? `<dt>근무처</dt><dd>${m.coAddr}<a class="map" href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">location_on</span>지도에서 보기</a></dd>` : ''}
+        ${m.b ? `<dt>생년월일</dt><dd>${m.b}${m.cal?' ('+m.cal+')':''}</dd>` : ''}
+        ${m.j ? `<dt>입회</dt><dd>${m.j}</dd>` : ''}
+        ${m.role && m.role !== m.status ? `<dt>직책</dt><dd>${m.role}</dd>` : ''}
+      </dl>
+      ${m.spouse ? `<button class="mc-spouse" onclick="showSpouseCard('${m.spouse}',${m.id})">${avatar(m.spouse, false, 56, 'spouse_'+m.id)}<span><small>배우자</small>${m.spouse} N</span><span class="ms" aria-hidden="true">chevron_right</span></button>` : ''}
+      ${isAdmin ? `<button onclick="showAdminEditMember(${m.id})" class="btn-primary btn-quiet"><span class="ms" aria-hidden="true">edit</span> 회원 정보 · 명함 편집</button>` : ''}
     </div>
   </div>`;
 }
@@ -1509,14 +1578,15 @@ function renderExec(el) {
   <div class="appbar">
     <div>
       <div class="appbar-title">집행부</div>
-      <div class="appbar-sub">${CLUB.term} ${CLUB.gen}</div>
+      <div class="appbar-sub">${CLUB.gen}, ${CLUB.term}</div>
     </div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <div class="section-label">회장단</div>
-    ${execChief(4,'회장','김근우')}
-    ${execChief(3,'직전회장','김두석')}
-    ${execChief(53,'제1부회장','김삼대')}
+    <div class="chiefs">
+      ${execChief(4,'회장','김근우')}
+      ${execChief(3,'직전회장','김두석')}
+      ${execChief(53,'제1부회장','김삼대')}
+    </div>
 
     <div class="section-label" style="margin-top:4px">총무 · 재무</div>
     <div class="two-col">
@@ -1569,9 +1639,7 @@ function renderExec(el) {
       ${execMini(33,'감사','김인식')}
     </div>
 
-    <div style="margin:16px 16px 4px">
-      <button onclick="showOrgChart()" style="width:100%;height:52px;border-radius:14px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:800;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span class="ms" aria-hidden="true">account_tree</span> 클럽 조직도 보기</button>
-    </div>
+    <button onclick="showOrgChart()" class="btn-primary" style="width:calc(100% - 40px);margin:32px 20px 0"><span class="ms" aria-hidden="true">account_tree</span> 클럽 조직도 보기</button>
   </div>`;
 }
 
@@ -1644,26 +1712,11 @@ function showOrgChart() {
 }
 
 function execChief(id, role, name) {
-  return `<div onclick="showMember(${id})" style="margin:0 16px 10px;border-radius:16px;background:var(--card);border:2px solid var(--navy);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer">
-    ${avatar(name,true,52,id)}
-    <div style="flex:1">
-      <div style="font-size:12px;color:var(--gold-d);font-weight:700">${role}</div>
-      <div style="font-size:20px;font-weight:800;color:var(--ink);margin-top:2px">${name}</div>
-    </div>
-    <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
-  </div>`;
+  return `<button class="chief" onclick="showMember(${id})">${portrait(id, name)}<span><small>${role}</small>${name}</span></button>`;
 }
 
 function execMini(id, role, name) {
-  return `<div onclick="showMember(${id})" class="exec-mini" style="cursor:pointer">
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-      ${avatar(name,false,32,id)}
-      <div>
-        <div class="exec-mini-role">${role}</div>
-        <div class="exec-mini-name">${name}</div>
-      </div>
-    </div>
-  </div>`;
+  return `<button class="face" onclick="showMember(${id})">${portrait(id, name)}<small>${role}</small><b>${name}</b></button>`;
 }
 
 // ===== 규정 =====
@@ -1684,7 +1737,7 @@ const REGS = {
 
   '헌장·부칙': `<div class="reg-content">
     <div class="reg-h1">헌장 및 부칙</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">(2025년 5월 19일 개정)</p>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">(2025년 5월 19일 개정)</p>
     <div class="reg-h2" style="margin-top:18px">제1장 총칙</div>
     <p style="margin-top:10px"><b>제1조(명칭)</b> 본 클럽은 국제라이온스협회 355-A(부산)지구 부산라이온스클럽이라 칭하며, 국제라이온스협회 (이하 협회라 함)로부터 헌장을 받아 그 관리 하에 있다.</p>
     <p style="margin-top:10px"><b>제2조(슬로건, 모토)</b> 본 클럽의 슬로건은 자유, 지성, 우리 국가의 안전(liberty, intelligence, our nation safety)로 하며, 모토는 "우리는 봉사한다"(we serve)로 한다.</p>
@@ -1869,7 +1922,7 @@ const REGS = {
   'L.I.O.N.S': `<div class="reg-content">
     <div class="reg-h1">L.I.O.N.S 상징</div>
     <div style="display:grid;gap:12px;margin-top:12px">
-      ${['L — Liberty (자유)','I — Intelligence (지성)','O — Our (우리)','N — Nation\'s (국가의)','S — Safety (안전)'].map(s=>`<div style="padding:14px 16px;background:linear-gradient(135deg,#1c3e72,#0e2140);color:#fff;border-radius:12px;font-size:17px;font-weight:700;letter-spacing:.5px">${s}</div>`).join('')}
+      ${['L — Liberty (자유)','I — Intelligence (지성)','O — Our (우리)','N — Nation\'s (국가의)','S — Safety (안전)'].map(s=>`<div style="padding:14px 16px;background:var(--deep);color:#fff;border-radius:12px;font-size:17px;font-weight:700;letter-spacing:.5px">${s}</div>`).join('')}
     </div>
     <div class="reg-h2" style="margin-top:20px">엠블럼 색상의 의미</div>
     <p><b>보라색</b> — 국가, 친구, 자기자신, 특히 양심에 충실함을 의미한다.</p>
@@ -1911,7 +1964,7 @@ const REGS = {
 
   '클럽 노래': `<div class="reg-content">
     <div class="reg-h1">부산라이온스클럽 노래</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">작사 박근식 · 작곡 김진호</p>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px">작사 박근식 · 작곡 김진호</p>
     <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:2">
       <b>1절</b><br>
       높고 깊은 우리 뜻은 사회봉사 위하여<br>
@@ -1928,7 +1981,7 @@ const REGS = {
 
   '경조규정': `<div class="reg-content">
     <div class="reg-h1">경·조의 규정</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽</p>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">부산라이온스클럽</p>
     <div class="reg-h2">흉사</div>
     <ul style="padding-left:16px;line-height:2">
       <li>라이온 본인 사망 시 — 조의금 300,000원, 조화 1점</li>
@@ -1949,12 +2002,12 @@ const REGS = {
       <li>입회 3년 이상 재적한 라이온 사망 시 — 비석 1점(일백만원 상당) 및 조화 1점. 화장에 한하여 비석 대신 금액으로 환산하여 지불 가능.</li>
       <li>평생회원 사망 시 — 조의금 200,000원, 조화 1점, 비석 일금 백오십만원 상당액. 화장시 비석 대신 금액으로 환산하여 지불 가능.</li>
     </ul>
-    <p style="font-size:12px;color:var(--muted);margin-top:10px">※ 클럽 회원 작고 시 클럽에서 지구사무국에 즉시 통보할 것.</p>
+    <p style="font-size:14px;color:var(--muted);margin-top:10px">※ 클럽 회원 작고 시 클럽에서 지구사무국에 즉시 통보할 것.</p>
   </div>`,
 
   '장학규정': `<div class="reg-content">
     <div class="reg-h1">장학회 정관 · 운영규정</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 장학회 (최종 개정 2025.5.19)</p>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 장학회 (최종 개정 2025.5.19)</p>
     <div class="reg-h2" style="margin-top:18px">제1장 총칙</div>
     <p style="margin-top:10px"><b>제1조(명칭)</b> 본회는 부산라이온스클럽 장학회라 한다.</p>
     <p style="margin-top:10px"><b>제2조(목적)</b><br>
@@ -2002,7 +2055,7 @@ const REGS = {
     <div class="reg-h2" style="margin-top:18px">제4장 재정</div>
     <p style="margin-top:10px"><b>제10조(기금조성)</b> 본회 장학기금조성을 위한 건물 매입 경위는 다음과 같다.<br>
     1. 2014년도 초 부산클럽 이사회에서 당시 시중은행에 예치되어 있던 장학기금과 부산클럽 사무국을 매각한 자금에 일부 대출금을 활용하여 임대용 부동산을 매입하기로 결의함.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;background:var(--card);border:1px solid var(--line)"><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">2014년 5월 10일 현재 시중은행에 예치된 장학기금</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">249,736,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">부산클럽 사무실 매각대금 (범일동 자유시장 4층)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">128,970,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">건물 매입을 위한 대출금 (농협 채무금)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">230,000,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px"><b>건물 매입금 합계</b> (취득세, 매매수수료, 기타공과금 포함)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">608,706,000원</td></tr></table>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin:8px 0;background:var(--card);border:1px solid var(--line)"><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">2014년 5월 10일 현재 시중은행에 예치된 장학기금</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">249,736,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">부산클럽 사무실 매각대금 (범일동 자유시장 4층)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">128,970,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px">건물 매입을 위한 대출금 (농협 채무금)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">230,000,000원</td></tr><tr style="border-bottom:1px solid var(--line)"><td style="padding:8px"><b>건물 매입금 합계</b> (취득세, 매매수수료, 기타공과금 포함)</td><td style="padding:8px;text-align:right;white-space:nowrap;font-weight:700">608,706,000원</td></tr></table>
     <p>2. 전항 부동산 소재지는 '부산 중구 중앙대로 124' 면적 20평에 5층 건물임.<br>
     3. 본 건물 한 개 층은 부산클럽 사무국 용도로 사용하고 잔여공간은 임대수입을 목적으로 함.</p>
     <p style="margin-top:10px"><b>제11조(장학기금 운용)</b><br>
@@ -2068,8 +2121,8 @@ const REGS = {
     2. 동일 공적에 대하여 이중포상하지 않으며 항목별 공적심사 규정외의 사항은 이사회의 결정에 따른다.</p>
     <div class="reg-h2" style="margin-top:18px">점수 산정 기준</div>
     <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line)">
-      <table style="width:100%;border-collapse:collapse;font-size:14px">
-        <tr style="border-bottom:1px solid var(--line)"><td style="padding:8px 0;color:var(--muted);font-size:12px">항목</td><td style="padding:8px 0;text-align:right;color:var(--muted);font-size:12px">점수</td></tr>
+      <table style="width:100%;border-collapse:collapse;font-size:15px">
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:8px 0;color:var(--muted);font-size:14px">항목</td><td style="padding:8px 0;text-align:right;color:var(--muted);font-size:14px">점수</td></tr>
         <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">회원 입회 1명당</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">30점</td></tr>
         <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">월례회 · 각종 행사 참석</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">10점</td></tr>
         <tr style="border-bottom:1px solid var(--line)"><td style="padding:10px 0">1년 100% 출석 시</td><td style="padding:10px 0;text-align:right;font-weight:700;color:var(--navy)">30점</td></tr>
@@ -2084,7 +2137,7 @@ const REGS = {
 
   '문서규정': `<div class="reg-content">
     <div class="reg-h1">문서규정</div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 (2003년 3월 3일 개정 시행)</p>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:12px">부산라이온스클럽 (2003년 3월 3일 개정 시행)</p>
     <p style="margin-top:10px"><b>제1조(목적)</b> 이 규정은 부산라이온스클럽의 업무와 관련되는 문서의 작성 및 수발, 보존과 직인에 관한 사항을 규정함을 목적으로 한다.</p>
     <p style="margin-top:10px"><b>제2조(문서의 용어)</b><br>
     1. 문서는 한글로 쓰되 표준어를 사용한다. 단 뜻의 전달이 곤란한 것은 한자 또는 외국어를 병용할수 있다.<br>
@@ -2209,19 +2262,23 @@ function renderRules(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">헌장 · 규정</div>
-      <div class="appbar-sub">부산라이온스클럽</div>
+      <div class="appbar-title">헌장과 규정</div>
     </div>
   </div>
-  <input id="reg-search" class="search-box" type="search" enterkeyhint="search" placeholder="전체 규정에서 단어 검색" onkeydown="if(event.key==='Enter')this.blur()" oninput="searchReg(this.value)" autocomplete="off" style="margin-top:10px"/>
+  <input id="reg-search" class="search-box" type="search" enterkeyhint="search" placeholder="전체 규정에서 단어 검색" onkeydown="if(event.key==='Enter')this.blur()" oninput="searchReg(this.value)" autocomplete="off"/>
   <div class="tab-row" id="reg-tabrow">
     ${tabs.map(t=>`<button class="reg-tab${t===currentRegTab?' active':''}" onclick="switchRegTab('${t}')" id="rtab-${t.replace(/[^a-zA-Z가-힣]/g,'_')}">${t}</button>`).join('')}
   </div>
   <div id="reg-body" class="scroll">${REGS[currentRegTab]}</div>`;
+  setRegTabActive(currentRegTab);
 }
 
 function setRegTabActive(t) {
-  document.querySelectorAll('.reg-tab').forEach(b => b.classList.toggle('active', b.textContent === t));
+  const row = document.getElementById('reg-tabrow');
+  document.querySelectorAll('.reg-tab').forEach(b => {
+    b.classList.toggle('active', b.textContent === t);
+    if (b.textContent === t) row.scrollLeft = b.offsetLeft - row.offsetLeft - 20;
+  });
 }
 
 function switchRegTab(t) {
@@ -2486,41 +2543,21 @@ function renderHistory(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">연혁 아카이브</div>
-      <div class="appbar-sub">부산라이온스클럽 67년</div>
+      <div class="appbar-title">연혁</div>
     </div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <div class="section-label">클럽 연혁</div>
-    <div onclick="showHistoryImage()" style="margin:0 16px 10px;border-radius:14px;background:linear-gradient(135deg,#1c3e72,#0e2140);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer">
-      <div style="width:44px;height:44px;border-radius:50%;background:rgba(240,192,64,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold)"><span class="ms" aria-hidden="true">history_edu</span></div>
-      <div style="flex:1">
-        <div style="font-size:15px;font-weight:700;color:#fff">부산라이온스클럽 67주년 연혁</div>
-        <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px">클럽 확장 · 자매결연 현황 등</div>
-      </div>
-      <span class="ms" aria-hidden="true" style="color:rgba(255,255,255,.6);font-size:20px">chevron_right</span>
-    </div>
-
-    <div class="section-label" style="margin-top:8px">역대 집행부 5역 (초대~67대)</div>
-    <div style="overflow-x:auto;margin:0 16px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:340px">
-        <thead><tr style="background:var(--navy);color:#fff;position:sticky;top:0">
-          <th style="padding:9px 6px;text-align:center;font-weight:700;width:36px">대</th>
-          <th style="padding:9px 6px;text-align:center;font-weight:700">회장</th>
-          <th style="padding:9px 6px;text-align:center;font-weight:700">총무</th>
-          <th style="padding:9px 6px;text-align:center;font-weight:700">재무</th>
-          <th style="padding:9px 6px;text-align:center;font-weight:700">L.T</th>
-          <th style="padding:9px 6px;text-align:center;font-weight:700">T.T</th>
-        </tr></thead>
+    <button class="since" onclick="showHistoryImage()">
+      <span class="since-y">1960</span>
+      <span class="since-t">자유, 지성, 우리 국가의 안전.<br>${CLUB.genNo}대에 걸쳐 이어 온 봉사의 기록</span>
+      <span class="since-go">67주년 연혁 보기 <span class="ms" aria-hidden="true">arrow_forward</span></span>
+    </button>
+    <div class="section-label">역대 집행부</div>
+    <div class="gens">
+      <table>
+        <thead><tr><th>대</th><th>회장</th><th>총무</th><th>재무</th><th>L.T</th><th>T.T</th></tr></thead>
         <tbody>
-          ${EXEC_HISTORY.map((r,i) => `<tr style="background:${i%2===0?'var(--card)':'var(--paper)'}${r.gen===CLUB.genNo?';outline:2px solid var(--navy)':''}">
-            <td style="padding:8px 6px;text-align:center;font-weight:800;color:${r.gen===CLUB.genNo?'var(--gold-d)':'var(--muted)'};font-size:11px">${r.gen}</td>
-            <td style="padding:8px 6px;text-align:center;font-weight:700;color:var(--navy)">${r.president}</td>
-            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.총무}</td>
-            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.재무}</td>
-            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.lt}</td>
-            <td style="padding:8px 6px;text-align:center;color:var(--ink)">${r.tt}</td>
-          </tr>`).join('')}
+          ${[...EXEC_HISTORY].reverse().map(r => `<tr${r.gen===CLUB.genNo?' class="now"':''}><td>${r.gen}</td><td>${r.president}</td><td>${r.총무}</td><td>${r.재무}</td><td>${r.lt}</td><td>${r.tt}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>
@@ -2534,7 +2571,7 @@ function showHistoryImage() {
   overlay.innerHTML = `
     <div style="width:100%;max-width:430px">
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-        <button onclick="this.closest('[style]').remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:14px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">close</span> 닫기</button>
+        <button onclick="this.parentNode.parentNode.parentNode.remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:15px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">close</span> 닫기</button>
       </div>
       <img src="연혁.png" style="width:100%;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">
     </div>`;
@@ -2553,25 +2590,17 @@ function renderNoticeList(listEl, notices) {
     listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:15px">등록된 공지사항이 없습니다</div>';
     return;
   }
-  listEl.innerHTML = notices.map(n => `
-    <div onclick="showNoticeDetail('${String(n.id).replace(/'/g,'')}')" style="background:var(--card);border-bottom:1px solid var(--line);padding:16px 20px;cursor:pointer">
-      <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">${n.title}</div>
-      <div style="display:flex;gap:12px;font-size:12px;color:var(--muted)">
-        <span>${n.date||''}</span>
-        <span>${n.author||''}</span>
-      </div>
-    </div>
-  `).join('');
+  listEl.innerHTML = notices.map(n => noticeRow(n, `showNoticeDetail('${String(n.id).replace(/'/g,'')}')`)).join('');
 }
 
 function renderNews(el) {
   el.innerHTML = `
   <div class="appbar">
-    <div><div class="appbar-title">소식 · 공지사항</div><div class="appbar-sub">부산라이온스클럽</div></div>
-    ${isAdmin?`<button onclick="showAdminAddNotice()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--navy-d);cursor:pointer">+ 등록</button>`:''}
+    <div><div class="appbar-title">소식</div></div>
+    ${isAdmin?`<button onclick="showAdminAddNotice()" class="add">+ 등록</button>`:''}
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <div id="notice-list"><div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div></div>
+    <div id="notice-list"><div style="text-align:center;color:var(--muted);padding:40px;font-size:15px">불러오는 중...</div></div>
   </div>`;
 
   refreshNotices();
@@ -2592,12 +2621,12 @@ function showNoticeDetail(id) {
       <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">공지사항</div>
-    ${isAdmin && n.at ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
+    ${isAdmin && n.at ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" class="del">삭제</button>` : ''}
   </div>
   <div class="scroll" style="padding:20px">
-    <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:10px">${n.title}</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:20px">${n.date} · ${n.author}</div>
-    <div style="font-size:15px;color:var(--ink);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere">${n.content}</div>
+    <h1 class="read-title">${n.title}</h1>
+    <div class="read-meta">${n.date} ${n.author}</div>
+    <div style="font-size:18px;color:var(--ink);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere">${n.content}</div>
   </div>`;
 }
 
@@ -2622,26 +2651,16 @@ const GALLERY = [
 ];
 
 function galleryThumb(g) {
-  const src = g.thumb;
-  if (src) return `<img src="${src}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"/>`;
-  return `<span class="ms" aria-hidden="true" style="font-size:40px;color:rgba(255,255,255,.45)">image</span>`;
+  return g.thumb ? `<img src="${g.thumb}" alt="" onerror="this.style.display='none'"/>` : `<img class="blank" src="photo/lions_emblem.svg" alt=""/>`;
 }
 
 function renderGalleryGrid(gridEl, list) {
   if (!list || list.length === 0) {
-    gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:14px">등록된 사진이 없습니다</div>';
+    gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:15px">등록된 사진이 없습니다</div>';
     return;
   }
   gridEl.innerHTML = list.map(g => `
-    <div onclick="showGalleryDetail('${String(g.id).replace(/'/g,'')}')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer">
-      <div style="height:100px;background:linear-gradient(135deg,#1c3e72,#0e2140);display:flex;align-items:center;justify-content:center;overflow:hidden">
-        ${galleryThumb(g)}
-      </div>
-      <div style="padding:10px">
-        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:3px">${g.title}</div>
-        <div style="font-size:11px;color:var(--muted)">${g.date||''}</div>
-      </div>
-    </div>
+    <button class="shot" onclick="showGalleryDetail('${String(g.id).replace(/'/g,'')}')"><span>${galleryThumb(g)}</span><b>${g.title}</b><small>${(g.date||'').replace(/-/g,'.')}</small></button>
   `).join('');
 }
 
@@ -2650,12 +2669,12 @@ const galleryList = () => cloudRows('gallery').length ? newest('gallery').map(es
 function renderGallery(el) {
   el.innerHTML = `
   <div class="appbar">
-    <div><div class="appbar-title">행사 갤러리</div><div class="appbar-sub">부산라이온스클럽</div></div>
-    ${isAdmin?`<button onclick="showAdminAddGallery()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--navy-d);cursor:pointer">+ 등록</button>`:''}
+    <div><div class="appbar-title">갤러리</div></div>
+    ${isAdmin?`<button onclick="showAdminAddGallery()" class="add">+ 등록</button>`:''}
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:24px">
-    <div id="gallery-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div>
+  <div class="scroll" style="padding:4px 20px 28px">
+    <div id="gallery-grid" class="shots">
+      <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:15px">불러오는 중...</div>
     </div>
   </div>`;
 
@@ -2680,14 +2699,14 @@ function showGalleryDetail(id) {
       <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">${g.title}</div>
-    ${isAdmin && g.at ? `<button onclick="deleteGallery('${g.id}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
+    ${isAdmin && g.at ? `<button onclick="deleteGallery('${g.id}', this)" class="del">삭제</button>` : ''}
   </div>
   <div class="scroll" style="padding:20px">
-    <div style="background:linear-gradient(135deg,#1c3e72,#0e2140);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
-      ${g.thumb ? `<img class="g-photo" src="${g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
+    <div style="background:var(--deep);border-radius:24px;height:300px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
+      ${g.thumb ? `<img class="g-photo" src="${g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:14px;margin-top:8px">사진 없음</div></div>`}
     </div>
-    <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px">${g.title}</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
+    <h1 class="read-title">${g.title}</h1>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
     <div style="font-size:15px;color:var(--ink);white-space:pre-line">${g.desc||''}</div>
   </div>`;
   const img = div.querySelector('.g-photo');
@@ -2731,9 +2750,9 @@ function renderAdminPage(el) {
     <div><div class="appbar-title">관리자 페이지</div><div class="appbar-sub">사무장 · 총무 전용</div></div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <div style="margin:16px;padding:14px 16px;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:14px;display:flex;align-items:center;gap:10px">
+    <div style="margin:8px 20px 0;padding:18px;background:var(--gold);color:var(--navy-d);border-radius:26px;display:flex;align-items:center;gap:14px">
       <div class="ico gold"><span class="ms" aria-hidden="true">admin_panel_settings</span></div>
-      <div><div style="font-size:14px;font-weight:700;color:var(--navy)">${currentUser?.name === '관리자' ? '관리자' : currentUser?.name + ' 관리자'}</div><div style="font-size:12px;color:var(--muted)">관리자 권한으로 로그인됨</div></div>
+      <div><div style="font-size:15px;font-weight:700;color:var(--navy)">${currentUser?.name === '관리자' ? '관리자' : currentUser?.name + ' 관리자'}</div><div style="font-size:14px;color:var(--navy-d)">관리자 권한으로 로그인됨</div></div>
     </div>
 
     <div class="section-label">회원 관리</div>
@@ -2778,7 +2797,7 @@ function renderAdminPage(el) {
       </div>
     </div>
 
-    <div style="margin:16px;padding:12px 16px;background:var(--paper-d);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7">
+    <div class="note">
       <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>로그인은 생년월일과 휴대폰 뒤 4자리입니다. 여기서 번호를 바꾸면 로그인도 바뀝니다.
     </div>
   </div>`;
@@ -2794,14 +2813,14 @@ function renderAdminMemberListIn(el) {
   </div>
   <div class="scroll" style="padding-bottom:24px">
     ${MEMBERS_CLEAN.map(m => `
-    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px">
+    <div style="display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);gap:14px">
       ${avatar(m.name, false, 40, m.id)}
       <div style="flex:1">
-        <div style="font-size:15px;font-weight:700;color:var(--ink)">${m.name}</div>
-        <div style="font-size:12px;color:var(--muted)">${m.role||''}${m.j?' · '+m.j+' 입회':''}</div>
+        <div style="font-size:19px;font-weight:700;letter-spacing:-.03em;color:var(--ink)">${m.name}</div>
+        <div style="font-size:14px;color:var(--muted)">${m.role||''}${m.j?' · '+m.j+' 입회':''}</div>
       </div>
-      <button onclick="showAdminEditMember(${m.id})" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">수정</button>
-      <button onclick="if(confirm('${m.name} 회원을 삭제(탈퇴)하시겠습니까?')) blockMember(${m.id})" style="padding:6px 12px;background:none;border:1.5px solid #e44;color:#e44;border-radius:8px;font-size:12px;cursor:pointer">삭제</button>
+      <button onclick="showAdminEditMember(${m.id})" style="min-height:42px;padding:0 15px;background:var(--navy);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer">수정</button>
+      <button onclick="if(confirm('${m.name} 회원을 삭제(탈퇴)하시겠습니까?')) blockMember(${m.id})" style="min-height:42px;padding:0 15px;background:#fbe9ec;border:none;color:var(--rose);border-radius:14px;font-size:15px;font-weight:600;cursor:pointer">삭제</button>
     </div>`).join('')}
   </div>`;
 }
@@ -2831,36 +2850,36 @@ function showAdminEditMember(id) {
     </button>
     <div class="appbar-title">${m.name} 편집</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px">
+  <div class="scroll" style="padding:8px 20px 32px">
     ${['name:이름', 'role:LC직책', 'group:소속그룹', 'co:직업/회사', 'coAddr:근무처 주소', 'f:휴대폰', 'b:생년월일', 'j:입회년도', 'spouse:배우자'].map(field => {
       const [key, label] = field.split(':');
       return `
-      <div style="margin-bottom:14px">
-        <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">${label}</label>
-        <input id="edit-${key}-${id}" value="${m[key]||''}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+      <div style="margin-bottom:22px">
+        <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
+        <input id="edit-${key}-${id}" value="${m[key]||''}" class="field"/>
       </div>`;
     }).join('')}
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">디지털 명함 주소 (넣으면 카드에 '디지털 명함 보기' 버튼이 생겨요)</label>
-      <input id="edit-dica-${id}" value="${m.dicaUrl||''}" placeholder="https://..." style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">디지털 명함 주소 (넣으면 카드에 '디지털 명함 보기' 버튼이 생겨요)</label>
+      <input id="edit-dica-${id}" value="${m.dicaUrl||''}" placeholder="https://..." class="field"/>
     </div>
     <div style="margin-bottom:14px">
-      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">명함 사진 (디지털 명함이 없을 때 '명함 보기' 버튼이 생겨요)</div>
+      <div style="font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px">명함 사진 (디지털 명함이 없을 때 '명함 보기' 버튼이 생겨요)</div>
       <img id="edit-biz-preview-${id}" alt="명함 사진 미리보기" style="display:none;width:100%;max-height:220px;object-fit:contain;background:var(--paper-d);border-radius:10px;margin-bottom:8px"/>
       <div style="display:flex;gap:8px">
-        <label style="flex:1;padding:13px;border:1.5px dashed var(--line);border-radius:10px;background:var(--card);color:var(--navy);font-size:14px;font-weight:700;text-align:center;cursor:pointer">
+        <label style="flex:1;padding:13px;border:1.5px dashed var(--line);border-radius:10px;background:var(--card);color:var(--navy);font-size:15px;font-weight:700;text-align:center;cursor:pointer">
           <span class="ms" aria-hidden="true">photo_camera</span> <span id="edit-biz-label-${id}">명함 사진 선택</span>
           <input id="edit-biz-file-${id}" type="file" accept="image/*" style="display:none" onchange="pickBizPhoto(${id}, this)"/>
         </label>
-        <button id="edit-biz-remove-${id}" type="button" onclick="removeBizPhoto(${id})" style="display:none;padding:0 16px;background:none;border:1.5px solid #e44;color:#e44;border-radius:10px;font-size:14px;cursor:pointer">사진 삭제</button>
+        <button id="edit-biz-remove-${id}" type="button" onclick="removeBizPhoto(${id})" style="display:none;padding:0 16px;background:none;border:1.5px solid var(--rose);color:var(--rose);border-radius:10px;font-size:15px;cursor:pointer">사진 삭제</button>
       </div>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">명함 문구 (카드 오른쪽 위에 표시)</label>
-      <input id="edit-bizText-${id}" value="${m.bizText||''}" placeholder="예: 세림기업 · 대표이사" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">명함 문구 (카드 오른쪽 위에 표시)</label>
+      <input id="edit-bizText-${id}" value="${m.bizText||''}" placeholder="예: 세림기업 · 대표이사" class="field"/>
     </div>
     <button onclick="saveAdminEdit(${id})" class="btn-primary" style="margin-top:8px">저장하기</button>
-    <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id}, this)" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid #e44;color:#e44;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
+    <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id}, this)" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid var(--rose);color:var(--rose);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
   </div>`;
   if (m.bizPhoto) {
     setBizPreview(id, '', '다른 사진으로 바꾸기');
@@ -2954,11 +2973,11 @@ function showAdminAddMember() {
     </button>
     <div class="appbar-title">신규 회원 등록</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px">
+  <div class="scroll" style="padding:8px 20px 32px">
     ${[['이름','new-name'],['LC직책','new-role'],['직업/회사','new-co'],['근무처 주소','new-coAddr'],['휴대폰','new-f'],['생년월일 (예:1990.1.1)','new-b'],['배우자 이름','new-spouse'],['입회연도','new-j']].map(([label,id]) => `
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">${label}</label>
-      <input id="${id}" placeholder="${label}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
+      <input id="${id}" placeholder="${label}" class="field"/>
     </div>`).join('')}
     <button onclick="saveNewMember()" class="btn-primary" style="margin-top:8px">등록하기</button>
   </div>`;
@@ -2978,17 +2997,17 @@ function showAdminPhotoUpload() {
     <div class="appbar-title">회원 사진 등록</div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <div style="padding:12px 16px;background:var(--paper-d);font-size:13px;color:var(--muted)">
+    <div style="padding:12px 16px;background:var(--paper-d);font-size:14px;color:var(--muted)">
       회원을 선택하고 사진을 업로드하세요
     </div>
     ${MEMBERS_CLEAN.map(m => `
-    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px">
+    <div style="display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);gap:14px">
       ${avatar(m.name, false, 44, m.id)}
       <div style="flex:1">
-        <div style="font-size:15px;font-weight:700">${m.name}</div>
-        <div style="font-size:12px;color:var(--muted)">${m.role||'회원'}</div>
+        <div style="font-size:19px;font-weight:700;letter-spacing:-.03em">${m.name}</div>
+        <div style="font-size:14px;color:var(--muted)">${m.role||'회원'}</div>
       </div>
-      <label style="padding:6px 12px;background:var(--navy);color:#fff;border-radius:8px;font-size:12px;cursor:pointer">
+      <label style="padding:11px 15px;background:var(--navy);color:#fff;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer">
         사진 선택
         <input type="file" accept="image/*" style="display:none" onchange="uploadMemberPhoto(${m.id}, this)"/>
       </label>
@@ -3023,14 +3042,14 @@ function showAdminAddNotice() {
     </button>
     <div class="appbar-title">공지사항 등록</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px">
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">제목</label>
-      <input id="notice-title" placeholder="공지 제목" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+  <div class="scroll" style="padding:8px 20px 32px">
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">제목</label>
+      <input id="notice-title" placeholder="공지 제목" class="field"/>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">내용</label>
-      <textarea id="notice-content" placeholder="공지 내용을 입력하세요" rows="8" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none;line-height:1.7"></textarea>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">내용</label>
+      <textarea id="notice-content" placeholder="공지 내용을 입력하세요" rows="8" class="field"></textarea>
     </div>
     <button onclick="saveNotice()" class="btn-primary">등록하기</button>
   </div>`;
@@ -3049,29 +3068,29 @@ function showAdminAddGallery() {
     </button>
     <div class="appbar-title">행사 사진 등록</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px">
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">행사명</label>
-      <input id="gallery-title" placeholder="예: 2025년 6월 월례회" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+  <div class="scroll" style="padding:8px 20px 32px">
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">행사명</label>
+      <input id="gallery-title" placeholder="예: 2025년 6월 월례회" class="field"/>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">행사 날짜</label>
-      <input id="gallery-date" type="date" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">행사 날짜</label>
+      <input id="gallery-date" type="date" class="field"/>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">사진 선택</label>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">사진 선택</label>
       <label style="display:block;border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted)">
         <div style="margin-bottom:8px"><span class="ms" aria-hidden="true" style="font-size:36px">photo_camera</span></div>
-        <div id="gallery-file-label" style="font-size:14px">사진을 선택하거나 여기에 끌어다 놓으세요</div>
+        <div id="gallery-file-label" style="font-size:15px">사진을 선택하거나 여기에 끌어다 놓으세요</div>
         <input id="gallery-file" type="file" accept="image/*" style="display:none" onchange="(function(f){if(!f)return;document.getElementById('gallery-file-label').textContent=f.name;var r=new FileReader();r.onload=function(e){var p=document.getElementById('gallery-preview');var i=document.getElementById('gallery-preview-img');if(p&&i){i.src=e.target.result;p.style.display='block'}};r.readAsDataURL(f)})(this.files[0])"/>
       </label>
       <div id="gallery-preview" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden;height:160px;background:var(--line)">
         <img id="gallery-preview-img" style="width:100%;height:100%;object-fit:cover"/>
       </div>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">설명</label>
-      <textarea id="gallery-desc" placeholder="행사 설명" rows="4" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none"></textarea>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">설명</label>
+      <textarea id="gallery-desc" placeholder="행사 설명" rows="4" class="field"></textarea>
     </div>
     <button id="gallery-save-btn" onclick="saveGalleryEntry()" class="btn-primary">등록하기</button>
   </div>`;
@@ -3090,8 +3109,8 @@ function showAdminBlockList() {
     </button>
     <div class="appbar-title">탈퇴 회원 관리</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px" id="block-list-content">
-    <div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div>
+  <div class="scroll" style="padding:8px 20px 32px" id="block-list-content">
+    <div style="text-align:center;color:var(--muted);padding:40px;font-size:15px">불러오는 중...</div>
   </div>`;
 
   const listEl = div.querySelector('#block-list-content');
@@ -3100,8 +3119,8 @@ function showAdminBlockList() {
     const m = escAll({ ...BASE_MEMBERS.find(x => String(x.id) === o.id), ...o });
     return `<div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px">
         ${avatar(m.name, false, 40, o.id)}
-        <div style="flex:1"><div style="font-size:15px;font-weight:700">${m.name}</div><div style="font-size:12px;color:var(--muted)">${m.b||''}</div></div>
-        <button onclick="restoreMember('${o.id}', this)" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">복귀</button>
+        <div style="flex:1"><div style="font-size:19px;font-weight:700;letter-spacing:-.03em">${m.name}</div><div style="font-size:14px;color:var(--muted)">${m.b||''}</div></div>
+        <button onclick="restoreMember('${o.id}', this)" style="min-height:42px;padding:0 15px;background:var(--navy);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer">복귀</button>
       </div>`;
   }).join('') : '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px">check_circle</span></div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
 }
@@ -3120,18 +3139,18 @@ function showAdminEditPresident() {
     </button>
     <div class="appbar-title">회장 정보 수정</div>
   </div>
-  <div class="scroll" style="padding:16px;padding-bottom:30px">
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">회장 이름</label>
-      <input id="pres-name" value="${CLUB.president}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+  <div class="scroll" style="padding:8px 20px 32px">
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">회장 이름</label>
+      <input id="pres-name" value="${CLUB.president}" class="field"/>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대 수</label>
-      <input id="pres-gen" value="${CLUB.gen}" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">대 수</label>
+      <input id="pres-gen" value="${CLUB.gen}" class="field"/>
     </div>
-    <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">회장 지침 (슬로건)</label>
-      <textarea id="pres-guide" rows="3" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none;resize:none;line-height:1.7">${CLUB.presidentGuide}</textarea>
+    <div style="margin-bottom:22px">
+      <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">회장 지침 (슬로건)</label>
+      <textarea id="pres-guide" rows="3" class="field">${CLUB.presidentGuide}</textarea>
     </div>
     <button onclick="savePresidentInfo()" class="btn-primary">저장하기</button>
   </div>`;
@@ -3151,18 +3170,10 @@ function showSpouseCard(spouseName, memberId) {
     <div class="appbar-title">배우자 정보</div>
   </div>
   <div class="scroll" style="padding-bottom:30px">
-    <div class="card-hero">
-      ${avatar(spouseName, false, 68, 'spouse_'+memberId)}
-      <div style="flex:1;min-width:0">
-        <div class="card-name">${spouseName}</div>
-        <div class="card-rom">배우자 (Spouse)</div>
-        <div class="card-role-badge" style="background:rgba(255,255,255,.15)">N</div>
-      </div>
-    </div>
-    <div style="padding:30px 20px;text-align:center;color:var(--muted)">
-      <div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px;color:var(--navy)">group</span></div>
-      <div style="font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px">${spouseName}</div>
-      <div style="font-size:14px;line-height:1.8">배우자 상세 정보는<br>관리자 페이지에서 등록 가능합니다</div>
+    <div class="mc-hero">
+      ${portrait('spouse_'+memberId, spouseName)}
+      <h1>${spouseName}</h1>
+      <p>${MEMBERS_CLEAN.find(m => m.id === memberId)?.name || ''} L의 배우자</p>
     </div>
   </div>`;
 }
@@ -3197,8 +3208,8 @@ if (window._savedUser) restoreSession().then(ok => { if (ok) onLoginSuccess(); }
     history.pushState({ idx: tabStack.length }, '', location.href);
 
     // 1순위: body 팝업 오버레이 닫기
-    var bodyOverlay = document.body.querySelector('div[style*="position:fixed"][style*="z-index:9999"]');
-    if (bodyOverlay) { bodyOverlay.remove(); return; }
+    var bodyOverlay = Array.from(document.body.children).find(function(e) { return e.style.position === 'fixed' && e.style.zIndex === '9999'; });
+    if (bodyOverlay) { var cancel = bodyOverlay.querySelector('[data-cancel]'); cancel ? cancel.click() : bodyOverlay.remove(); return; }
 
     // 2순위: screens 상세 화면 닫기
     var screens = document.getElementById('screens');
