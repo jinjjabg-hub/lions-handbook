@@ -47,8 +47,8 @@ button{color:inherit;cursor:pointer}
 }
 @media (min-width:1040px){
   .stage{display:block;position:fixed;inset:0;overflow:hidden;color:#fff}
-  .stage img{position:absolute;width:min(92vh,60vw);right:-14vw;bottom:-18vh;opacity:.16}
-  .stage p{position:absolute;left:5vw;bottom:15vh;font-size:min(6.6vw,120px);line-height:1.02;font-weight:800;letter-spacing:-.045em}
+  .stage img{position:absolute;width:min(26vw,420px);right:5vw;top:50%;transform:translateY(-50%)}
+  .stage p{position:absolute;left:5vw;bottom:15vh;font-size:min(6.6vw,120px);line-height:1.02;font-weight:800;letter-spacing:-.025em}
   .stage small{position:absolute;left:5.4vw;bottom:9vh;font-size:18px;color:var(--gold);font-weight:500}
 }
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
@@ -101,7 +101,7 @@ button{color:inherit;cursor:pointer}
 .cover-foot{padding:0 24px calc(28px + env(safe-area-inset-bottom,0px))}
 .cover-term{font-size:17px;color:rgba(255,255,255,.72)}
 .cover-term b{color:var(--gold);font-weight:700;margin-right:4px}
-.cover-foot h1{font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.055em;margin:10px 0 30px}
+.cover-foot h1{font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.03em;margin:10px 0 30px}
 .cover-guest{width:100%;min-height:52px;margin-top:8px;background:none;border:none;color:rgba(255,255,255,.75);font-size:16px;font-weight:500}
 
 /* 표지 포효 영상 */
@@ -116,8 +116,8 @@ button{color:inherit;cursor:pointer}
 /* 로그인 */
 #login-screen{position:absolute;inset:0;z-index:30;background:var(--deep);overflow:hidden auto}
 .login{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:40px 24px 32px;color:#fff;animation:rise .6s var(--ease) both}
-.login-mark{position:absolute;width:360px;right:-120px;top:-80px;pointer-events:none}
-.login h1{font-size:46px;line-height:1.1;font-weight:800;letter-spacing:-.05em;margin:250px 0 30px}
+.login-mark{width:132px;height:132px;object-fit:contain;margin-left:-3px;pointer-events:none}
+.login h1{font-size:46px;line-height:1.1;font-weight:800;letter-spacing:-.028em;margin:26px 0 30px}
 .login label{font-size:16px;color:rgba(255,255,255,.78);margin-bottom:8px}
 .login input{width:100%;height:66px;padding:0 20px;margin-bottom:18px;border:2px solid transparent;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-size:26px;font-weight:700;letter-spacing:.04em;outline:none;transition:border-color .2s,background .2s}
 .login input::placeholder{color:rgba(255,255,255,.28);font-weight:500}
@@ -128,14 +128,14 @@ button{color:inherit;cursor:pointer}
 
 /* 홈 */
 .hero{position:relative;overflow:hidden;background:var(--deep);color:#fff;padding:18px 20px 64px}
-.hero-mark{position:absolute;width:350px;right:-118px;top:-62px;pointer-events:none;will-change:transform}
+.hero-mark{display:block;width:176px;height:176px;object-fit:contain;margin:26px 0 0 -4px}
 .hero-bar{position:relative;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;letter-spacing:-.03em}
 .hero-bar small{display:block;font-size:15px;font-weight:400;color:rgba(255,255,255,.72);margin-top:2px}
 .hero-me{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 15px 0 6px;border:none;border-radius:18px;background:var(--deep);color:#fff;font-size:15px;font-weight:600}
 .hero-me:not(:has(.av)){padding:0 18px;background:var(--gold);color:var(--navy-d)}
-.hero-gen{position:relative;margin-top:196px;font-size:22px;font-weight:800;color:var(--gold);letter-spacing:-.03em}
+.hero-gen{position:relative;margin-top:22px;font-size:22px;font-weight:800;color:var(--gold);letter-spacing:-.03em}
 .hero-gen small{font-size:17px;font-weight:500;color:rgba(255,255,255,.85);margin-left:9px;letter-spacing:-.01em}
-.hero h1{position:relative;font-size:min(40px,9.5vw);line-height:1.16;font-weight:800;letter-spacing:-.055em;word-break:keep-all;white-space:pre-line;margin-top:10px}
+.hero h1{position:relative;font-size:min(38px,9.1vw);line-height:1.16;font-weight:800;letter-spacing:-.03em;word-break:keep-all;white-space:pre-line;margin-top:10px}
 .hero-pres{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:26px}
 .hero-pres button{display:flex;align-items:center;gap:14px;background:none;border:none;color:#fff;text-align:left;font-size:22px;font-weight:700;letter-spacing:-.03em}
 .hero-pres small{display:block;font-size:15px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-.01em;margin-bottom:1px}
@@ -149,21 +149,27 @@ button{color:inherit;cursor:pointer}
 .meet>div{background:var(--card);border-radius:28px;padding:18px 18px 20px}
 .meet span{font-size:18px;font-weight:700;letter-spacing:-.03em}
 .meet span small{color:var(--muted);font-weight:500;font-size:15px}
-.meet b{display:block;font-size:92px;line-height:1;font-weight:800;letter-spacing:-.07em;color:var(--navy);margin:14px 0 10px}
+.meet b{display:block;font-size:92px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--navy);margin:14px 0 10px}
 .one{text-indent:-.07em}
 .meet i{font-style:normal;font-size:24px;letter-spacing:0;margin-left:6px}
 .meet>div>small{font-size:14px;line-height:1.45;color:var(--muted);word-break:keep-all;display:block}
 .bank{margin:12px 20px 0;padding:22px 20px 20px;border-radius:28px;background:var(--gold);color:var(--navy-d)}
 .bank-label{font-size:17px;font-weight:700;letter-spacing:-.02em}
-.bank-no{font-size:min(30px,7.2vw);line-height:1.2;font-weight:800;letter-spacing:-.045em;margin-top:26px;word-break:keep-all}
+.bank-no{font-size:min(30px,7.2vw);line-height:1.2;font-weight:800;letter-spacing:-.025em;margin-top:26px;word-break:keep-all}
 .bank-owner{font-size:16px;margin-top:4px}
 .bank button{width:100%;min-height:58px;margin-top:20px;border:none;border-radius:18px;background:var(--navy-d);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+
+.hero-bar>span{flex:1}
+.hero-me.out{margin-left:8px;padding:0 14px;background:rgba(255,255,255,.12);color:#fff}
+.hero-me:has(.av){background:rgba(255,255,255,.12)}
+@media (max-width:389px){.hero-me .av{display:none}.hero-me:has(.av){padding:0 14px}}
+.section-label.first{padding-top:22px}
 
 /* 달력 */
 #home-calendar{margin:0 20px}
 .cal{background:var(--card);border-radius:28px;padding:18px 14px 8px}
 .cal-head{display:flex;align-items:baseline;padding:0 6px 14px}
-.cal-head b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.05em}
+.cal-head b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.028em}
 .cal-head b i{font-style:normal;font-size:24px;margin-left:3px}
 .cal-head small{flex:1;font-size:17px;color:var(--muted);margin-left:9px}
 .cal-head button{align-self:center;width:46px;height:46px;margin-left:8px;border:none;border-radius:16px;background:var(--paper);color:var(--navy);display:flex;align-items:center;justify-content:center}
@@ -180,7 +186,7 @@ button{color:inherit;cursor:pointer}
 .cal em.ev{background:#e0a300}
 .cal em.bd{background:var(--navy)}
 .cal-item{display:flex;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid var(--line)}
-.cal-item b{width:54px;font-size:26px;font-weight:800;letter-spacing:-.05em}
+.cal-item b{width:54px;font-size:26px;font-weight:800;letter-spacing:-.028em}
 .cal-item b i{font-style:normal;font-size:15px;font-weight:600;margin-left:1px;letter-spacing:0}
 .cal-item span{flex:1;font-size:18px;font-weight:700;letter-spacing:-.02em;min-width:0}
 .cal-item small{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
@@ -190,12 +196,12 @@ button{color:inherit;cursor:pointer}
 .notice{width:100%;display:flex;gap:16px;align-items:flex-start;text-align:left;background:none;border:none;padding:18px 0;border-top:1px solid var(--line)}
 .notice:first-child{border-top:none;padding-top:4px}
 .notice-date{width:66px;flex-shrink:0}
-.notice-date b{display:block;font-size:42px;line-height:.95;font-weight:800;letter-spacing:-.06em;color:var(--navy)}
+.notice-date b{display:block;font-size:42px;line-height:.95;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
 .notice-date small{font-size:14px;color:var(--muted);display:block;margin-top:5px}
 .notice-body{min-width:0;flex:1}
 .notice-body b{display:block;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
 .notice-body small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.55;color:var(--muted);margin-top:5px;word-break:keep-all}
-.read-title{font-size:32px;line-height:1.24;font-weight:800;letter-spacing:-.045em;word-break:keep-all;margin-bottom:10px}
+.read-title{font-size:32px;line-height:1.24;font-weight:800;letter-spacing:-.025em;word-break:keep-all;margin-bottom:10px}
 .read-meta{font-size:15px;color:var(--muted);margin-bottom:26px}
 
 /* 지표·사무국 */
@@ -204,7 +210,7 @@ button{color:inherit;cursor:pointer}
 .themes img{width:84px;height:84px;border-radius:26px;object-fit:cover;grid-row:1/3}
 .themes blockquote{font-size:19px;line-height:1.38;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
 .themes figcaption{font-size:14.5px;line-height:1.45;color:var(--muted);margin-top:8px;word-break:keep-all}
-.office{margin:0 20px}
+.office{margin:26px 20px 0}
 .office p{font-size:19px;line-height:1.5;font-weight:600;letter-spacing:-.025em;word-break:keep-all}
 .office-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 10px}
 .office-act a{background:var(--card);border-radius:24px;padding:16px;color:var(--ink);text-decoration:none;font-size:17px;font-weight:700;letter-spacing:-.02em;min-width:0}
@@ -218,7 +224,7 @@ button{color:inherit;cursor:pointer}
 .facts dt:last-of-type,.facts dd:last-of-type{border-bottom:none}
 .facts .big{font-size:25px;font-weight:800;letter-spacing:-.02em;padding-top:10px;padding-bottom:12px}
 .facts .map{display:flex;align-items:center;gap:4px;width:max-content;min-height:44px;margin-top:4px;color:var(--navy);font-size:16px;font-weight:700;text-decoration:none}
-.colophon{margin:46px 20px 0;font-size:min(80px,19.4vw);line-height:.95;font-weight:800;letter-spacing:-.06em;color:var(--navy);white-space:nowrap}
+.colophon{margin:46px 20px 0;font-size:min(74px,18vw);line-height:.95;font-weight:800;letter-spacing:-.03em;color:var(--navy);white-space:nowrap}
 
 /* 회원 명부 */
 .search-box{display:block;width:calc(100% - 40px);height:58px;margin:0 20px 14px;padding:0 20px;border-radius:20px;border:2px solid transparent;background:var(--card);font-size:18px;outline:none;color:var(--ink);transition:border-color .2s;flex-shrink:0;-webkit-appearance:none;appearance:none}
@@ -226,13 +232,14 @@ button{color:inherit;cursor:pointer}
 .search-box:focus{border-color:var(--navy)}
 #member-list{padding:0 34px 24px 20px}
 [id^="group-"]{scroll-margin-top:0}
-.ini{position:sticky;top:0;z-index:1;background:var(--paper);padding:14px 0 6px;font-size:30px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.04em}
+.ini{position:sticky;top:0;z-index:1;background:var(--paper);padding:14px 0 6px;font-size:30px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.02em}
 .ini small{font-size:15px;font-weight:500;color:var(--muted);margin-left:7px;letter-spacing:0}
 .mrow{width:100%;display:flex;align-items:center;gap:15px;padding:9px 0;text-align:left;border:none;background:none;transition:transform .18s var(--ease)}
 .mrow:active{transform:translateX(4px)}
 .mrow>span{flex:1;min-width:0}
 .mrow b{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;letter-spacing:-.03em}
 .mrow em{font-style:normal;font-size:13.5px;font-weight:700;letter-spacing:-.02em;padding:3px 9px;border-radius:9px;background:var(--gold);color:var(--navy-d);white-space:nowrap}
+.mrow i{font-style:normal;margin-left:auto;font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap;letter-spacing:-.02em}
 .mrow small{display:block;font-size:15.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #index-rail{position:absolute;right:2px;top:0;bottom:0;width:30px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .idx-btn{width:30px;flex:0 1 32px;border:none;background:none;font-size:15px;font-weight:700;color:var(--navy);border-radius:10px}
@@ -246,7 +253,7 @@ button{color:inherit;cursor:pointer}
 .mc-hero{background:var(--deep);color:#fff;padding:6px 20px 58px}
 .mc-hero .pt{width:178px;border-radius:52px}
 .mc-hero .pt span{font-size:80px}
-.mc-hero h1{font-size:54px;line-height:1;font-weight:800;letter-spacing:-.06em;margin-top:22px}
+.mc-hero h1{font-size:54px;line-height:1;font-weight:800;letter-spacing:-.03em;margin-top:22px}
 .mc-hero h1 small{display:block;font-size:15px;font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.66);margin-top:10px}
 .mc-hero p{font-size:19px;line-height:1.4;font-weight:600;color:var(--gold);letter-spacing:-.025em;margin-top:12px;word-break:keep-all}
 .mc-hero .mc-biz{color:rgba(255,255,255,.8);font-size:17px;font-weight:500;margin-top:4px}
@@ -260,7 +267,7 @@ button{color:inherit;cursor:pointer}
 .chiefs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 20px}
 .chief{position:relative;border:none;border-radius:30px;overflow:hidden;background:none;color:#fff;text-align:left;transition:transform .2s var(--ease)}
 .chief .pt{background:#1b3a80;color:#fff}
-.chief>span{display:block;background:var(--deep);padding:14px 16px 18px;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.05em}
+.chief>span{display:block;background:var(--deep);padding:14px 16px 18px;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.028em}
 .chief small{display:block;font-size:15px;font-weight:600;color:var(--gold);letter-spacing:-.02em;margin-bottom:5px}
 .chief:first-child{grid-column:1/-1;display:flex;align-items:stretch;background:var(--gold);color:var(--navy-d);min-height:200px}
 .chief:first-child .pt{width:52%;aspect-ratio:auto;flex-shrink:0;order:2}
@@ -270,7 +277,7 @@ button{color:inherit;cursor:pointer}
 .face{border:none;background:none;text-align:left;min-width:0;transition:transform .2s var(--ease)}
 .face .pt{border-radius:32px;margin-bottom:10px}
 .face small{display:block;font-size:14.5px;color:var(--muted);letter-spacing:-.03em;white-space:nowrap}
-.face b{display:block;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.04em}
+.face b{display:block;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
 
 /* 헌장 */
 .tab-row{display:flex;gap:8px;overflow-x:auto;padding:0 20px 14px;flex-shrink:0;scrollbar-width:none;scroll-padding:0 20px;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
@@ -279,7 +286,7 @@ button{color:inherit;cursor:pointer}
 .reg-tab:last-child{margin-right:40px}
 .reg-tab.active{color:#fff;background:var(--navy)}
 .reg-content{padding:14px 20px 32px;line-height:1.85;font-size:17px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
-.reg-h1{font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.045em;color:var(--ink);margin:10px 0 12px}
+.reg-h1{font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.025em;color:var(--ink);margin:10px 0 12px}
 .reg-h2{font-size:21px;line-height:1.4;font-weight:800;letter-spacing:-.03em;color:var(--navy);margin:30px 0 10px}
 .highlight,mark{background:var(--gold);color:var(--navy-d);border-radius:4px;padding:0 2px}
 .reg-hit-target{outline:3px solid var(--gold);outline-offset:8px;border-radius:6px}
@@ -291,11 +298,11 @@ button{color:inherit;cursor:pointer}
 
 /* 연혁 */
 .since{position:relative;display:block;width:calc(100% - 40px);margin:0 20px;padding:20px 20px 20px;border:none;border-radius:32px;background:var(--navy);color:#fff;text-align:left;overflow:hidden}
-.since-y{display:block;font-size:min(134px,32.5vw);line-height:.9;font-weight:800;letter-spacing:-.065em;color:var(--gold);margin-left:-.09em}
+.since-y{display:block;font-size:min(122px,29.6vw);line-height:.9;font-weight:800;letter-spacing:-.005em;color:var(--gold);margin-left:-.09em}
 .since-t{display:block;font-size:19px;line-height:1.45;font-weight:600;letter-spacing:-.03em;margin-top:22px;word-break:keep-all}
 .since-go{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:700}
 .gens{margin:0 20px}
-.gens table{width:100%;border-collapse:collapse;font-size:16px;letter-spacing:-.04em}
+.gens table{width:100%;border-collapse:collapse;font-size:16px;letter-spacing:-.02em}
 .gens th{font-size:14px;font-weight:500;color:var(--muted);text-align:left;padding:0 0 8px}
 .gens td{padding:12px 0;border-top:1px solid var(--line);white-space:nowrap}
 .gens td:first-child{font-weight:800;color:var(--navy);width:40px}
@@ -310,18 +317,16 @@ button{color:inherit;cursor:pointer}
 .shot>span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--deep)}
 .shot:first-child{grid-column:1/-1}
 .shot:first-child>span{aspect-ratio:5/4;border-radius:34px}
-.shot:nth-child(3n+2)>span{background:var(--gold)}
-.shot:nth-child(3n)>span{background:var(--navy)}
 .shot img{width:100%;height:100%;object-fit:cover}
-.shot img.blank{object-fit:contain;transform:scale(1.35) translate(22%,20%)}
+.shot img.blank{width:58%;height:58%;object-fit:contain}
 .shot b{display:block;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.035em;margin-top:12px;word-break:keep-all}
-.shot:first-child b{font-size:26px;font-weight:800;letter-spacing:-.045em}
+.shot:first-child b{font-size:26px;font-weight:800;letter-spacing:-.025em}
 .shot small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
 
 /* 날짜를 누르면 올라오는 창 */
 #day-detail>div{width:100%;max-width:412px;max-height:86vh;overflow-y:auto;padding:26px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--paper);animation:up .4s var(--ease) both}
 @keyframes up{from{transform:translateY(60%)}to{transform:none}}
-#day-detail h2{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.05em;margin-bottom:18px}
+#day-detail h2{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.028em;margin-bottom:18px}
 .dd{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:24px;background:var(--card);font-size:19px;font-weight:700;letter-spacing:-.03em}
 .dd>span:first-of-type{flex:1;min-width:0}
 .dd small{display:block;font-size:15.5px;font-weight:400;color:var(--muted);letter-spacing:-.01em;margin-top:2px}
@@ -342,7 +347,7 @@ button{color:inherit;cursor:pointer}
 
 /* 탭을 열 때 한 번만 차례로 올라온다 */
 .enter .hero-mark{animation:mark 1s var(--ease) both}
-@keyframes mark{from{transform:translate(60px,-40px) rotate(-24deg) scale(1.12);opacity:0}to{transform:none;opacity:1}}
+@keyframes mark{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 .enter .hero-gen,.enter .hero h1,.enter .hero-pres,.enter .sheet,.enter .chief,.enter .since,.enter .shot,.enter .notice,.enter .two-col{animation:rise .6s var(--ease) both}
 .enter .hero h1,.enter .chief:nth-child(2),.enter .shot:nth-child(2),.enter .notice:nth-child(2){animation-delay:.07s}
 .enter .hero-pres,.enter .chief:nth-child(3),.enter .shot:nth-child(3),.enter .notice:nth-child(3){animation-delay:.14s}
@@ -1363,13 +1368,13 @@ function renderHome(el) {
   el.innerHTML = `
   <div class="scroll home">
     <header class="hero">
-      <img class="hero-mark" src="photo/lions_emblem.svg" alt="">
-      <div class="hero-bar">
+            <div class="hero-bar">
         <span>부산라이온스클럽${isGuest ? '<small>게스트로 보는 중</small>' : ''}</span>
         ${isGuest
           ? `<button class="hero-me" onclick="doLogout()">로그인</button>`
-          : `<button class="hero-me" onclick="showMyInfo()">${avatar(me.name, true, 34, me.id)}내 정보</button>`}
+          : `<button class="hero-me" onclick="showMyInfo()">${avatar(me.name, true, 34, me.id)}내 정보</button><button class="hero-me out" onclick="doLogout()">로그아웃</button>`}
       </div>
+      <img class="hero-mark" src="photo/lions_emblem.svg" alt="라이온스 마크">
       <div class="hero-gen">${CLUB.gen}<small>${CLUB.term}</small></div>
       <h1>${CLUB.presidentGuide}</h1>
       <div class="hero-pres">
@@ -1380,33 +1385,12 @@ function renderHome(el) {
     <div class="sheet">
       ${isAdmin ? `<button class="admin-link" onclick="showAdmin()"><span class="ms" aria-hidden="true">settings</span><span>관리자 페이지<small>회원, 공지, 갤러리 관리</small></span><span class="ms" aria-hidden="true">chevron_right</span></button>` : ''}
 
+      <div class="section-label first">클럽 기본정보</div>
       <div class="meet">
         <div><span>이사회 <small>매월</small></span><b${one(board.day)}>${board.day}<i>일</i></b><small>${board.next}</small></div>
         <div><span>월례회 <small>매월</small></span><b${one(monthly.day)}>${monthly.day}<i>일</i></b><small>${monthly.next}</small></div>
       </div>
 
-      <div class="bank">
-        <div class="bank-label">회비 · 봉사금 계좌</div>
-        <div class="bank-no">${CLUB.bank.replace(' ', '<br>')}</div>
-        <div class="bank-owner">${CLUB.bankHolder}</div>
-        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${CLUB.bank}').then(()=>showToast('계좌번호가 복사됐어요'))"><span class="ms" aria-hidden="true">content_copy</span> 계좌번호 복사하기</button>
-      </div>
-
-      <div class="section-label">일정과 생일</div>
-      <div id="home-calendar"></div>
-
-      <div class="section-label">최근 공지</div>
-      <div id="home-notices">
-        ${homeNoticesHtml()}
-      </div>
-
-      <div class="section-label">올해의 지표</div>
-      <div class="themes">
-        <figure><img src="photo/president_intl.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.intlTheme}</blockquote><figcaption>국제회장 ${CLUB.intlPresident}</figcaption></figure>
-        <figure><img src="photo/president_dist.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.governorTheme}</blockquote><figcaption>355-A지구 총재 ${CLUB.governor}</figcaption></figure>
-      </div>
-
-      <div class="section-label">클럽 사무국</div>
       <div class="office">
         <p>${CLUB.addr}</p>
         <div class="office-act">
@@ -1420,14 +1404,31 @@ function renderHome(el) {
           <dt>헌장의 밤</dt><dd>${CLUB.charter}</dd>
         </dl>
       </div>
+      <div class="section-label">회비 · 봉사금 납부</div>
+      <div class="bank">
+        <div class="bank-label">회비 및 봉사금 계좌</div>
+        <div class="bank-no">${CLUB.bank.replace(' ', '<br>')}</div>
+        <div class="bank-owner">${CLUB.bankHolder}</div>
+        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${CLUB.bank}').then(()=>showToast('계좌번호가 복사됐어요'))"><span class="ms" aria-hidden="true">content_copy</span> 계좌번호 복사하기</button>
+      </div>
+
+      <div class="section-label">${CLUB.term} 지표</div>
+      <div class="themes">
+        <figure><img src="photo/president_intl.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.intlTheme}</blockquote><figcaption>국제회장 ${CLUB.intlPresident}</figcaption></figure>
+        <figure><img src="photo/president_dist.jpg" alt="" onerror="this.style.display='none'"/><blockquote>${CLUB.governorTheme}</blockquote><figcaption>355-A지구 총재 ${CLUB.governor}</figcaption></figure>
+      </div>
+
+      <div class="section-label">클럽 일정 · 생일</div>
+      <div id="home-calendar"></div>
+
+      <div class="section-label">최근 공지사항</div>
+      <div id="home-notices">
+        ${homeNoticesHtml()}
+      </div>
+
       <div class="colophon">We Serve</div>
     </div>
   </div>`;
-  // 내리면 마크가 천천히 따라온다
-  const mark = el.querySelector('.hero-mark'), sc = el.querySelector('.scroll');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sc.addEventListener('scroll', () => {
-    if (sc.scrollTop < 700) mark.style.transform = `translateY(${sc.scrollTop * .35}px) rotate(${sc.scrollTop * .04}deg)`;
-  }, { passive: true });
 
   loadCalEvents();
 }
@@ -1446,7 +1447,7 @@ function noticeRow(n, action) {
   const [y, m, d] = (n.date || '').split('-');
   return `<button class="notice" onclick="${action}">
     <span class="notice-date"><b${one(+d)}>${+d || '·'}</b><small>${y ? `${y}.${+m}` : ''}</small></span>
-    <span class="notice-body"><b>${n.title}</b><small>${(n.content || '').replace(/\n/g, ' ')}</small></span>
+    <span class="notice-body"><b>${n.title}</b><small>${(n.content || '').replace(/\n/g, ' ')}</small>${n.author ? `<small>${n.author}</small>` : ''}</span>
   </button>`;
 }
 function homeNoticesHtml() {
@@ -1465,7 +1466,8 @@ function renderMembers(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">회원 <span class="num">${MEMBERS_CLEAN.length}</span></div>
+      <div class="appbar-title">회원 명부</div>
+      <div class="appbar-sub">정회원 ${MEMBERS_CLEAN.length}명</div>
     </div>
   </div>
   <input id="member-search" class="search-box" placeholder="이름, 직책, 회사 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
@@ -1497,7 +1499,7 @@ function renderMemberList(list) {
     groups[k].forEach(m => {
       html += `<button class="mrow" onclick="showMember(${m.id})">
         ${avatar(m.name, m.id===CLUB.presidentId, 60, m.id)}
-        <span><b>${m.name}${m.group==='집행부' ? `<em>${m.role}</em>` : ''}</b><small>${m.co ? m.co.split(' · ')[0] : (m.status||'회원')}</small></span>
+        <span><b>${m.name}${m.group==='집행부' ? `<em>${m.role}</em>` : ''}${m.j ? `<i>${m.j} 입회</i>` : ''}</b><small>${m.status||'회원'}${m.co ? ' · '+m.co.split(' · ')[0] : ''}</small></span>
       </button>`;
     });
     html += `</div>`;
@@ -1559,14 +1561,16 @@ function renderMemberCard(el, m) {
             : ''}
       </div>
       <dl class="facts">
-        ${m.f && !isGuest ? `<dt>휴대폰</dt><dd class="big">${m.f}</dd>` : ''}
+        ${m.role && m.role !== m.status ? `<dt>직책</dt><dd>${m.role}</dd>` : ''}
         ${m.co ? `<dt>직업</dt><dd>${m.co}</dd>` : ''}
-        ${m.coAddr ? `<dt>근무처</dt><dd>${m.coAddr}<a class="map" href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">location_on</span>지도에서 보기</a></dd>` : ''}
         ${m.b ? `<dt>생년월일</dt><dd>${m.b}${m.cal?' ('+m.cal+')':''}</dd>` : ''}
         ${m.j ? `<dt>입회</dt><dd>${m.j}</dd>` : ''}
-        ${m.role && m.role !== m.status ? `<dt>직책</dt><dd>${m.role}</dd>` : ''}
       </dl>
       ${m.spouse ? `<button class="mc-spouse" onclick="showSpouseCard('${m.spouse}',${m.id})">${avatar(m.spouse, false, 56, 'spouse_'+m.id)}<span><small>배우자</small>${m.spouse} N</span><span class="ms" aria-hidden="true">chevron_right</span></button>` : ''}
+      <dl class="facts">
+        ${m.coAddr ? `<dt>근무처</dt><dd>${m.coAddr}<a class="map" href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">location_on</span>지도에서 보기</a></dd>` : ''}
+        ${m.f && !isGuest ? `<dt>휴대폰</dt><dd class="big">${m.f}</dd>` : ''}
+      </dl>
       ${isAdmin ? `<button onclick="showAdminEditMember(${m.id})" class="btn-primary btn-quiet"><span class="ms" aria-hidden="true">edit</span> 회원 정보 · 명함 편집</button>` : ''}
     </div>
   </div>`;
@@ -2262,7 +2266,7 @@ function renderRules(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">헌장과 규정</div>
+      <div class="appbar-title">헌장 · 규정</div>
     </div>
   </div>
   <input id="reg-search" class="search-box" type="search" enterkeyhint="search" placeholder="전체 규정에서 단어 검색" onkeydown="if(event.key==='Enter')this.blur()" oninput="searchReg(this.value)" autocomplete="off"/>
@@ -2543,7 +2547,7 @@ function renderHistory(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
-      <div class="appbar-title">연혁</div>
+      <div class="appbar-title">연혁 아카이브</div>
     </div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
@@ -2552,12 +2556,12 @@ function renderHistory(el) {
       <span class="since-t">자유, 지성, 우리 국가의 안전.<br>${CLUB.genNo}대에 걸쳐 이어 온 봉사의 기록</span>
       <span class="since-go">67주년 연혁 보기 <span class="ms" aria-hidden="true">arrow_forward</span></span>
     </button>
-    <div class="section-label">역대 집행부</div>
+    <div class="section-label">역대 집행부 5역 (초대~${CLUB.genNo}대)</div>
     <div class="gens">
       <table>
         <thead><tr><th>대</th><th>회장</th><th>총무</th><th>재무</th><th>L.T</th><th>T.T</th></tr></thead>
         <tbody>
-          ${[...EXEC_HISTORY].reverse().map(r => `<tr${r.gen===CLUB.genNo?' class="now"':''}><td>${r.gen}</td><td>${r.president}</td><td>${r.총무}</td><td>${r.재무}</td><td>${r.lt}</td><td>${r.tt}</td></tr>`).join('')}
+          ${EXEC_HISTORY.map(r => `<tr${r.gen===CLUB.genNo?' class="now"':''}><td>${r.gen}</td><td>${r.president}</td><td>${r.총무}</td><td>${r.재무}</td><td>${r.lt}</td><td>${r.tt}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>
@@ -2596,7 +2600,7 @@ function renderNoticeList(listEl, notices) {
 function renderNews(el) {
   el.innerHTML = `
   <div class="appbar">
-    <div><div class="appbar-title">소식</div></div>
+    <div><div class="appbar-title">소식 · 공지사항</div></div>
     ${isAdmin?`<button onclick="showAdminAddNotice()" class="add">+ 등록</button>`:''}
   </div>
   <div class="scroll" style="padding-bottom:24px">
@@ -2669,7 +2673,7 @@ const galleryList = () => cloudRows('gallery').length ? newest('gallery').map(es
 function renderGallery(el) {
   el.innerHTML = `
   <div class="appbar">
-    <div><div class="appbar-title">갤러리</div></div>
+    <div><div class="appbar-title">행사 갤러리</div></div>
     ${isAdmin?`<button onclick="showAdminAddGallery()" class="add">+ 등록</button>`:''}
   </div>
   <div class="scroll" style="padding:4px 20px 28px">
