@@ -54,6 +54,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
 .cover-frame2{position:absolute;inset:22px;border:1px solid rgba(240,192,64,.22);border-radius:17px;pointer-events:none}
 .crest{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#d4a017);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:var(--navy-d);box-shadow:0 0 0 6px rgba(240,192,64,.25),0 8px 28px rgba(0,0,0,.3);letter-spacing:-2px}
 
+/* 표지 포효 영상 */
+#intro{position:absolute;inset:0;z-index:20;background:#060e1f;overflow:hidden;cursor:pointer;display:none;transition:opacity .45s ease}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.intro-btn{position:absolute;min-height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(240,192,64,.45);background:rgba(6,14,31,.6);color:#f7e6ad;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+#cover-replay{position:absolute;top:32px;right:32px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(240,192,64,.4);background:rgba(240,192,64,.12);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1}
+#cover.intro-on>div:not(.cover-frame):not(.cover-frame2),#cover.intro-on #cover-text,#cover.intro-on>#cover-replay{opacity:0}
+#cover.intro-on>#cover-mid{opacity:1}
+#cover.intro-out>div,#cover.intro-out #cover-text,#cover.intro-out>#cover-replay{transition:opacity .6s ease .35s}
+
 /* 회원 행 */
 .member-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;gap:13px;background:none;width:100%;text-align:left;border:none;border-bottom:1px solid var(--line)}
 .member-row:active{background:var(--paper-d)}
@@ -135,8 +144,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
       <div style="font-size:12px;letter-spacing:3px;color:var(--gold-l);font-weight:600">국제라이온스협회 355-A지구</div>
       <div style="width:36px;height:1px;background:var(--gold);margin:12px auto 0;opacity:.7"></div>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:center">
-      <img src="photo/lions_logo_transparent.png" style="width:160px;height:160px;object-fit:contain;margin:0 auto 16px;display:block" onerror="this.style.display='none'">
+    <button id="cover-replay" type="button" onclick="playIntro(true)" aria-label="사자 포효 영상 소리와 함께 다시 보기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 8.8a4.5 4.5 0 010 6.4M18.2 6a8.4 8.4 0 010 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div id="cover-mid" style="display:flex;flex-direction:column;align-items:center">
+      <img id="cover-emblem" src="photo/lions_emblem.svg" alt="라이온스 마크" style="width:160px;height:160px;object-fit:contain;margin:0 auto 16px;display:block" onerror="this.onerror=null;this.src='photo/lions_logo_transparent.png'">
+      <div id="cover-text" style="display:flex;flex-direction:column;align-items:center">
       <div style="text-align:center">
         <h1 style="font-size:30px;font-weight:800;letter-spacing:1px">부산라이온스클럽</h1>
         <div style="font-size:13px;letter-spacing:4px;color:var(--gold-l);margin-top:10px;font-weight:500">BUSAN LIONS CLUB</div>
@@ -145,6 +158,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
         <span style="font-size:15px;color:var(--gold);font-weight:700">제67대</span>
         <span style="width:5px;height:5px;border-radius:5px;background:var(--gold)"></span>
         <span style="font-size:15px;color:#fff;font-weight:700">2026 – 2027</span>
+      </div>
       </div>
     </div>
     <div style="width:100%;padding:0 28px 44px">
@@ -159,6 +173,59 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
       <div style="font-size:11px;color:rgba(247,230,173,.5);margin-top:14px;text-align:center;letter-spacing:1px">No. 025769 · 조직총회 1960. 6. 18</div>
     </div>
   </div>
+
+  <!-- 표지 포효 영상 -->
+  <div id="intro">
+    <video playsinline webkit-playsinline muted preload="none" disablepictureinpicture></video>
+    <button id="intro-sound" class="intro-btn" type="button" style="left:24px">🔊 소리 켜기</button>
+    <button id="intro-skip" class="intro-btn" type="button" style="right:24px">건너뛰기</button>
+  </div>
+  <script>
+  // 첫 화면 포효 영상: 끝나면 영상 속 마크가 표지 마크 자리로 이어진다.
+  // 재생이 안 되는 환경(오류·느린 통신·저전력 모드·동작 줄이기)에서는 바로 표지를 보여준다.
+  (function(){
+    const box=document.getElementById('intro'),v=box.querySelector('video'),cover=document.getElementById('cover'),
+      emblem=document.getElementById('cover-emblem'),snd=document.getElementById('intro-sound'),skip=document.getElementById('intro-skip');
+    const VW=1080,VH=2340,MARK=1140*.72,MARK_Y=1080,HANDOFF=5.8,WAIT=4000; // 영상 속 마크 크기·위치(px), 표지로 넘어가는 시각(초)
+    let on=false,run=0,timer=0;
+    function clear(){cover.classList.remove('intro-on','intro-out');cover.inert=false;emblem.style.transition=emblem.style.transform=''}
+    function hide(){box.style.display='none';box.style.opacity='';v.pause()}
+    function finish(match){
+      if(!on)return;on=false;clearTimeout(timer);const id=run;
+      cover.inert=false;snd.style.display=skip.style.display='none';
+      if(match){
+        const b=box.getBoundingClientRect(),e=emblem.getBoundingClientRect(),k=Math.max(b.width/VW,b.height/VH);
+        const dy=b.top+b.height/2+(MARK_Y-VH/2)*k-(e.top+e.height/2),dx=b.left+b.width/2-(e.left+e.width/2);
+        emblem.style.transition='none';emblem.style.transform=`translate(${dx}px,${dy}px) scale(${MARK*k/e.width})`;
+        emblem.getBoundingClientRect();
+        emblem.style.transition='transform .8s cubic-bezier(.5,0,.2,1) .25s';
+      }
+      cover.classList.add('intro-out');cover.classList.remove('intro-on');
+      emblem.style.transform='';box.style.opacity='0';box.style.pointerEvents='none';
+      setTimeout(()=>{if(id===run)clear()},1150);
+      // 소리의 여운은 끝까지 들려주고, 건너뛰면 바로 멈춘다
+      if(match&&!v.muted)v.onended=()=>{if(id===run)hide()};
+      setTimeout(()=>{if(id===run&&(!match||v.muted))hide()},480);
+    }
+    window.stopIntro=function(){run++;on=false;clearTimeout(timer);clear();hide()};
+    window.playIntro=function(sound){
+      const id=++run;on=true;clear();clearTimeout(timer);v.onended=()=>finish(true);
+      if(!v.src)v.src='motion/intro_app.mp4';
+      v.muted=!sound;try{v.currentTime=0}catch(e){}
+      cover.classList.add('intro-on');cover.inert=true;
+      box.style.transition='none';box.style.opacity='1';box.style.pointerEvents='';box.style.display='block';box.getBoundingClientRect();box.style.transition='';
+      snd.style.display=sound?'none':'';skip.style.display='';
+      timer=setTimeout(()=>{if(v.currentTime<.05)finish(false)},WAIT);
+      const p=v.play();if(p)p.catch(()=>{if(id===run)finish(false)});
+    };
+    v.addEventListener('timeupdate',()=>{if(on&&v.currentTime>=HANDOFF)finish(true)});
+    v.addEventListener('error',()=>finish(false));
+    box.addEventListener('click',()=>finish(v.currentTime>=5.2));
+    snd.addEventListener('click',e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});snd.style.display='none'});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.style.display==='block')stopIntro()});
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))playIntro(false);
+  })();
+  </script>
 
   <!-- 메인 컨테이너 -->
   <div id="main" style="display:none;flex:1;position:relative;overflow:hidden;flex-direction:column">

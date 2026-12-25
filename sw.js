@@ -1,8 +1,9 @@
-const CACHE_NAME = 'lions-handbook-v7';
+const CACHE_NAME = 'lions-handbook-v9';
 const ASSETS = [
   '/lions-handbook/',
   '/lions-handbook/index.html',
   '/lions-handbook/manifest.json',
+  '/lions-handbook/photo/lions_emblem.svg',
   '/lions-handbook/data/keys.json',
   '/lions-handbook/data/handbook.bin'
 ];
@@ -24,6 +25,8 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  // 영상은 부분 요청(Range)으로 재생되므로 캐시를 거치지 않는다
+  if (event.request.url.endsWith('.mp4')) return;
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
