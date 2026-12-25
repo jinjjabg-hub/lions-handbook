@@ -95,8 +95,8 @@ button{color:inherit;cursor:pointer}
 .tab-btn.active .ms{background:var(--navy);color:#fff;font-variation-settings:'FILL' 1,'wght' 400}
 
 /* 표지 */
-#cover{background:#060e1f;color:#fff;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
-#cover-mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:40px}
+#cover{background:linear-gradient(90deg,#02091a,transparent 26%,transparent 74%,#02091a),linear-gradient(#071a36,#0a2751 36%,#061a38 72%,#04112a);color:#fff;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
+#cover-mid{background:radial-gradient(circle closest-side,rgba(20,76,168,.55),transparent);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:40px}
 #cover-emblem{width:min(250px,34vh);height:min(250px,34vh);object-fit:contain;display:block}
 .cover-foot{padding:0 24px calc(28px + env(safe-area-inset-bottom,0px))}
 .cover-term{font-size:17px;color:rgba(255,255,255,.72)}
@@ -104,8 +104,8 @@ button{color:inherit;cursor:pointer}
 .cover-foot h1{font-size:52px;line-height:1.06;font-weight:800;letter-spacing:-.03em;margin:10px 0 30px}
 .cover-guest{width:100%;min-height:52px;margin-top:8px;background:none;border:none;color:rgba(255,255,255,.75);font-size:16px;font-weight:500}
 
-/* 표지 포효 영상 */
-#intro{position:absolute;inset:0;z-index:20;background:#060e1f;overflow:hidden;cursor:pointer;display:none;transition:opacity .45s ease}
+/* 표지 영상 */
+#intro{position:absolute;inset:0;z-index:20;background:#04112a;overflow:hidden;cursor:pointer;display:none;transition:opacity .45s ease}
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .intro-btn{position:absolute;min-height:50px;padding:0 20px;border-radius:18px;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:600;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 #cover-replay{position:absolute;top:22px;right:20px;width:48px;height:48px;border-radius:16px;border:none;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
@@ -370,7 +370,7 @@ button{color:inherit;cursor:pointer}
 })();
 </script>
 <div class="stage" aria-hidden="true">
-  <img src="photo/lions_emblem.svg" alt="">
+  <img src="photo/lions_emblem_gold.webp" alt="">
   <p>부산<br>라이온스<br>클럽</p>
   <small>1960년부터, 우리는 봉사한다</small>
 </div>
@@ -378,11 +378,11 @@ button{color:inherit;cursor:pointer}
 
   <!-- 표지 -->
   <div id="cover">
-    <button id="cover-replay" type="button" onclick="playIntro(true)" aria-label="사자 포효 영상 소리와 함께 다시 보기">
+    <button id="cover-replay" type="button" onclick="playIntro(true)" aria-label="첫 화면 영상 소리와 함께 다시 보기">
       <span class="ms" aria-hidden="true" style="font-size:24px">volume_up</span>
     </button>
     <div id="cover-mid">
-      <img id="cover-emblem" src="photo/lions_emblem.svg" alt="라이온스 마크" onerror="this.onerror=null;this.src='photo/lions_logo_transparent.png'">
+      <img id="cover-emblem" src="photo/lions_emblem_gold.webp" alt="라이온스 마크" onerror="this.onerror=null;this.src='photo/lions_emblem.svg'">
     </div>
     <div class="cover-foot">
       <div class="cover-term"><b>제67대</b> 2026 – 2027</div>
@@ -392,19 +392,19 @@ button{color:inherit;cursor:pointer}
     </div>
   </div>
 
-  <!-- 표지 포효 영상 -->
+  <!-- 표지 영상 -->
   <div id="intro">
     <video playsinline webkit-playsinline muted preload="none" disablepictureinpicture></video>
     <button id="intro-sound" class="intro-btn" type="button" style="left:24px"><span class="ms" aria-hidden="true">volume_up</span> 소리 켜기</button>
     <button id="intro-skip" class="intro-btn" type="button" style="right:24px">건너뛰기</button>
   </div>
   <script>
-  // 첫 화면 포효 영상: 끝나면 영상 속 마크가 표지 마크 자리로 이어진다.
+  // 첫 화면 영상: 끝나면 영상 속 마크가 표지 마크 자리로 이어진다.
   // 재생이 안 되는 환경(오류·느린 통신·저전력 모드·동작 줄이기)에서는 바로 표지를 보여준다.
   (function(){
     const box=document.getElementById('intro'),v=box.querySelector('video'),cover=document.getElementById('cover'),
       emblem=document.getElementById('cover-emblem'),snd=document.getElementById('intro-sound'),skip=document.getElementById('intro-skip');
-    const VW=1080,VH=2340,MARK=1140*.72,MARK_Y=1080,HANDOFF=5.8,WAIT=4000; // 영상 속 마크 크기·위치(px), 표지로 넘어가는 시각(초)
+    const VW=1080,VH=2340,MARK=752,MARK_Y=1065,HANDOFF=5.1,WAIT=4000; // 영상 속 마크 크기·위치(px), 표지로 넘어가는 시각(초)
     let on=false,run=0,timer=0;
     function clear(){cover.classList.remove('intro-on','intro-out');cover.inert=false;emblem.style.transition=emblem.style.transform=''}
     function hide(){box.style.display='none';box.style.opacity='';v.pause()}
@@ -438,7 +438,7 @@ button{color:inherit;cursor:pointer}
     };
     v.addEventListener('timeupdate',()=>{if(on&&v.currentTime>=HANDOFF)finish(true)});
     v.addEventListener('error',()=>finish(false));
-    box.addEventListener('click',()=>finish(v.currentTime>=5.2));
+    box.addEventListener('click',()=>finish(v.currentTime>=4.6));
     snd.addEventListener('click',e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});snd.style.display='none'});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.style.display==='block')stopIntro()});
     if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))playIntro(false);
