@@ -503,6 +503,7 @@ function showMyInfo() {
 function doLogout() {
   auth.signOut().catch(()=>{});
   stopCloud();
+  document.querySelector('#admin-connect [data-cancel]')?.click();
   CLOUD.keys = [];
   Object.keys(_unsubs).forEach(k => { if (_unsubs[k]) _unsubs[k](); _unsubs[k] = null; });
   currentUser = null; isAdmin = false; isGuest = false;
@@ -699,7 +700,8 @@ new MutationObserver(() => { if (CLOUD.dirty) refreshTab(); }).observe(document.
 let _authReady = new Promise(done => { const off = auth.onAuthStateChanged(() => { off(); done(); }); });
 async function cloudWrite(job) {
   await _authReady;
-  if (!auth.currentUser || !CLOUD.keys.length) throw new Error('저장 연결이 끊겼습니다. 로그아웃 후 다시 로그인해주세요');
+  if (!isAdmin || !CLOUD.keys.length) throw new Error('관리자만 저장할 수 있습니다');
+  if (auth.currentUser?.email !== ADMIN_EMAIL) await connectAdmin();
   const batch = db.batch();
   await job(batch);
   let timer;
@@ -712,6 +714,46 @@ async function cloudWrite(job) {
       'resource-exhausted': '오늘 저장 한도를 넘었습니다. 내일 다시 시도해주세요'
     }[e.code] || e.message);
   } finally { clearTimeout(timer); }
+}
+// 예전에 로그인한 기기에는 저장 권한이 연결돼 있지 않다. 번호를 한 번 확인하고 하던 저장을 이어서 한다
+function connectAdmin() {
+  return new Promise((done, stop) => {
+    const box = document.createElement('div');
+    box.id = 'admin-connect';
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px';
+    const field = 'width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink);outline:none;box-sizing:border-box;margin-bottom:10px';
+    box.innerHTML = `<form style="background:var(--paper);border-radius:20px;width:100%;max-width:340px;padding:22px 18px">
+      <div style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:6px">관리자 확인</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px">이 기기에서 처음 저장할 때 한 번만 확인합니다.</div>
+      <input name="birth" type="tel" maxlength="8" autocomplete="off" placeholder="생년월일 8자리" aria-label="생년월일 8자리" style="${field}">
+      <input name="pin" type="tel" maxlength="4" autocomplete="off" placeholder="휴대폰 번호 뒤 4자리" aria-label="휴대폰 번호 뒤 4자리" style="${field}">
+      <div data-msg role="alert" style="font-size:13px;color:#c0392b;min-height:20px;margin-bottom:8px"></div>
+      <button class="btn-primary btn-gold">확인하고 저장</button>
+      <button type="button" data-cancel style="width:100%;padding:12px;margin-top:6px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer">취소</button>
+    </form>`;
+    const form = box.firstElementChild, msg = box.querySelector('[data-msg]'), btn = box.querySelector('.btn-primary');
+    box.querySelector('[data-cancel]').onclick = () => { box.remove(); stop(new Error('취소했습니다')); };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const birth = form.birth.value.replace(/\D/g,''), pin = form.pin.value.replace(/\D/g,'');
+      if (birth.length !== 8 || pin.length !== 4) { msg.textContent = '생년월일 8자리와 뒤 4자리를 입력해주세요'; return; }
+      btn.disabled = true; msg.textContent = '';
+      try {
+        const found = await findLogin(auth, birth, pin);
+        if (found?.slot.pw) {
+          await auth.signInWithEmailAndPassword(ADMIN_EMAIL, found.slot.pw);
+          box.remove(); done(); return;
+        }
+        if (found) await auth.signOut();
+        msg.textContent = found ? '관리자가 아닙니다' : '생년월일 또는 전화번호가 맞지 않습니다';
+      } catch(err) {
+        msg.textContent = err.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해주세요' : '연결에 문제가 있습니다. 잠시 후 다시 시도해주세요';
+      }
+      btn.disabled = false;
+    };
+    document.body.appendChild(box);
+    form.birth.focus();
+  });
 }
 const cloudPut = (col, id, obj) => cloudWrite(async b => b.set(db.collection(col).doc(String(id)), await cloudSeal(obj)));
 const cloudAdd = (col, obj) => cloudPut(col, db.collection(col).doc().id, { ...obj, at: Date.now() });
