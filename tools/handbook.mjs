@@ -4,6 +4,7 @@
 //   node tools/handbook.mjs pack   <작업폴더>
 // 회원 탈퇴: members.json에서 삭제 후 pack. 코드 재발급: codes.json에서 해당 줄 삭제 후 pack.
 // 명부에 없는 관리자: accounts.json에 [{id:'admin1', name, b:'YYYY.M.D', admin:true}] 형식으로 추가 후 pack.
+// 앱에서 관리자가 고친 내용은 Firestore(암호문)에 있고 명부 위에 덮어쓴다. cloud.json = {keys:[...], email, pw}: 자동 생성·유지.
 // 작업폴더: members.json, accounts.json(선택), key.json, codes.json(없는 회원은 자동 발급), photos/<id>.jpg, photos/spouse_<id>.jpg
 import { webcrypto as wc, randomInt, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -11,6 +12,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const KEYS = path.join(ROOT, 'data/keys.json'), BIN = path.join(ROOT, 'data/handbook.bin');
+const ADMIN_EMAIL = 'admin@sucheub-6607b.firebaseapp.com'; // firestore.rules와 같아야 한다
 const ITER = 600000, SLOT_LEN = 256;
 const b64 = b => Buffer.from(b).toString('base64');
 const birth8 = b => { const p = (b || '').split('.'); return p.length === 3 ? p[0] + p[1].padStart(2, '0') + p[2].padStart(2, '0') : ''; };
@@ -45,8 +47,13 @@ async function pack(dir) {
   const prev = fs.existsSync(keyFile) ? JSON.parse(fs.readFileSync(keyFile, 'utf8')) : null;
   const keep = prev && Object.entries(prev.codes).every(([id, c]) => codes[id] === c);
   const dek = keep ? Buffer.from(prev.dek, 'base64') : randomBytes(32), vk = randomBytes(32), salt = randomBytes(16);
+  // Firestore 문서용 키: 예전 글도 읽어야 하므로 지우지 않고, 코드가 바뀐 회원이 있으면 뒤에 새 키를 덧붙인다
+  const cloudFile = path.join(dir, 'cloud.json');
+  const cloud = fs.existsSync(cloudFile) ? JSON.parse(fs.readFileSync(cloudFile, 'utf8')) : { keys: [], email: ADMIN_EMAIL, pw: randomBytes(24).toString('base64url') };
+  if (!keep || !cloud.keys.length) cloud.keys.push(b64(randomBytes(32)));
+  fs.writeFileSync(cloudFile, JSON.stringify(cloud, null, 1));
   fs.mkdirSync(path.dirname(BIN), { recursive: true });
-  fs.writeFileSync(BIN, await seal(await aes(dek), Buffer.from(JSON.stringify({ members: members.map(({ admin, ...m }) => m), photos }))));
+  fs.writeFileSync(BIN, await seal(await aes(dek), Buffer.from(JSON.stringify({ members: members.map(({ admin, ...m }) => m), photos, cloud: cloud.keys }))));
   const slots = [];
   for (const m of users) {
     if (!codes[m.id]) continue;
@@ -56,7 +63,8 @@ async function pack(dir) {
   }
   slots.sort();
   const vault = b64(await seal(await aes(vk), Buffer.from(JSON.stringify({ codes, accounts, admins: members.filter(m => m.admin).map(m => m.id) }))));
-  fs.writeFileSync(KEYS, JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), slots, vault }));
+  const cloudAdmin = b64(await seal(await aes(vk), Buffer.from(JSON.stringify({ email: cloud.email, pw: cloud.pw }))));
+  fs.writeFileSync(KEYS, JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), slots, vault, cloud: cloudAdmin }));
 
   fs.writeFileSync(keyFile, JSON.stringify({ dek: b64(dek), codes }));
 
@@ -85,6 +93,7 @@ async function unpack(dir, birth, code) {
   fs.writeFileSync(path.join(dir, 'accounts.json'), JSON.stringify(v.accounts || [], null, 1));
   fs.writeFileSync(path.join(dir, 'codes.json'), JSON.stringify(v.codes, null, 1));
   fs.writeFileSync(path.join(dir, 'key.json'), JSON.stringify({ dek: slot.k, codes: v.codes }));
+  if (K.cloud) fs.writeFileSync(path.join(dir, 'cloud.json'), JSON.stringify({ keys: d.cloud, ...JSON.parse(await open(await aes(Buffer.from(slot.vk, 'base64')), Buffer.from(K.cloud, 'base64'))) }, null, 1));
   for (const [id, b] of Object.entries(d.photos)) fs.writeFileSync(path.join(dir, 'photos', id + '.jpg'), Buffer.from(b, 'base64'));
   console.log('복원 완료:', dir);
 }

@@ -1,0 +1,21 @@
+rules_version = '2';
+// 부산라이온스클럽 회원수첩. 모든 문서는 앱에서 암호화한 {k: 키 번호, d: 암호문}뿐이라 읽어도 내용은 회원만 풀 수 있다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function known(col) {
+      return col in ['members', 'settings', 'notices', 'events', 'gallery', 'photos'];
+    }
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@sucheub-6607b.firebaseapp.com';
+    }
+    function sealed() {
+      return request.resource.data.keys().hasOnly(['k', 'd'])
+        && request.resource.data.k is int && request.resource.data.d is bytes;
+    }
+    match /{col}/{id} {
+      allow read: if known(col);
+      allow create, update: if known(col) && isAdmin() && sealed();
+      allow delete: if known(col) && isAdmin();
+    }
+  }
+}

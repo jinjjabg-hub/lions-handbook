@@ -133,12 +133,11 @@ button,input,select,textarea{font-family:inherit}
 .year-badge-past{background:var(--paper-d);color:var(--muted);padding:3px 10px;border-radius:20px;font-size:11px}
 
 /* 토스트 */
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(14,33,64,.94);color:#fff;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:999;display:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(14,33,64,.94);color:#fff;padding:12px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:10000;display:none;width:max-content;max-width:88vw;text-align:center;line-height:1.5;word-break:keep-all;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 </head>
 <body>
 <!-- 로그인 유지: 저장된 세션 키가 있으면 표지를 건너뜀 (복호화는 아래 본문에서) -->
@@ -285,18 +284,18 @@ button,input,select,textarea{font-family:inherit}
 <script>
 // ===== Firebase 초기화 =====
 const firebaseConfig = {
-  apiKey: "AIzaSyAZoWSGSA81daZydNgzegct2aaeFbDajr0",
-  authDomain: "mandu-e7c3c.firebaseapp.com",
-  projectId: "mandu-e7c3c",
-  storageBucket: "mandu-e7c3c.firebasestorage.app",
-  messagingSenderId: "196338490174",
-  appId: "1:196338490174:web:78dc77e684945aca362a6f"
+  apiKey: "__API_KEY__",
+  authDomain: "sucheub-6607b.firebaseapp.com",
+  projectId: "sucheub-6607b",
+  storageBucket: "sucheub-6607b.firebasestorage.app",
+  messagingSenderId: "__SENDER_ID__",
+  appId: "__APP_ID__"
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
-const storage = firebase.storage();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+db.enablePersistence({ synchronizeTabs: true }).catch(()=>{});
 const _unsubs = {};
 
 // ===== 데이터 =====
@@ -380,7 +379,9 @@ let isAdmin = false;
 const MEMBERS_CLEAN = [];
 let PHOTOS = {};
 
+let BASE_MEMBERS = [];
 function setMembers(list) {
+  BASE_MEMBERS = list;
   MEMBERS_CLEAN.splice(0, MEMBERS_CLEAN.length, ...list.map(m => ({
     rom:'', b:'', j:'', co:'', f:'', spouse:'', coAddr:'', bizImg:'', bizText:'', ...m
   })));
@@ -393,7 +394,7 @@ function lockData() {
 lockData();
 
 const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const aesKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+const aesKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
 const aesOpen = async (key, buf) => new TextDecoder().decode(
   await crypto.subtle.decrypt({ name:'AES-GCM', iv: buf.subarray(0,12) }, key, buf.subarray(12)));
 
@@ -406,6 +407,7 @@ async function unlockData(keyB64) {
   lockData();
   for (const id in data.photos) PHOTOS[id] = URL.createObjectURL(new Blob([fromB64(data.photos[id])], { type:'image/jpeg' }));
   setMembers(data.members);
+  CLOUD.keys = await Promise.all((data.cloud || []).map(k => aesKey(fromB64(k))));
 }
 
 // 생년월일 + 로그인 코드로 회원별 잠금을 풀어 세션 정보를 얻는다. 틀리면 null.
@@ -416,7 +418,10 @@ async function openSlot(birth, code) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(birth + ':' + code), 'PBKDF2', false, ['deriveBits']);
   const key = await aesKey(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: fromB64(K.salt), iterations: K.iter }, base, 256));
   for (const s of K.slots) {
-    try { return JSON.parse(await aesOpen(key, fromB64(s))); } catch(e) {}
+    let slot;
+    try { slot = JSON.parse(await aesOpen(key, fromB64(s))); } catch(e) { continue; }
+    if (slot.vk && K.cloud) slot.cloud = JSON.parse(await aesOpen(await aesKey(fromB64(slot.vk)), fromB64(K.cloud)));
+    return slot;
   }
   return null;
 }
@@ -492,7 +497,9 @@ function showMyInfo() {
 
 function doLogout() {
   auth.signOut().catch(()=>{});
-  Object.values(_unsubs).forEach(f => f && f());
+  stopCloud();
+  CLOUD.keys = [];
+  Object.keys(_unsubs).forEach(k => { if (_unsubs[k]) _unsubs[k](); _unsubs[k] = null; });
   currentUser = null; isAdmin = false; isGuest = false;
   localStorage.removeItem('lions_user');
   window._savedUser = null;
@@ -570,6 +577,8 @@ async function tryLogin() {
     const u = { id: slot.id, name: m ? m.name : (slot.name || ''), admin: !!slot.admin, key: slot.k };
     localStorage.setItem('lions_user', JSON.stringify(u));
     setSession(u);
+    // 관리자는 저장 권한도 함께 연결한다. 실패해도 열람은 할 수 있다
+    if (slot.cloud) await auth.signInWithEmailAndPassword(slot.cloud.email, slot.cloud.pw).catch(()=>{});
     onLoginSuccess();
   } catch(e) {
     fail('연결에 문제가 있습니다. 잠시 후 다시 시도해주세요');
@@ -584,10 +593,167 @@ function onLoginSuccess() {
   document.getElementById('cover').style.display = 'none';
   document.getElementById('main').style.display = 'flex';
   showTab('home');
+  startCloud();
 }
 
+// ===== 클라우드(Firestore) =====
+// 문서는 {k: 키 번호, d: 암호문} 형태로만 저장한다. 읽기는 로그인한 회원만 풀 수 있고, 쓰기는 firestore.rules가 관리자만 허용한다.
+const CLUB_BASE = { ...CLUB };
+const CLOUD = { keys: [], data: {}, subs: [], seq: {}, dirty: false };
+const cloudRows = col => Object.values(CLOUD.data[col] || {});
+const newest = col => cloudRows(col).sort((a, b) => (b.at || 0) - (a.at || 0));
 
-// ===== Firestore 저장 =====
+// 화면은 문자열을 그대로 HTML에 넣으므로, 관리자가 입력한 글자는 읽어 올 때 한 번에 안전하게 바꾼다
+const esc = v => typeof v === 'string'
+  ? v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'’') : v;
+const escAll = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, esc(v)]));
+
+async function cloudOpen(snap) {
+  const { k, d } = snap.data();
+  return JSON.parse(await aesOpen(CLOUD.keys[k], d.toUint8Array()));
+}
+async function cloudSeal(obj) {
+  const k = CLOUD.keys.length - 1, iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, CLOUD.keys[k], new TextEncoder().encode(JSON.stringify(obj))));
+  const d = new Uint8Array(12 + ct.length);
+  d.set(iv); d.set(ct, 12);
+  return { k, d: firebase.firestore.Blob.fromUint8Array(d) };
+}
+
+function cloudListen(col, onChange) {
+  return db.collection(col).onSnapshot(async snap => {
+    const n = CLOUD.seq[col] = (CLOUD.seq[col] || 0) + 1;
+    const rows = await Promise.all(snap.docs.map(d => cloudOpen(d).then(o => [d.id, { ...o, id: d.id }], () => null)));
+    if (n !== CLOUD.seq[col]) return;
+    CLOUD.data[col] = Object.fromEntries(rows.filter(Boolean));
+    onChange();
+  }, () => {});
+}
+function startCloud() {
+  stopCloud();
+  if (!CLOUD.keys.length) return;
+  CLOUD.subs = [
+    cloudListen('members', applyMembers),
+    cloudListen('settings', applySettings),
+    cloudListen('notices', refreshNotices),
+    cloudListen('events', () => { loadCalEvents(); }),
+  ];
+}
+function stopCloud() {
+  CLOUD.subs.forEach(f => f());
+  Object.keys(CLOUD.seq).forEach(c => CLOUD.seq[c]++);
+  CLOUD.subs = []; CLOUD.data = {}; CLOUD.dirty = false;
+  Object.assign(CLUB, CLUB_BASE);
+}
+
+// 명부 위에 관리자가 고친 내용을 덮어쓴다
+function applyMembers() {
+  const ov = CLOUD.data.members || {};
+  if (currentUser && ov[currentUser.id]?.left) { doLogout(); showToast('탈퇴 처리된 계정입니다. 사무국에 문의하세요'); return; }
+  const base = BASE_MEMBERS, ids = new Set(base.map(m => String(m.id)));
+  const list = base.map(m => ({ ...m, ...escAll(ov[m.id] || {}), id: m.id }));
+  Object.values(ov).forEach(o => { if (!ids.has(o.id) && o.name) list.push({ ...escAll(o), id: +o.id }); });
+  setMembers(list.filter(m => !m.left));
+  BASE_MEMBERS = base;
+  Object.values(ov).forEach(o => { if (o.photo) PHOTOS[o.id] = o.photo; });
+  document.querySelectorAll('#screens [data-member]').forEach(d => {
+    const m = MEMBERS_CLEAN.find(x => x.id === +d.dataset.member);
+    if (m) renderMemberCard(d, m); else d.remove();
+  });
+  document.querySelectorAll('#screens [data-admin-members]').forEach(d => {
+    const top = d.querySelector('.scroll').scrollTop;
+    renderAdminMemberListIn(d);
+    d.querySelector('.scroll').scrollTop = top;
+  });
+  refreshTab();
+}
+function applySettings() {
+  const p = escAll((CLOUD.data.settings || {}).president || {});
+  CLUB.president = p.name || CLUB_BASE.president;
+  CLUB.gen = p.gen || CLUB_BASE.gen;
+  CLUB.presidentGuide = p.guide || CLUB_BASE.presidentGuide;
+  refreshTab();
+}
+// 보고 있는 탭을 새 내용으로 다시 그린다. 위에 다른 화면이 열려 있거나 검색 중이면 닫힌 뒤에 그린다
+function refreshTab() {
+  if (!['home', 'members', 'exec'].includes(currentTab)) return;
+  const el = document.querySelector('#screens .screen');
+  if (!el) return;
+  if (document.querySelectorAll('#screens .screen').length > 1 || document.getElementById('member-search')?.value) { CLOUD.dirty = true; return; }
+  CLOUD.dirty = false;
+  const top = el.querySelector('.scroll')?.scrollTop || 0;
+  ({ home: renderHome, members: renderMembers, exec: renderExec })[currentTab](el);
+  const sc = el.querySelector('.scroll');
+  if (sc) sc.scrollTop = top;
+}
+new MutationObserver(() => { if (CLOUD.dirty) refreshTab(); }).observe(document.getElementById('screens'), { childList: true });
+
+// 관리자 저장. 실패하면 화면에 보여 줄 한국어 메시지로 예외를 던진다
+let _authReady = new Promise(done => { const off = auth.onAuthStateChanged(() => { off(); done(); }); });
+async function cloudWrite(job) {
+  await _authReady;
+  if (!auth.currentUser || !CLOUD.keys.length) throw new Error('저장 연결이 끊겼습니다. 로그아웃 후 다시 로그인해주세요');
+  const batch = db.batch();
+  await job(batch);
+  let timer;
+  try {
+    await Promise.race([batch.commit(), new Promise((_, no) => { timer = setTimeout(() => no({ code: 'slow' }), 15000); })]);
+  } catch(e) {
+    throw new Error({
+      'slow': '인터넷 연결이 늦습니다. 연결되면 자동으로 저장됩니다',
+      'permission-denied': '저장 권한이 없습니다. 로그아웃 후 다시 로그인해주세요',
+      'resource-exhausted': '오늘 저장 한도를 넘었습니다. 내일 다시 시도해주세요'
+    }[e.code] || e.message);
+  } finally { clearTimeout(timer); }
+}
+const cloudPut = (col, id, obj) => cloudWrite(async b => b.set(db.collection(col).doc(String(id)), await cloudSeal(obj)));
+const cloudAdd = (col, obj) => cloudPut(col, db.collection(col).doc().id, { ...obj, at: Date.now() });
+const cloudDelete = (...refs) => cloudWrite(async b => refs.forEach(([col, id]) => b.delete(db.collection(col).doc(id))));
+// 화면용으로 바꾸기 전의 회원 정보
+const rawMember = id => ({ ...BASE_MEMBERS.find(m => m.id === id), ...(CLOUD.data.members || {})[id] });
+// 원래 명부와 달라진 항목만 저장한다
+function saveMemberPatch(id, patch) {
+  const base = BASE_MEMBERS.find(m => m.id === id) || {};
+  const next = { ...((CLOUD.data.members || {})[id] || {}), ...patch };
+  delete next.id;
+  Object.keys(next).forEach(k => { if (next[k] === (base[k] ?? '')) delete next[k]; });
+  return cloudPut('members', id, next);
+}
+
+// 웹 주소를 정리한다. 주소가 아니면 예외
+function webUrl(v) {
+  if (!v) return '';
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'https://' + v); } catch(e) {}
+  if (!u || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw new Error('인터넷 주소를 확인해주세요 (예: https://...)');
+  return u.href.replace(/'/g, '%27');
+}
+
+// 사진을 줄여 JPEG 데이터 주소로 바꾼다 (문서 하나에 1MB까지만 저장할 수 있다)
+async function shrinkPhoto(file, sizes, limit) {
+  const src = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = src;
+    await img.decode();
+  } catch(e) {
+    URL.revokeObjectURL(src);
+    throw new Error('열 수 없는 사진입니다. JPG나 PNG 사진을 골라주세요');
+  }
+  let out = '';
+  for (const size of sizes) for (const q of [.82, .7, .55]) {
+    const r = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    out = c.toDataURL('image/jpeg', q);
+    if (out.length <= limit) { URL.revokeObjectURL(src); return out; }
+  }
+  URL.revokeObjectURL(src);
+  throw new Error('사진이 너무 큽니다. 다른 사진을 골라주세요');
+}
+
 async function saveNotice() {
   const title = (document.getElementById('notice-title')||{}).value?.trim();
   const content = (document.getElementById('notice-content')||{}).value?.trim();
@@ -595,10 +761,10 @@ async function saveNotice() {
   const btn = document.querySelector('[onclick="saveNotice()"]');
   if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
   try {
-    await db.collection('notices').add({
+    const t = new Date();
+    await cloudAdd('notices', {
       title, content, author: currentUser ? currentUser.name : '',
-      date: new Date().toISOString().slice(0,10),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      date: [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2,'0')).join('-')
     });
     showToast('공지사항이 등록됐습니다');
     setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
@@ -614,24 +780,17 @@ async function saveNewMember() {
   if (!name || !b || !f) { showToast('이름, 생년월일, 휴대폰은 필수입니다'); return; }
   const birth = parseBirth(b);
   if (birth.length !== 8) { showToast('생년월일 형식을 확인해주세요 (예: 1990.1.1)'); return; }
+  if (MEMBERS_CLEAN.some(m => m.name === name && parseBirth(m.b) === birth)) { showToast('이미 등록된 회원입니다'); return; }
   const btn = document.querySelector('[onclick="saveNewMember()"]');
   if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
   try {
-    const existing = await db.collection('members').doc(birth).get();
-    if (existing.exists) {
-      showToast('이미 등록된 생년월일입니다');
-      if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
-      return;
-    }
-    const newId = Math.max(...MEMBERS_CLEAN.map(m=>m.id), 0) + 1;
-    const member = { id: newId, name, role: g('new-role'), co: g('new-co'), coAddr: g('new-coAddr'),
-      f, b, spouse: g('new-spouse'), j: g('new-j'), bizImg: '', bizText: '', dicaUrl: '' };
-    await db.collection('members').doc(birth).set({
-      ...member, birth, status: 'active', createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    MEMBERS_CLEAN.push(member);
-    showToast(name + ' 회원이 등록됐습니다');
-    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+    // 원래 명부의 번호와 겹치지 않게 1000번부터 쓴다
+    const id = Math.max(999, ...Object.keys(CLOUD.data.members || {}).map(Number)) + 1;
+    const role = g('new-role') || '회원';
+    await cloudPut('members', id, { name, role, status: role, group: '일반', co: g('new-co'), coAddr: g('new-coAddr'),
+      f, b: [birth.slice(0,4), +birth.slice(4,6), +birth.slice(6)].join('.'), spouse: g('new-spouse'), j: g('new-j') });
+    showToast(name + ' 회원이 등록됐습니다. 로그인 코드는 따로 발급해야 합니다');
+    setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
   } catch(e) {
     showToast('등록 실패: ' + e.message);
     if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
@@ -645,63 +804,48 @@ async function saveGalleryEntry() {
   if (!title) { showToast('행사명을 입력해주세요'); return; }
   const btn = document.getElementById('gallery-save-btn');
   if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
-  let url = '';
   try {
-    const fileInput = document.getElementById('gallery-file');
-    if (fileInput && fileInput.files.length > 0) {
-      const file = fileInput.files[0];
-      const storageRef = storage.ref('gallery/' + Date.now() + '_' + file.name);
-      const task = storageRef.put(file);
-      const progressWrap = document.getElementById('gallery-progress-wrap');
-      const progressBar = document.getElementById('gallery-progress-bar');
-      const progressText = document.getElementById('gallery-progress-text');
-      if (progressWrap) progressWrap.style.display = 'block';
-      task.on('state_changed', snapshot => {
-        const pct = Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100);
-        if (progressBar) progressBar.style.width = pct + '%';
-        if (progressText) progressText.textContent = pct + '%';
-        if (btn) btn.textContent = '업로드 중... ' + pct + '%';
-      });
-      const snap = await task;
-      url = await snap.ref.getDownloadURL();
-    }
-    await db.collection('gallery').add({
-      title, date, desc, url, thumb: url,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    const file = document.getElementById('gallery-file')?.files[0];
+    const id = db.collection('gallery').doc().id;
+    // 목록에는 작은 사진만 넣고, 큰 사진은 눌렀을 때 따로 불러온다
+    const thumb = file ? await shrinkPhoto(file, [360], 60000) : '';
+    const img = file ? await shrinkPhoto(file, [1600, 1280, 1024, 800], 900000) : '';
+    await cloudWrite(async b => {
+      b.set(db.collection('gallery').doc(id), await cloudSeal({ title, date, desc, thumb, at: Date.now() }));
+      if (img) b.set(db.collection('photos').doc(id), await cloudSeal({ img }));
     });
     showToast('갤러리에 등록됐습니다');
-    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+    setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
   } catch(e) {
     showToast('등록 실패: ' + e.message);
     if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
   }
 }
 
-async function restoreMember(birth) {
+async function restoreMember(id, btn) {
   try {
-    await db.collection('members').doc(birth).set({ status: 'active' }, { merge: true });
+    await saveMemberPatch(+id, { left: '' });
     showToast('복귀 처리됐습니다');
+    const s = btn.closest('.screen');
     showAdminBlockList();
-    const ss = document.querySelectorAll('#screens .screen');
-    if (ss.length > 1) ss[ss.length-2].remove();
+    s.remove();
   } catch(e) { showToast('처리 실패: ' + e.message); }
 }
 
 async function savePresidentInfo() {
-  const name = (document.getElementById('pres-name')||{}).value?.trim()||'';
-  const gen = (document.getElementById('pres-gen')||{}).value?.trim()||'';
-  const guide = (document.getElementById('pres-guide')||{}).value?.trim()||'';
+  const g = id => (document.getElementById(id)||{}).value?.trim()||'';
+  const btn = document.querySelector('[onclick="savePresidentInfo()"]');
+  btn.disabled = true; btn.textContent = '저장 중...';
   try {
-    await db.collection('settings').doc('president').set(
-      { name, gen, guide, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
-    );
-    CLUB.presidentGuide = guide;
+    await cloudPut('settings', 'president', { name: g('pres-name'), gen: g('pres-gen'), guide: g('pres-guide') });
     showToast('저장됐습니다');
-  } catch(e) { showToast('저장 실패: ' + e.message); }
+    setTimeout(() => btn.closest('.screen')?.remove(), 800);
+  } catch(e) {
+    showToast('저장 실패: ' + e.message);
+    btn.disabled = false; btn.textContent = '저장하기';
+  }
 }
 
-let firestoreNotices = null;
-let firestoreGallery = null;
 
 const KA = ['가','나','다','라','마','바','사','아','자','차','카','타','파','하'];
 
@@ -789,7 +933,7 @@ function showTab(tab) {
   else if (tab==='gallery') renderGallery(div);
 }
 
-async function showMember(id) {
+function showMember(id) {
   if (isGuest) { showToast('로그인 후 열람 가능합니다'); return; }
   const m = MEMBERS_CLEAN.find(x => x.id === id);
   if (!m) return;
@@ -799,21 +943,8 @@ async function showMember(id) {
   div.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;flex-direction:column';
   screens.appendChild(div);
 
-  // Firestore에서 링크 데이터 로드
-  let extra = { dicaUrl: '', bizImgUrl: '' };
-  try {
-    const birth = parseBirth(m.b);
-    if (birth) {
-      const snap = await db.collection('members').doc(birth).get();
-      if (snap.exists) {
-        const d = snap.data();
-        extra.dicaUrl = d.dicaUrl || '';
-        extra.bizImgUrl = d.bizImgUrl || '';
-      }
-    }
-  } catch(e) {}
-
-  renderMemberCard(div, m, extra);
+  div.dataset.member = id;
+  renderMemberCard(div, m);
 }
 
 // ===== 명함 이미지 팝업 =====
@@ -826,7 +957,9 @@ function showBizCard(url) {
 }
 
 // ===== 관리자: 회원 링크 편집 =====
-function editMemberLinks(memberId, birth) {
+function editMemberLinks(id) {
+  const m = MEMBERS_CLEAN.find(x => x.id === id);
+  if (!m) return;
   const screens = document.getElementById('screens');
   const div = document.createElement('div');
   div.className = 'screen';
@@ -843,42 +976,33 @@ function editMemberLinks(memberId, birth) {
   <div class="scroll" style="padding:20px 16px">
     <div style="margin-bottom:16px">
       <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px"><span class="ms" aria-hidden="true">badge</span> DiCA 디지털 명함 URL</div>
-      <input id="edit-dica-url" type="url" placeholder="https://jinjjabg-hub.github.io/..." value=""
+      <input id="edit-dica-url" type="url" placeholder="https://..." value="${m.dicaUrl||''}"
         style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
       <div style="font-size:12px;color:var(--muted);margin-top:6px">입력하면 '디지털 명함 보기' 버튼이 생겨요</div>
     </div>
     <div style="margin-bottom:24px">
       <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px"><span class="ms" aria-hidden="true">contact_page</span> 일반 명함 이미지 URL</div>
-      <input id="edit-biz-img" type="url" placeholder="https://..." value=""
+      <input id="edit-biz-img" type="url" placeholder="https://..." value="${m.bizImgUrl||''}"
         style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
       <div style="font-size:12px;color:var(--muted);margin-top:6px">DiCA가 없을 때 '명함 보기' 버튼이 생겨요</div>
     </div>
     <div id="edit-status" style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px"></div>
-    <button onclick="saveMemberLinks('${birth}', this)" class="btn-primary btn-gold">저장</button>
+    <button onclick="saveMemberLinks(${id}, this)" class="btn-primary btn-gold">저장</button>
   </div>`;
-
-  // 기존 값 로드
-  db.collection('members').doc(birth).get().then(snap => {
-    if (snap.exists) {
-      const d = snap.data();
-      div.querySelector('#edit-dica-url').value = d.dicaUrl || '';
-      div.querySelector('#edit-biz-img').value = d.bizImgUrl || '';
-    }
-  }).catch(()=>{});
 }
 
-async function saveMemberLinks(birth, btn) {
-  const dicaUrl = document.getElementById('edit-dica-url').value.trim();
-  const bizImgUrl = document.getElementById('edit-biz-img').value.trim();
+async function saveMemberLinks(id, btn) {
   const status = document.getElementById('edit-status');
   btn.disabled = true;
   btn.textContent = '저장 중...';
   try {
-    await db.collection('members').doc(birth).set({ dicaUrl, bizImgUrl }, { merge: true });
+    await saveMemberPatch(id, {
+      dicaUrl: webUrl(document.getElementById('edit-dica-url').value.trim()),
+      bizImgUrl: webUrl(document.getElementById('edit-biz-img').value.trim())
+    });
     status.style.color = 'green';
     status.innerHTML = '<span class="ms" aria-hidden="true">check_circle</span> 저장됐어요!';
-    btn.textContent = '저장';
-    btn.disabled = false;
+    setTimeout(() => btn.closest('.screen')?.remove(), 800);
   } catch(e) {
     status.style.color = 'red';
     status.textContent = '저장 실패: ' + e.message;
@@ -1014,7 +1138,7 @@ function calendarMove(dir) {
   _calMonth += dir;
   if (_calMonth > 12) { _calMonth = 1; _calYear++; }
   if (_calMonth < 1) { _calMonth = 12; _calYear--; }
-  refreshCalendar();
+  loadCalEvents();
 }
 
 function refreshCalendar() {
@@ -1027,9 +1151,10 @@ function refreshCalendar() {
 function showDayDetail(year, month, day) {
   const birthdays = getBirthdays(year, month).filter(b => b.day === day);
   const events = _calEvents.filter(e => parseInt(e.day) === day);
-  if (!birthdays.length && !events.length) return;
+  if (!birthdays.length && !events.length && !isAdmin) return;
 
   const overlay = document.createElement('div');
+  overlay.id = 'day-detail';
   overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
   overlay.onclick = e => { if(e.target===overlay) overlay.remove(); };
 
@@ -1040,6 +1165,7 @@ function showDayDetail(year, month, day) {
     html += `<div style="background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:12px;padding:12px 14px;margin-bottom:8px">
       <div style="font-size:14px;font-weight:700;color:var(--ink)"><span class="ms" aria-hidden="true">event</span> ${e.title}</div>
       ${e.memo?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${e.memo}</div>`:''}
+      ${isAdmin?`<button onclick="deleteCalEvent('${e.id}',this)" style="margin-top:8px;padding:5px 12px;background:none;border:1.5px solid #e44;color:#e44;border-radius:8px;font-size:12px;cursor:pointer">일정 삭제</button>`:''}
     </div>`;
   });
 
@@ -1076,26 +1202,25 @@ async function saveCalEvent(year, month, day) {
   if (!title) { showToast('제목을 입력해주세요'); return; }
   const memo = document.getElementById('evt-memo').value.trim();
   try {
-    await db.collection('events').add({
-      year, month, day, title, memo,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    await cloudAdd('events', { year, month, day, title, memo });
     showToast('일정이 등록됐습니다');
-    document.body.querySelector('div[style*="position:fixed"][style*="z-index:9999"]')?.remove();
-    loadCalEvents(_calYear, _calMonth);
+    document.getElementById('day-detail')?.remove();
   } catch(e) {
     showToast('저장 실패: ' + e.message);
   }
 }
 
-async function loadCalEvents(year, month) {
+async function deleteCalEvent(id, btn) {
+  if (!confirm('이 일정을 삭제할까요?')) return;
   try {
-    const snap = await db.collection('events')
-      .where('year','==',year).where('month','==',month).get();
-    _calEvents = snap.docs.map(d => ({...d.data(), id: d.id}));
-  } catch(e) {
-    _calEvents = [];
-  }
+    await cloudDelete(['events', id]);
+    showToast('일정이 삭제됐습니다');
+    document.getElementById('day-detail')?.remove();
+  } catch(e) { showToast('삭제 실패: ' + e.message); }
+}
+
+function loadCalEvents() {
+  _calEvents = cloudRows('events').filter(e => e.year === _calYear && e.month === _calMonth).map(escAll);
   refreshCalendar();
 }
 
@@ -1180,32 +1305,27 @@ function renderHome(el) {
 
     <div class="section-label">최근 공지사항</div>
     <div id="home-notices" style="margin:0 16px 18px">
-      ${NOTICES.slice(0,3).map(n=>`
-      <div onclick="showTab('news')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer">
-        <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.title}</div>
-        <div style="font-size:12px;color:var(--muted)">${n.date} · ${n.author||''}</div>
-      </div>`).join('')}
+      ${homeNoticesHtml()}
     </div>
   </div>`;
 
-  // 달력 초기 렌더링 (생일만 먼저)
-  const _initBirthdays = getBirthdays(_calYear, _calMonth);
-  const calEl = document.getElementById('home-calendar');
-  if (calEl) calEl.innerHTML = renderCalendar(_calYear, _calMonth, [], _initBirthdays);
-  // Firestore 일정 로드
-  loadCalEvents(_calYear, _calMonth);
+  loadCalEvents();
+}
 
-  _unsubs['home_notices'] = db.collection('notices').orderBy('createdAt','desc').limit(3).onSnapshot(snap => {
-    const el2 = document.getElementById('home-notices');
-    if (!el2) return;
-    const items = snap.empty ? NOTICES.slice(0,3) : snap.docs.map(d=>({...d.data(),id:d.id}));
-    el2.innerHTML = items.length ? items.map(n=>`
+// 등록된 공지가 없을 때만 예시 공지를 보여 준다
+const noticeList = () => cloudRows('notices').length ? newest('notices').map(escAll) : NOTICES;
+function refreshNotices() {
+  const home = document.getElementById('home-notices');
+  if (home) home.innerHTML = homeNoticesHtml();
+  const list = document.getElementById('notice-list');
+  if (list) renderNoticeList(list, noticeList());
+}
+function homeNoticesHtml() {
+  return noticeList().slice(0,3).map(n=>`
       <div onclick="showTab('news')" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;cursor:pointer">
         <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.title}</div>
         <div style="font-size:12px;color:var(--muted)">${n.date||''} · ${n.author||''}</div>
-      </div>`).join('') :
-      '<div style="color:var(--muted);font-size:14px;text-align:center;padding:20px">등록된 공지사항이 없습니다</div>';
-  }, ()=>{});
+      </div>`).join('');
 }
 
 // ===== 회원 명부 =====
@@ -1305,10 +1425,9 @@ function filterMembers(q) {
 }
 
 // ===== 회원 카드 =====
-function renderMemberCard(el, m, extra) {
-  extra = extra || {};
-  const dicaUrl = extra.dicaUrl || '';
-  const bizImgUrl = extra.bizImgUrl || '';
+function renderMemberCard(el, m) {
+  const dicaUrl = m.dicaUrl || '';
+  const bizImgUrl = m.bizImgUrl || '';
   const dica = dicaUrl || m.dica;
   el.innerHTML = `
   <div class="appbar">
@@ -1351,12 +1470,12 @@ function renderMemberCard(el, m, extra) {
 
     <div style="padding:16px">
       ${dicaUrl
-        ? `<a href="${dicaUrl}" target="_blank" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
+        ? `<a href="${dicaUrl}" target="_blank" rel="noopener" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
         : bizImgUrl
           ? `<button onclick="showBizCard('${bizImgUrl}')" class="btn-primary" style="margin-bottom:10px;background:var(--navy)"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
           : ''}
       ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px"><span class="ms" aria-hidden="true">call</span> 전화 연결</button>` : ''}
-      ${isAdmin ? `<button onclick="editMemberLinks(${m.id},'${parseBirth(m.b)||''}')" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px"><span class="ms" aria-hidden="true">edit</span> 링크 / 명함 편집</button>` : ''}
+      ${isAdmin ? `<button onclick="editMemberLinks(${m.id})" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px"><span class="ms" aria-hidden="true">edit</span> 링크 / 명함 편집</button>` : ''}
     </div>
   </div>`;
 }
@@ -2432,16 +2551,11 @@ function renderNews(el) {
     <div id="notice-list"><div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div></div>
   </div>`;
 
-  const listEl = el.querySelector('#notice-list');
-  _unsubs['news'] = db.collection('notices').orderBy('createdAt','desc').onSnapshot(snap => {
-    if (snap.empty) { renderNoticeList(listEl, NOTICES); return; }
-    firestoreNotices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderNoticeList(listEl, firestoreNotices);
-  }, () => { renderNoticeList(listEl, NOTICES); });
+  refreshNotices();
 }
 
 function showNoticeDetail(id) {
-  const pool = firestoreNotices || NOTICES;
+  const pool = noticeList();
   const n = pool.find(x => String(x.id) === String(id));
   if(!n) return;
   const screens = document.getElementById('screens');
@@ -2455,12 +2569,12 @@ function showNoticeDetail(id) {
       <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">공지사항</div>
-    ${isAdmin ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
+    ${isAdmin && n.at ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
   </div>
   <div class="scroll" style="padding:20px">
     <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:10px">${n.title}</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:20px">${n.date} · ${n.author}</div>
-    <div style="font-size:15px;color:var(--ink);line-height:1.8">${n.content}</div>
+    <div style="font-size:15px;color:var(--ink);line-height:1.8;white-space:pre-line;overflow-wrap:anywhere">${n.content}</div>
   </div>`;
 }
 
@@ -2468,7 +2582,7 @@ async function deleteNotice(id, btn) {
   if (!confirm('이 공지를 삭제할까요?')) return;
   if (btn) { btn.disabled = true; btn.textContent = '삭제 중...'; }
   try {
-    await db.collection('notices').doc(id).delete();
+    await cloudDelete(['notices', id]);
     showToast('공지가 삭제됐습니다');
     setTimeout(() => { const s = btn && btn.closest('.screen'); if(s) s.remove(); }, 800);
   } catch(e) {
@@ -2485,7 +2599,7 @@ const GALLERY = [
 ];
 
 function galleryThumb(g) {
-  const src = g.url || g.thumb;
+  const src = g.thumb;
   if (src) return `<img src="${src}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"/>`;
   return `<span class="ms" aria-hidden="true" style="font-size:40px;color:rgba(255,255,255,.45)">image</span>`;
 }
@@ -2508,6 +2622,8 @@ function renderGalleryGrid(gridEl, list) {
   `).join('');
 }
 
+const galleryList = () => cloudRows('gallery').length ? newest('gallery').map(escAll) : GALLERY;
+
 function renderGallery(el) {
   el.innerHTML = `
   <div class="appbar">
@@ -2521,15 +2637,13 @@ function renderGallery(el) {
   </div>`;
 
   const gridEl = el.querySelector('#gallery-grid');
-  _unsubs['gallery'] = db.collection('gallery').orderBy('createdAt','desc').onSnapshot(snap => {
-    if (snap.empty) { renderGalleryGrid(gridEl, GALLERY); return; }
-    firestoreGallery = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderGalleryGrid(gridEl, firestoreGallery);
-  }, () => { renderGalleryGrid(gridEl, GALLERY); });
+  const draw = () => renderGalleryGrid(gridEl, galleryList());
+  draw();
+  if (CLOUD.keys.length) _unsubs['gallery'] = cloudListen('gallery', draw);
 }
 
 function showGalleryDetail(id) {
-  const pool = firestoreGallery || GALLERY;
+  const pool = galleryList();
   const g = pool.find(x => String(x.id) === String(id));
   if(!g) return;
   const screens = document.getElementById('screens');
@@ -2543,15 +2657,34 @@ function showGalleryDetail(id) {
       <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">${g.title}</div>
+    ${isAdmin && g.at ? `<button onclick="deleteGallery('${g.id}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
   </div>
   <div class="scroll" style="padding:20px">
     <div style="background:linear-gradient(135deg,#1c3e72,#0e2140);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
-      ${(g.url||g.thumb) ? `<img src="${g.url||g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
+      ${g.thumb ? `<img class="g-photo" src="${g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
     </div>
     <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px">${g.title}</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
-    <div style="font-size:15px;color:var(--ink)">${g.desc||''}</div>
+    <div style="font-size:15px;color:var(--ink);white-space:pre-line">${g.desc||''}</div>
   </div>`;
+  const img = div.querySelector('.g-photo');
+  if (!img) return;
+  img.style.cursor = 'zoom-in';
+  img.onclick = () => showBizCard(img.src);
+  db.collection('photos').doc(String(g.id)).get().then(cloudOpen).then(p => { img.src = p.img; }).catch(()=>{});
+}
+
+async function deleteGallery(id, btn) {
+  if (!confirm('이 사진을 삭제할까요?')) return;
+  btn.disabled = true; btn.textContent = '삭제 중...';
+  try {
+    await cloudDelete(['gallery', id], ['photos', id]);
+    showToast('사진이 삭제됐습니다');
+    btn.closest('.screen')?.remove();
+  } catch(e) {
+    showToast('삭제 실패: ' + e.message);
+    btn.disabled = false; btn.textContent = '삭제';
+  }
 }
 
 
@@ -2623,7 +2756,7 @@ function renderAdminPage(el) {
     </div>
 
     <div style="margin:16px;padding:12px 16px;background:var(--paper-d);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7">
-      <span class="ms" aria-hidden="true">info</span> 공지·갤러리·일정은 Firebase에 저장됩니다.<br>회원 정보 수정, 탈퇴(접근 차단), 로그인 코드 재발급은 암호화 파일을 다시 만들어야 적용됩니다.
+      <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>신규 회원의 로그인 코드 발급과 코드 재발급은 따로 요청해야 합니다.
     </div>
   </div>`;
 }
@@ -2656,6 +2789,7 @@ function showAdminMemberList() {
   div.className = 'screen';
   div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
   screens.appendChild(div);
+  div.dataset.adminMembers = '1';
   renderAdminMemberListIn(div);
 }
 
@@ -2696,7 +2830,7 @@ function showAdminEditMember(id) {
       <input id="edit-bizText-${id}" value="${m.bizText||''}" placeholder="예: 세림기업 · 대표이사" style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
     </div>
     <button onclick="saveAdminEdit(${id})" class="btn-primary" style="margin-top:8px">저장하기</button>
-    <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id})" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid #e44;color:#e44;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
+    <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id}, this)" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid #e44;color:#e44;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
   </div>`;
 }
 
@@ -2704,47 +2838,33 @@ async function saveAdminEdit(id) {
   const m = MEMBERS_CLEAN.find(x=>x.id===id);
   if (!m) return;
   const g = k => (document.getElementById('edit-'+k+'-'+id)||{}).value?.trim()||'';
-  const birth = parseBirth(m.b);
-  if (!birth || birth.length !== 8) { showToast('생년월일이 올바르지 않습니다'); return; }
-  const data = {
-    name: g('name'), role: g('role'), group: g('group'), co: g('co'), coAddr: g('coAddr'),
-    f: g('f'), b: g('b'), j: g('j'), spouse: g('spouse'),
-    dicaUrl: g('dica'), bizImg: g('bizImg'), bizText: g('bizText'),
-    id: m.id, birth: birth, status: m.status || 'active',
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  };
+  if (!g('name')) { showToast('이름을 입력해주세요'); return; }
+  if (g('b') && parseBirth(g('b')).length !== 8) { showToast('생년월일 형식을 확인해주세요 (예: 1990.1.1)'); return; }
   const btn = document.querySelector('[onclick="saveAdminEdit('+id+')"]');
   if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
   try {
-    await db.collection('members').doc(birth).set(data, { merge: true });
-    Object.assign(m, data);
+    const patch = { dicaUrl: webUrl(g('dica')) };
+    ['name','role','group','co','coAddr','f','b','j','spouse','bizImg','bizText'].forEach(k => { patch[k] = g(k); });
+    // 카드에 보이는 직책 문구도 바뀐 직책에 맞춘다
+    const { role = '', status = '' } = rawMember(id);
+    if (patch.role !== role) patch.status = role && status.includes(role) ? status.replace(role, patch.role) : patch.role;
+    await saveMemberPatch(id, patch);
     showToast('저장됐습니다');
-    setTimeout(() => {
-      const ss = document.querySelectorAll('#screens .screen');
-      if (ss.length > 0) {
-        ss[ss.length-1].remove();
-        const remaining = document.querySelectorAll('#screens .screen');
-        if (remaining.length > 0) {
-          const top = remaining[remaining.length-1];
-          const title = top.querySelector('.appbar-title');
-          if (title && title.textContent === '회원 목록 관리') renderAdminMemberListIn(top);
-        }
-      }
-    }, 800);
+    setTimeout(() => btn && btn.closest('.screen')?.remove(), 800);
   } catch(e) {
     showToast('저장 실패: ' + e.message);
     if (btn) { btn.disabled = false; btn.textContent = '저장하기'; }
   }
 }
 
-async function blockMember(id) {
+async function blockMember(id, btn) {
   const m = MEMBERS_CLEAN.find(x=>x.id===id);
   if (!m) return;
-  const birth = parseBirth(m.b);
+  if (currentUser && currentUser.id === id) { showToast('본인은 탈퇴 처리할 수 없습니다'); return; }
   try {
-    await db.collection('members').doc(birth).set({ status: '탈퇴' }, { merge: true });
+    await saveMemberPatch(id, { left: true });
     showToast(m.name + ' 탈퇴 처리됐습니다');
-    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
+    if (btn) setTimeout(() => btn.closest('.screen')?.remove(), 800);
   } catch(e) { showToast('처리 실패: ' + e.message); }
 }
 
@@ -2788,7 +2908,7 @@ function showAdminPhotoUpload() {
     <div style="padding:12px 16px;background:var(--paper-d);font-size:13px;color:var(--muted)">
       회원을 선택하고 사진을 업로드하세요
     </div>
-    ${MEMBERS_CLEAN.slice(0,20).map(m => `
+    ${MEMBERS_CLEAN.map(m => `
     <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:12px">
       ${avatar(m.name, false, 44, m.id)}
       <div style="flex:1">
@@ -2808,16 +2928,13 @@ async function uploadMemberPhoto(id, input) {
   if (!file) return;
   showToast('업로드 중...');
   try {
-    const ref = storage.ref('members/' + id + '.jpg');
-    const snap = await ref.put(file);
-    const url = await snap.ref.getDownloadURL();
-    const m = MEMBERS_CLEAN.find(x=>x.id===id);
-    if (m) {
-      const birth = parseBirth(m.b);
-      await db.collection('members').doc(birth).set({ photoUrl: url }, { merge: true });
-    }
+    const photo = await shrinkPhoto(file, [400, 320], 60000);
+    await saveMemberPatch(id, { photo });
+    const pic = input.closest('div').firstElementChild;
+    pic.outerHTML = avatar(MEMBERS_CLEAN.find(m => m.id === id)?.name, false, 44, id);
     showToast('사진이 업로드됐습니다');
   } catch(e) { showToast('업로드 실패: ' + e.message); }
+  input.value = '';
 }
 
 function showAdminAddNotice() {
@@ -2878,12 +2995,6 @@ function showAdminAddGallery() {
       <div id="gallery-preview" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden;height:160px;background:var(--line)">
         <img id="gallery-preview-img" style="width:100%;height:100%;object-fit:cover"/>
       </div>
-      <div id="gallery-progress-wrap" style="display:none;margin-top:10px">
-        <div style="background:var(--line);border-radius:99px;height:8px;overflow:hidden">
-          <div id="gallery-progress-bar" style="height:100%;background:var(--navy);border-radius:99px;width:0%;transition:width .2s"></div>
-        </div>
-        <div id="gallery-progress-text" style="font-size:12px;color:var(--muted);text-align:right;margin-top:4px">0%</div>
-      </div>
     </div>
     <div style="margin-bottom:14px">
       <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">설명</label>
@@ -2910,24 +3021,16 @@ function showAdminBlockList() {
     <div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">불러오는 중...</div>
   </div>`;
 
-  db.collection('members').where('status','==','탈퇴').get().then(snap => {
-    const listEl = div.querySelector('#block-list-content');
-    if (snap.empty) {
-      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px">check_circle</span></div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
-      return;
-    }
-    listEl.innerHTML = snap.docs.map(d => {
-      const m = d.data();
-      return `<div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px">
-        ${avatar(m.name||'?', false, 40, null)}
-        <div style="flex:1"><div style="font-size:15px;font-weight:700">${m.name||'?'}</div><div style="font-size:12px;color:var(--muted)">${m.birth||d.id}</div></div>
-        <button onclick="restoreMember('${d.id}')" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">복귀</button>
+  const listEl = div.querySelector('#block-list-content');
+  const left = cloudRows('members').filter(o => o.left);
+  listEl.innerHTML = left.length ? left.map(o => {
+    const m = escAll({ ...BASE_MEMBERS.find(x => String(x.id) === o.id), ...o });
+    return `<div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px">
+        ${avatar(m.name, false, 40, o.id)}
+        <div style="flex:1"><div style="font-size:15px;font-weight:700">${m.name}</div><div style="font-size:12px;color:var(--muted)">${m.b||''}</div></div>
+        <button onclick="restoreMember('${o.id}', this)" style="padding:6px 12px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer">복귀</button>
       </div>`;
-    }).join('');
-  }).catch(() => {
-    const listEl = div.querySelector('#block-list-content');
-    listEl.innerHTML = '<div style="text-align:center;color:#e44;padding:30px">불러오기 실패</div>';
-  });
+  }).join('') : '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px">check_circle</span></div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
 }
 
 
