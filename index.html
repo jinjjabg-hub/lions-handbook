@@ -310,7 +310,7 @@ const CLUB = {
   bank:'부산은행 101-2012-6795-02', bankHolder:'예금주: 부산라이온스클럽 김근우',
   intlPresident:'마크 S. 라이언 (미국)', intlTheme:'봉사, 우리의 뿌리 · Rooted in service!',
   governor:'이숙희 (부산 삼미L.C)', governorTheme:'지속가능한 사랑, 이어지는 봉사! · Sustainable Love, Continuous Service!',
-  presidentGuide:'웃으며 봉사하고, 즐기며 성장하는 라이온!'
+  presidentGuide:'웃으며 봉사하고,\n즐기며 성장하는 라이온!'
 };
 
 // 누구나 볼 수 있는 항목(이름·직책)만 둔다. 나머지는 data/handbook.bin에 암호화되어 있으며
@@ -1128,7 +1128,7 @@ function renderHome(el) {
         ${avatar(CLUB.president,true,56,CLUB.presidentId)}
         <div style="flex:1;min-width:0">
           <div style="font-size:11px;color:var(--gold-d);font-weight:700">${CLUB.gen} 회장 · 회장지침</div>
-          <div style="font-size:18px;font-weight:800;color:var(--navy);margin-top:3px;line-height:1.3;word-break:keep-all">${CLUB.presidentGuide}</div>
+          <div style="font-size:18px;font-weight:800;color:var(--navy);margin-top:3px;line-height:1.3;word-break:keep-all;white-space:pre-line">${CLUB.presidentGuide}</div>
           <div style="font-size:13px;color:var(--muted);margin-top:3px">회장 <b style="color:var(--ink)">${CLUB.president}</b> L</div>
         </div>
         <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
