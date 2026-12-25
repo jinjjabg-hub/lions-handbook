@@ -1451,7 +1451,6 @@ function filterMembers(q) {
 // ===== 회원 카드 =====
 function renderMemberCard(el, m) {
   const dicaUrl = m.dicaUrl || '';
-  const bizImgUrl = m.bizImgUrl || '';
   const dica = dicaUrl || m.dica;
   el.innerHTML = `
   <div class="appbar">
@@ -1495,8 +1494,8 @@ function renderMemberCard(el, m) {
     <div style="padding:16px">
       ${dicaUrl
         ? `<a href="${dicaUrl}" target="_blank" rel="noopener" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
-        : bizImgUrl
-          ? `<button onclick="showBizCard('${bizImgUrl}')" class="btn-primary" style="margin-bottom:10px;background:var(--navy)"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
+        : m.bizPhoto
+          ? `<button onclick="openBizPhoto(${m.id}, this)" class="btn-primary" style="margin-bottom:10px;background:var(--navy)"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
           : ''}
       ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px"><span class="ms" aria-hidden="true">call</span> 전화 연결</button>` : ''}
       ${isAdmin ? `<button onclick="showAdminEditMember(${m.id})" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px"><span class="ms" aria-hidden="true">edit</span> 회원 정보 · 명함 편집</button>` : ''}
@@ -2846,8 +2845,15 @@ function showAdminEditMember(id) {
       <input id="edit-dica-${id}" value="${m.dicaUrl||''}" placeholder="https://..." style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
     </div>
     <div style="margin-bottom:14px">
-      <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">명함 사진 주소 (디지털 명함이 없을 때 '명함 보기' 버튼이 생겨요)</label>
-      <input id="edit-bizImgUrl-${id}" value="${m.bizImgUrl||''}" placeholder="https://..." style="width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:var(--card);color:var(--ink);outline:none"/>
+      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">명함 사진 (디지털 명함이 없을 때 '명함 보기' 버튼이 생겨요)</div>
+      <img id="edit-biz-preview-${id}" alt="명함 사진 미리보기" style="display:none;width:100%;max-height:220px;object-fit:contain;background:var(--paper-d);border-radius:10px;margin-bottom:8px"/>
+      <div style="display:flex;gap:8px">
+        <label style="flex:1;padding:13px;border:1.5px dashed var(--line);border-radius:10px;background:var(--card);color:var(--navy);font-size:14px;font-weight:700;text-align:center;cursor:pointer">
+          <span class="ms" aria-hidden="true">photo_camera</span> <span id="edit-biz-label-${id}">명함 사진 선택</span>
+          <input id="edit-biz-file-${id}" type="file" accept="image/*" style="display:none" onchange="pickBizPhoto(${id}, this)"/>
+        </label>
+        <button id="edit-biz-remove-${id}" type="button" onclick="removeBizPhoto(${id})" style="display:none;padding:0 16px;background:none;border:1.5px solid #e44;color:#e44;border-radius:10px;font-size:14px;cursor:pointer">사진 삭제</button>
+      </div>
     </div>
     <div style="margin-bottom:14px">
       <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">명함 문구 (카드 오른쪽 위에 표시)</label>
@@ -2856,6 +2862,39 @@ function showAdminEditMember(id) {
     <button onclick="saveAdminEdit(${id})" class="btn-primary" style="margin-top:8px">저장하기</button>
     <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id}, this)" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid #e44;color:#e44;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
   </div>`;
+  if (m.bizPhoto) {
+    setBizPreview(id, '', '다른 사진으로 바꾸기');
+    loadBizPhoto(id).then(src => { if (!bizFile(id)?.files[0] && !bizFile(id)?.dataset.removed) setBizPreview(id, src, '다른 사진으로 바꾸기'); }).catch(()=>{});
+  }
+}
+
+// 명함 사진은 용량이 커서 회원 정보와 따로 photos/biz_<번호>에 두고, 회원 정보에는 올린 시각(bizPhoto)만 남긴다
+const bizFile = id => document.getElementById('edit-biz-file-' + id);
+const loadBizPhoto = id => db.collection('photos').doc('biz_' + id).get().then(cloudOpen).then(p => p.img);
+function setBizPreview(id, src, label) {
+  const img = document.getElementById('edit-biz-preview-' + id);
+  if (!img) return;
+  img.style.display = src ? 'block' : 'none';
+  if (src) img.src = src;
+  document.getElementById('edit-biz-label-' + id).textContent = label;
+  document.getElementById('edit-biz-remove-' + id).style.display = label === '명함 사진 선택' ? 'none' : 'block';
+}
+function pickBizPhoto(id, input) {
+  if (!input.files[0]) return;
+  delete input.dataset.removed;
+  setBizPreview(id, URL.createObjectURL(input.files[0]), '다른 사진으로 바꾸기');
+}
+function removeBizPhoto(id) {
+  const input = bizFile(id);
+  input.value = '';
+  input.dataset.removed = '1';
+  setBizPreview(id, '', '명함 사진 선택');
+}
+async function openBizPhoto(id, btn) {
+  btn.disabled = true;
+  try { showBizCard(await loadBizPhoto(id)); }
+  catch(e) { showToast('명함을 불러오지 못했습니다. 잠시 후 다시 시도해주세요'); }
+  btn.disabled = false;
 }
 
 async function saveAdminEdit(id) {
@@ -2867,12 +2906,19 @@ async function saveAdminEdit(id) {
   const btn = document.querySelector('[onclick="saveAdminEdit('+id+')"]');
   if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
   try {
-    const patch = { dicaUrl: webUrl(g('dica')), bizImgUrl: webUrl(g('bizImgUrl')) };
+    const patch = { dicaUrl: webUrl(g('dica')) };
     ['name','role','group','co','coAddr','f','b','j','spouse','bizText'].forEach(k => { patch[k] = g(k); });
     // 카드에 보이는 직책 문구도 바뀐 직책에 맞춘다
     const before = rawMember(id), { role = '', status = '' } = before;
     if (patch.role !== role) patch.status = role && status.includes(role) ? status.replace(role, patch.role) : patch.role;
+    const input = bizFile(id), file = input?.files[0], removed = !file && input?.dataset.removed && before.bizPhoto;
+    if (file) {
+      const img = await shrinkPhoto(file, [1600, 1280, 1024, 800], 900000);
+      await cloudPut('photos', 'biz_' + id, { img });
+      patch.bizPhoto = Date.now();
+    } else if (removed) patch.bizPhoto = '';
     await saveMemberPatch(id, patch);
+    if (removed) await cloudDelete(['photos', 'biz_' + id]);
     await syncLogin(id, before, patch);
     showToast('저장됐습니다');
     setTimeout(() => btn && btn.closest('.screen')?.remove(), 800);
