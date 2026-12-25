@@ -1,9 +1,14 @@
-const CACHE_NAME = 'lions-handbook-v9';
+const CACHE_NAME = 'lions-handbook-v10';
 const ASSETS = [
   '/lions-handbook/',
   '/lions-handbook/index.html',
   '/lions-handbook/manifest.json',
   '/lions-handbook/photo/lions_emblem.svg',
+  '/lions-handbook/fonts/Paperlogy-4Regular.woff2',
+  '/lions-handbook/fonts/Paperlogy-5Medium.woff2',
+  '/lions-handbook/fonts/Paperlogy-7Bold.woff2',
+  '/lions-handbook/fonts/Paperlogy-8ExtraBold.woff2',
+  '/lions-handbook/fonts/material-symbols-lions.woff2',
   '/lions-handbook/data/keys.json',
   '/lions-handbook/data/handbook.bin'
 ];

@@ -11,13 +11,29 @@
 <meta property="og:url" content="https://jinjjabg-hub.github.io/lions-handbook/"/>
 <meta property="og:type" content="website"/>
 <link rel="manifest" href="manifest.json"/>
+<link rel="preload" href="fonts/Paperlogy-4Regular.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="fonts/material-symbols-lions.woff2" as="font" type="font/woff2" crossorigin/>
 <style>
+@font-face{font-family:'Paperlogy';src:url('fonts/Paperlogy-4Regular.woff2') format('woff2');font-weight:100 449;font-display:swap}
+@font-face{font-family:'Paperlogy';src:url('fonts/Paperlogy-5Medium.woff2') format('woff2');font-weight:450 599;font-display:swap}
+@font-face{font-family:'Paperlogy';src:url('fonts/Paperlogy-7Bold.woff2') format('woff2');font-weight:600 749;font-display:swap}
+@font-face{font-family:'Paperlogy';src:url('fonts/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:750 900;font-display:swap}
+@font-face{font-family:'Material Symbols Outlined';src:url('fonts/material-symbols-lions.woff2') format('woff2');font-weight:300 600;font-display:block}
 :root{
   --navy:#1a3a6b;--navy-d:#142d52;--gold:#f0c040;--gold-l:#f7e6ad;--gold-d:#b88a1e;
   --paper:#f4efe3;--paper-d:#ebe3d2;--card:#fffdf8;--ink:#23262b;--muted:#6a6d75;--line:#e3dccb;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sans-serif;background:#1a1e25;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;background:#1a1e25;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+/* 아이콘: 만두 앱과 같은 선 아이콘. 새 아이콘을 쓰려면 fonts/README.md 참고 */
+.ms{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.3em;line-height:1;width:1em;height:1em;overflow:hidden;display:inline-block;flex-shrink:0;vertical-align:-.24em;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400;user-select:none}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400}
+.appbar-back .ms{font-size:24px}
+.ico{width:40px;height:40px;border-radius:50%;background:rgba(26,58,107,.09);color:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico .ms{font-size:21px}
+.ico.gold{background:rgba(240,192,64,.24);color:#8a6510}
+.ico.danger{background:rgba(192,57,43,.1);color:#c0392b}
 #app{width:min(412px,100vw);height:min(892px,100vh);background:var(--paper);border-radius:min(46px,0px);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 11px #0c0f14}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);animation:fadeUp .25s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -42,11 +58,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
 .badge-status{background:rgba(26,58,107,.1);color:var(--navy)}
 
 /* 탭바 */
-#tabbar{background:#fff;border-top:1px solid var(--line);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0px);overflow:hidden}
-.tab-btn{flex:1;padding:6px 2px 4px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;font-weight:600;color:var(--muted);transition:color .15s;min-width:0;overflow:hidden;white-space:nowrap}
-.tab-btn.active{color:var(--navy)}
-.tab-btn svg{transition:transform .15s}
-.tab-btn.active svg{transform:scale(1.12)}
+#tabbar{background:var(--card);border-top:1px solid var(--line);display:flex;flex-shrink:0;padding:4px 2px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab-btn{flex:1;padding:6px 0 4px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);transition:color .15s;min-width:0;white-space:nowrap;position:relative}
+.tab-btn .ms{font-size:24px;font-variation-settings:'FILL' 0,'wght' 300}
+.tab-btn.active{color:var(--navy);font-weight:700}
+.tab-btn.active .ms{font-variation-settings:'FILL' 0,'wght' 500}
+.tab-btn.active::before{content:'';position:absolute;top:-5px;left:50%;width:24px;height:2px;margin-left:-12px;border-radius:2px;background:var(--navy)}
 
 /* 표지 */
 #cover{background:radial-gradient(130% 90% at 50% 8%,#21477f,#0d1f3d);color:#fff;align-items:center;justify-content:space-between;padding:0;text-align:center;position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
@@ -97,7 +114,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
 .reg-tab{width:20%;padding:9px 4px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;border:none;border-bottom:2px solid transparent;background:none;cursor:pointer;text-align:center;box-sizing:border-box}
 .reg-tab.active{color:var(--navy);border-bottom-color:var(--navy);background:rgba(26,58,107,.05)}
 .reg-content{padding:16px 20px;line-height:1.85;font-size:14px;color:var(--ink)}
-.reg-h1{font-size:18px;font-weight:800;color:var(--navy);margin:20px 0 8px;font-family:Georgia,serif}
+.reg-h1{font-size:18px;font-weight:800;color:var(--navy);margin:20px 0 8px}
 .reg-h2{font-size:15px;font-weight:700;color:var(--navy-d);margin:14px 0 6px}
 .search-box{margin:10px 16px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:15px;width:calc(100% - 32px);outline:none;color:var(--ink)}
 .search-box:focus{border-color:var(--navy)}
@@ -145,7 +162,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
       <div style="width:36px;height:1px;background:var(--gold);margin:12px auto 0;opacity:.7"></div>
     </div>
     <button id="cover-replay" type="button" onclick="playIntro(true)" aria-label="사자 포효 영상 소리와 함께 다시 보기">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 8.8a4.5 4.5 0 010 6.4M18.2 6a8.4 8.4 0 010 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="ms" aria-hidden="true" style="font-size:24px">volume_up</span>
     </button>
     <div id="cover-mid" style="display:flex;flex-direction:column;align-items:center">
       <img id="cover-emblem" src="photo/lions_emblem.svg" alt="라이온스 마크" style="width:160px;height:160px;object-fit:contain;margin:0 auto 16px;display:block" onerror="this.onerror=null;this.src='photo/lions_logo_transparent.png'">
@@ -165,7 +182,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
       <div style="font-size:14px;letter-spacing:7px;color:var(--gold-l);margin-bottom:24px;font-weight:500;text-align:center">WE&nbsp;&nbsp;SERVE</div>
       <button class="btn-primary btn-gold" onclick="startApp()" style="font-size:18px">
         회원수첩 펼치기
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ms" aria-hidden="true" style="font-size:24px">chevron_right</span>
       </button>
       <button onclick="startGuest()" style="width:100%;margin-top:12px;padding:13px;background:transparent;border:1.5px solid rgba(240,192,64,.4);border-radius:14px;color:rgba(247,230,173,.7);font-size:15px;font-weight:600;cursor:pointer;letter-spacing:1px">
         게스트로 둘러보기
@@ -177,7 +194,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
   <!-- 표지 포효 영상 -->
   <div id="intro">
     <video playsinline webkit-playsinline muted preload="none" disablepictureinpicture></video>
-    <button id="intro-sound" class="intro-btn" type="button" style="left:24px">🔊 소리 켜기</button>
+    <button id="intro-sound" class="intro-btn" type="button" style="left:24px"><span class="ms" aria-hidden="true">volume_up</span> 소리 켜기</button>
     <button id="intro-skip" class="intro-btn" type="button" style="right:24px">건너뛰기</button>
   </div>
   <script>
@@ -232,31 +249,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sa
     <div id="screens" style="flex:1;position:relative;overflow:hidden"></div>
     <div id="tabbar">
       <button class="tab-btn active" onclick="showTab('home')" id="tab-home">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span class="ms" aria-hidden="true">home</span>
         홈
       </button>
       <button class="tab-btn" onclick="showTab('exec')" id="tab-exec">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="ms" aria-hidden="true">account_tree</span>
         집행부
       </button>
       <button class="tab-btn" onclick="showTab('members')" id="tab-members">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="2"/><path d="M3 21v-1a6 6 0 0112 0v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="8" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M21 21v-1a4 4 0 00-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true">group</span>
         회원
       </button>
       <button class="tab-btn" onclick="showTab('rules')" id="tab-rules">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true">menu_book</span>
         규정
       </button>
       <button class="tab-btn" onclick="showTab('history')" id="tab-history">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ms" aria-hidden="true">history</span>
         연혁
       </button>
       <button class="tab-btn" onclick="showTab('news')" id="tab-news">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ms" aria-hidden="true">campaign</span>
         소식
       </button>
       <button class="tab-btn" onclick="showTab('gallery')" id="tab-gallery">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ms" aria-hidden="true">photo_library</span>
         갤러리
       </button>
     </div>
@@ -448,7 +465,7 @@ function showMyInfo() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">내 정보</div>
   </div>
@@ -463,7 +480,7 @@ function showMyInfo() {
     <div class="section-label">계정</div>
     <div class="card">
       <div class="row" onclick="doLogout()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">🚪</div>
+        <div class="ico danger"><span class="ms" aria-hidden="true">logout</span></div>
         <div style="flex:1"><div class="row-val" style="color:#e44">로그아웃</div></div>
       </div>
     </div>
@@ -819,19 +836,19 @@ function editMemberLinks(memberId, birth) {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">링크 / 명함 편집</div>
   </div>
   <div class="scroll" style="padding:20px 16px">
     <div style="margin-bottom:16px">
-      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">🪪 DiCA 디지털 명함 URL</div>
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px"><span class="ms" aria-hidden="true">badge</span> DiCA 디지털 명함 URL</div>
       <input id="edit-dica-url" type="url" placeholder="https://jinjjabg-hub.github.io/..." value=""
         style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
       <div style="font-size:12px;color:var(--muted);margin-top:6px">입력하면 '디지털 명함 보기' 버튼이 생겨요</div>
     </div>
     <div style="margin-bottom:24px">
-      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">📇 일반 명함 이미지 URL</div>
+      <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px"><span class="ms" aria-hidden="true">contact_page</span> 일반 명함 이미지 URL</div>
       <input id="edit-biz-img" type="url" placeholder="https://..." value=""
         style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;outline:none;box-sizing:border-box;background:var(--card)">
       <div style="font-size:12px;color:var(--muted);margin-top:6px">DiCA가 없을 때 '명함 보기' 버튼이 생겨요</div>
@@ -859,12 +876,12 @@ async function saveMemberLinks(birth, btn) {
   try {
     await db.collection('members').doc(birth).set({ dicaUrl, bizImgUrl }, { merge: true });
     status.style.color = 'green';
-    status.textContent = '✅ 저장됐어요!';
+    status.innerHTML = '<span class="ms" aria-hidden="true">check_circle</span> 저장됐어요!';
     btn.textContent = '저장';
     btn.disabled = false;
   } catch(e) {
     status.style.color = 'red';
-    status.textContent = '❌ 저장 실패: ' + e.message;
+    status.textContent = '저장 실패: ' + e.message;
     btn.textContent = '저장';
     btn.disabled = false;
   }
@@ -911,9 +928,9 @@ function renderCalendar(year, month, events, birthdays) {
   <div style="margin:0 16px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden">
     <!-- 달력 헤더 -->
     <div style="background:var(--navy);padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
-      <button onclick="calendarMove(-1)" style="background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:16px;cursor:pointer">‹</button>
+      <button onclick="calendarMove(-1)" style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer" aria-label="이전 달"><span class="ms" aria-hidden="true" style="font-size:24px">chevron_left</span></button>
       <div style="color:#fff;font-weight:800;font-size:16px">${year}년 ${monthNames[month-1]}</div>
-      <button onclick="calendarMove(1)" style="background:rgba(255,255,255,.2);border:none;border-radius:8px;padding:6px 12px;color:#fff;font-size:16px;cursor:pointer">›</button>
+      <button onclick="calendarMove(1)" style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer" aria-label="다음 달"><span class="ms" aria-hidden="true" style="font-size:24px">chevron_right</span></button>
     </div>
     <!-- 요일 헤더 -->
     <div style="display:grid;grid-template-columns:repeat(7,1fr);background:rgba(0,0,0,.04)">
@@ -945,7 +962,7 @@ function renderCalendar(year, month, events, birthdays) {
         color:${isToday?'#fff':isSun?'#e53935':isSat?'#1565c0':'var(--ink)'}">${d}</div>
       <div style="display:flex;flex-direction:column;gap:2px;align-items:center">
         ${hasEvent ? `<div style="width:6px;height:6px;border-radius:50%;background:var(--gold-d)"></div>` : ''}
-        ${hasBirthday ? `<div style="font-size:9px;text-align:center;color:#e91e8c;line-height:1.2">🎂</div>` : ''}
+        ${hasBirthday ? `<div style="font-size:9px;text-align:center;color:#e91e8c;line-height:1.2"><span class="ms" aria-hidden="true" style="font-size:14px">cake</span></div>` : ''}
       </div>
     </div>`;
   }
@@ -968,7 +985,7 @@ function renderCalendar(year, month, events, birthdays) {
           <div style="width:32px;height:32px;border-radius:8px;background:rgba(240,192,64,.15);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--gold-d);flex-shrink:0">${item.day}</div>
           <div style="flex:1">
             <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.title}</div>
-            <div style="font-size:11px;color:var(--muted)">📅 라이온스 일정</div>
+            <div style="font-size:11px;color:var(--muted)"><span class="ms" aria-hidden="true">event</span> 라이온스 일정</div>
           </div>
         </div>`;
       } else {
@@ -976,7 +993,7 @@ function renderCalendar(year, month, events, birthdays) {
           <div style="width:32px;height:32px;border-radius:8px;background:rgba(233,30,140,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#e91e8c;flex-shrink:0">${item.day}</div>
           <div style="flex:1">
             <div style="font-size:13px;font-weight:700;color:var(--ink)">${item.name} L</div>
-            <div style="font-size:11px;color:#e91e8c">🎂 생일</div>
+            <div style="font-size:11px;color:#e91e8c"><span class="ms" aria-hidden="true">cake</span> 생일</div>
           </div>
         </div>`;
       }
@@ -1021,19 +1038,19 @@ function showDayDetail(year, month, day) {
 
   events.forEach(e => {
     html += `<div style="background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:12px;padding:12px 14px;margin-bottom:8px">
-      <div style="font-size:14px;font-weight:700;color:var(--ink)">📅 ${e.title}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--ink)"><span class="ms" aria-hidden="true">event</span> ${e.title}</div>
       ${e.memo?`<div style="font-size:12px;color:var(--muted);margin-top:4px">${e.memo}</div>`:''}
     </div>`;
   });
 
   birthdays.forEach(b => {
     html += `<div style="background:rgba(233,30,140,.08);border:1px solid rgba(233,30,140,.2);border-radius:12px;padding:12px 14px;margin-bottom:8px">
-      <div style="font-size:14px;font-weight:700;color:#c2185b">🎂 ${b.name} L 생일</div>
+      <div style="font-size:14px;font-weight:700;color:#c2185b"><span class="ms" aria-hidden="true">cake</span> ${b.name} L 생일</div>
     </div>`;
   });
 
   if (isAdmin) {
-    html += `<button onclick="showAddEvent(${year},${month},${day},this)" style="width:100%;margin-top:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer">+ 일정 추가</button>`;
+    html += `<button onclick="showAddEvent(${year},${month},${day},this)" style="width:100%;margin-top:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">add</span> 일정 추가</button>`;
   }
 
   html += `</div>`;
@@ -1088,7 +1105,7 @@ function renderHome(el) {
   <div class="appbar">
     <div style="flex:1">
       <div class="appbar-title">부산라이온스클럽</div>
-      <div class="appbar-sub">${CLUB.gen} · ${CLUB.term} ${userName?'· '+userName+' L':''}</div>
+      <div class="appbar-sub">${CLUB.gen} · ${CLUB.term} ${userName?'· '+userName+(isGuest||currentUser.id==='admin1'?'':' L'):''}</div>
     </div>
     ${isGuest
       ? `<button onclick="doLogout()" style="background:var(--gold);border:none;border-radius:10px;padding:6px 12px;color:var(--navy-d);font-size:12px;font-weight:700;cursor:pointer">로그인</button>`
@@ -1102,9 +1119,9 @@ function renderHome(el) {
     </div>
 
     ${isAdmin ? `<div onclick="showAdmin()" style="margin:0 16px 10px;border-radius:14px;background:rgba(240,192,64,.12);border:1.5px solid rgba(240,192,64,.4);padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer">
-      <span style="font-size:20px">⚙️</span>
-      <div><div style="font-size:14px;font-weight:700;color:var(--gold-d)">관리자 페이지</div><div style="font-size:12px;color:var(--muted)">회원 · 공지 · 갤러리 관리</div></div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <div class="ico gold"><span class="ms" aria-hidden="true">settings</span></div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--gold-d)">관리자 페이지</div><div style="font-size:12px;color:var(--muted)">회원 · 공지 · 갤러리 관리</div></div>
+      <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
     </div>` : ''}
     <div style="margin:0 16px 18px;position:relative">
       <div onclick="showMember(${CLUB.presidentId})" style="border-radius:16px;background:var(--card);border:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer">
@@ -1114,9 +1131,9 @@ function renderHome(el) {
           <div style="font-size:18px;font-weight:800;color:var(--navy);margin-top:3px;line-height:1.3;word-break:keep-all">${CLUB.presidentGuide}</div>
           <div style="font-size:13px;color:var(--muted);margin-top:3px">회장 <b style="color:var(--ink)">${CLUB.president}</b> L</div>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
-      ${isAdmin?`<button onclick="showAdminEditPresident()" style="position:absolute;top:8px;right:8px;background:var(--gold);border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--navy-d);cursor:pointer;z-index:1">✏️ 수정</button>`:''}
+      ${isAdmin?`<button onclick="showAdminEditPresident()" style="position:absolute;top:8px;right:8px;background:var(--gold);border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--navy-d);cursor:pointer;z-index:1"><span class="ms" aria-hidden="true">edit</span> 수정</button>`:''}
     </div>
 
     <div class="section-label">클럽 기본정보</div>
@@ -1251,7 +1268,7 @@ function renderMemberList(list) {
         </div>
         <div style="flex-shrink:0;text-align:right">
           <div style="font-size:11px;color:var(--muted)">${m.j?m.j+' 입회':''}</div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-top:3px"><path d="M9 5l7 7-7 7" stroke="#bbb" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="ms" aria-hidden="true" style="margin-top:3px;color:#bbb;font-size:20px">chevron_right</span>
         </div>
       </button>`;
     });
@@ -1296,7 +1313,7 @@ function renderMemberCard(el, m, extra) {
   el.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">회원 카드</div>
   </div>
@@ -1307,7 +1324,7 @@ function renderMemberCard(el, m, extra) {
         <div class="card-name">${m.name}</div>
         <div class="card-rom">${m.rom||''}</div>
         <div class="card-role-badge">${m.role||''}</div>
-        ${dica?'<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--gold);font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" fill="currentColor"/></svg>DiCA 명함 있음</div>':''}
+        ${dica?'<div style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--gold);font-weight:700"><span class="ms fill" aria-hidden="true" style="font-size:16px">star</span>DiCA 명함 있음</div>':''}
       </div>
       ${m.bizImg
         ? `<div style="position:absolute;top:16px;right:16px;width:88px;height:88px;border-radius:10px;overflow:hidden"><img src="photo/${m.bizImg}" style="width:100%;height:100%;object-fit:cover"/></div>`
@@ -1322,24 +1339,24 @@ function renderMemberCard(el, m, extra) {
       ${m.b?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">생년월일</div><div class="row-val">${m.b}${m.cal?' ('+m.cal+')':''}</div></div></div>`:''}
       ${m.j?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><div class="row-label">입회연도</div><div class="row-val">${m.j}</div></div></div>`:''}
       ${m.spouse?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="showSpouseCard('${m.spouse}',${m.id})">
-        <div style="flex:1"><div class="row-label">배우자 (클릭하면 정보 보기)</div><div class="row-val" style="color:var(--navy);font-weight:600">${m.spouse} N →</div></div>
+        <div style="flex:1"><div class="row-label">배우자 (클릭하면 정보 보기)</div><div class="row-val" style="color:var(--navy);font-weight:600">${m.spouse} N <span class="ms" aria-hidden="true">chevron_right</span></div></div>
         ${avatar(m.spouse, false, 36, 'spouse_'+m.id)}
       </div>`:''}
-      ${m.coAddr?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center"><div style="flex:1"><div class="row-label">근무처 주소</div><div class="row-val">${m.coAddr}</div></div><a href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;text-decoration:none;margin-left:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="var(--navy-d)"/></svg></a></div>`:''}
+      ${m.coAddr?`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;align-items:center"><div style="flex:1"><div class="row-label">근무처 주소</div><div class="row-val">${m.coAddr}</div></div><a href="https://map.kakao.com/?q=${encodeURIComponent(m.coAddr.split(/ [(\/]/)[0])}" target="_blank" style="flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;text-decoration:none;margin-left:8px"><span class="ms" aria-hidden="true" style="color:var(--navy-d);font-size:22px">location_on</span></a></div>`:''}
       ${m.f && !isGuest ?`<div class="row" style="padding:10px 0" onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" style="cursor:pointer">
         <div style="flex:1"><div class="row-label">휴대폰</div><div class="row-val" style="color:var(--navy);font-size:18px;font-weight:700">${m.f}</div></div>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h3l1.6 4.2-2 1.4a12 12 0 005.8 5.8l1.4-2L19 17v3a1 1 0 01-1 1A15 15 0 014 6a1 1 0 011-1z" fill="var(--navy)"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--navy);font-size:24px">call</span>
       </div>`:''}
     </div>
 
     <div style="padding:16px">
       ${dicaUrl
-        ? `<a href="${dicaUrl}" target="_blank" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none">🪪 디지털 명함 보기 →</a>`
+        ? `<a href="${dicaUrl}" target="_blank" class="btn-primary btn-gold" style="margin-bottom:10px;text-decoration:none"><span class="ms" aria-hidden="true">badge</span> 디지털 명함 보기</a>`
         : bizImgUrl
-          ? `<button onclick="showBizCard('${bizImgUrl}')" class="btn-primary" style="margin-bottom:10px;background:var(--navy)">📇 명함 보기</button>`
+          ? `<button onclick="showBizCard('${bizImgUrl}')" class="btn-primary" style="margin-bottom:10px;background:var(--navy)"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
           : ''}
-      ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px">📞 전화 연결</button>` : ''}
-      ${isAdmin ? `<button onclick="editMemberLinks(${m.id},'${parseBirth(m.b)||''}')" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px">✏️ 링크 / 명함 편집</button>` : ''}
+      ${m.f && !isGuest ? `<button onclick="window.location.href='tel:${m.f.replace(/[^0-9]/g,'')}'" class="btn-primary" style="margin-bottom:10px"><span class="ms" aria-hidden="true">call</span> 전화 연결</button>` : ''}
+      ${isAdmin ? `<button onclick="editMemberLinks(${m.id},'${parseBirth(m.b)||''}')" class="btn-primary" style="background:rgba(26,58,107,.15);color:var(--navy);margin-top:4px;font-size:14px"><span class="ms" aria-hidden="true">edit</span> 링크 / 명함 편집</button>` : ''}
     </div>
   </div>`;
 }
@@ -1411,7 +1428,7 @@ function renderExec(el) {
     </div>
 
     <div style="margin:16px 16px 4px">
-      <button onclick="showOrgChart()" style="width:100%;height:52px;border-radius:14px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:800;border:none;cursor:pointer">🗂 클럽 조직도 보기</button>
+      <button onclick="showOrgChart()" style="width:100%;height:52px;border-radius:14px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:800;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span class="ms" aria-hidden="true">account_tree</span> 클럽 조직도 보기</button>
     </div>
   </div>`;
 }
@@ -1421,7 +1438,8 @@ function showOrgChart() {
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.95);overflow:hidden;display:flex;align-items:center;justify-content:center';
 
   const closeBtn = document.createElement('button');
-  closeBtn.textContent = '✕';
+  closeBtn.innerHTML = '<span class="ms" aria-hidden="true" style="font-size:24px">close</span>';
+  closeBtn.setAttribute('aria-label', '닫기');
   closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:1;display:flex;align-items:center;justify-content:center';
   closeBtn.onclick = () => document.body.removeChild(ov);
 
@@ -1490,7 +1508,7 @@ function execChief(id, role, name) {
       <div style="font-size:12px;color:var(--gold-d);font-weight:700">${role}</div>
       <div style="font-size:20px;font-weight:800;color:var(--ink);margin-top:2px">${name}</div>
     </div>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
   </div>`;
 }
 
@@ -2222,7 +2240,7 @@ function openRegHit(u, terms) {
   blocks.forEach(b => regMark(b, terms));
   const back = document.createElement('button');
   back.className = 'reg-back';
-  back.textContent = '← 검색 결과로 돌아가기';
+  back.innerHTML = '<span class="ms" aria-hidden="true">arrow_back</span> 검색 결과로 돌아가기';
   back.onclick = () => { searchReg(input.value); body.scrollTop = _regScroll; };
   body.prepend(back);
   target.classList.add('reg-hit-target');
@@ -2333,12 +2351,12 @@ function renderHistory(el) {
   <div class="scroll" style="padding-bottom:24px">
     <div class="section-label">클럽 연혁</div>
     <div onclick="showHistoryImage()" style="margin:0 16px 10px;border-radius:14px;background:linear-gradient(135deg,#1c3e72,#0e2140);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(240,192,64,.2);border:1px solid rgba(240,192,64,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px">📋</div>
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(240,192,64,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold)"><span class="ms" aria-hidden="true">history_edu</span></div>
       <div style="flex:1">
         <div style="font-size:15px;font-weight:700;color:#fff">부산라이온스클럽 67주년 연혁</div>
         <div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px">클럽 확장 · 자매결연 현황 등</div>
       </div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="rgba(255,255,255,.6)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span class="ms" aria-hidden="true" style="color:rgba(255,255,255,.6);font-size:20px">chevron_right</span>
     </div>
 
     <div class="section-label" style="margin-top:8px">역대 집행부 5역 (초대~67대)</div>
@@ -2374,7 +2392,7 @@ function showHistoryImage() {
   overlay.innerHTML = `
     <div style="width:100%;max-width:430px">
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-        <button onclick="this.closest('[style]').remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:14px;font-weight:700;cursor:pointer">✕ 닫기</button>
+        <button onclick="this.closest('[style]').remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:14px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">close</span> 닫기</button>
       </div>
       <img src="연혁.png" style="width:100%;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">
     </div>`;
@@ -2434,7 +2452,7 @@ function showNoticeDetail(id) {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">공지사항</div>
     ${isAdmin ? `<button onclick="deleteNotice('${String(n.id).replace(/'/g,'')}', this)" style="background:#c0392b;border:none;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;cursor:pointer">삭제</button>` : ''}
@@ -2469,7 +2487,7 @@ const GALLERY = [
 function galleryThumb(g) {
   const src = g.url || g.thumb;
   if (src) return `<img src="${src}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"/>`;
-  return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="rgba(255,255,255,.4)"/><path d="M21 15l-5-5L5 21" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  return `<span class="ms" aria-hidden="true" style="font-size:40px;color:rgba(255,255,255,.45)">image</span>`;
 }
 
 function renderGalleryGrid(gridEl, list) {
@@ -2522,13 +2540,13 @@ function showGalleryDetail(id) {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">${g.title}</div>
   </div>
   <div class="scroll" style="padding:20px">
     <div style="background:linear-gradient(135deg,#1c3e72,#0e2140);border-radius:14px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
-      ${(g.url||g.thumb) ? `<img src="${g.url||g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
+      ${(g.url||g.thumb) ? `<img src="${g.url||g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:13px;margin-top:8px">사진 없음</div></div>`}
     </div>
     <div style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:6px">${g.title}</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
@@ -2552,60 +2570,60 @@ function renderAdminPage(el) {
   el.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div><div class="appbar-title">관리자 페이지</div><div class="appbar-sub">사무장 · 총무 전용</div></div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
     <div style="margin:16px;padding:14px 16px;background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.3);border-radius:14px;display:flex;align-items:center;gap:10px">
-      <span style="font-size:20px">👤</span>
+      <div class="ico gold"><span class="ms" aria-hidden="true">admin_panel_settings</span></div>
       <div><div style="font-size:14px;font-weight:700;color:var(--navy)">${currentUser?.name === '관리자' ? '관리자' : currentUser?.name + ' 관리자'}</div><div style="font-size:12px;color:var(--muted)">관리자 권한으로 로그인됨</div></div>
     </div>
 
     <div class="section-label">회원 관리</div>
     <div class="card">
       <div class="row" onclick="showAdminMemberList()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">👥</div>
+        <div class="ico"><span class="ms" aria-hidden="true">group</span></div>
         <div style="flex:1"><div class="row-val">회원 목록 관리</div><div class="row-label">회원 추가 · 수정 · 삭제</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
       <div class="row" onclick="showAdminAddMember()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">➕</div>
+        <div class="ico"><span class="ms" aria-hidden="true">person_add</span></div>
         <div style="flex:1"><div class="row-val">신규 회원 등록</div><div class="row-label">새 회원 정보 입력</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
       <div class="row" onclick="showAdminPhotoUpload()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">📷</div>
+        <div class="ico"><span class="ms" aria-hidden="true">photo_camera</span></div>
         <div style="flex:1"><div class="row-val">회원 사진 등록</div><div class="row-label">프로필 사진 업로드</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
     </div>
 
     <div class="section-label">공지 · 갤러리</div>
     <div class="card">
       <div class="row" onclick="showAdminAddNotice()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">📢</div>
+        <div class="ico"><span class="ms" aria-hidden="true">campaign</span></div>
         <div style="flex:1"><div class="row-val">공지사항 등록</div><div class="row-label">새 공지 작성</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
       <div class="row" onclick="showAdminAddGallery()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">🖼️</div>
+        <div class="ico"><span class="ms" aria-hidden="true">add_photo_alternate</span></div>
         <div style="flex:1"><div class="row-val">행사 사진 등록</div><div class="row-label">갤러리에 사진 추가</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
     </div>
 
     <div class="section-label">접근 관리</div>
     <div class="card">
       <div class="row" onclick="showAdminBlockList()" style="cursor:pointer">
-        <div style="font-size:20px;margin-right:4px">🚫</div>
+        <div class="ico danger"><span class="ms" aria-hidden="true">block</span></div>
         <div style="flex:1"><div class="row-val">탈퇴 회원 관리</div><div class="row-label">접근 차단 · 해제</div></div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
       </div>
     </div>
 
     <div style="margin:16px;padding:12px 16px;background:var(--paper-d);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.7">
-      ℹ️ 공지·갤러리·일정은 Firebase에 저장됩니다.<br>회원 정보 수정, 탈퇴(접근 차단), 로그인 코드 재발급은 암호화 파일을 다시 만들어야 적용됩니다.
+      <span class="ms" aria-hidden="true">info</span> 공지·갤러리·일정은 Firebase에 저장됩니다.<br>회원 정보 수정, 탈퇴(접근 차단), 로그인 코드 재발급은 암호화 파일을 다시 만들어야 적용됩니다.
     </div>
   </div>`;
 }
@@ -2614,7 +2632,7 @@ function renderAdminMemberListIn(el) {
   el.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">회원 목록 관리</div>
   </div>
@@ -2652,7 +2670,7 @@ function showAdminEditMember(id) {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">${m.name} 수정</div>
   </div>
@@ -2739,7 +2757,7 @@ function showAdminAddMember() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">신규 회원 등록</div>
   </div>
@@ -2762,7 +2780,7 @@ function showAdminPhotoUpload() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">회원 사진 등록</div>
   </div>
@@ -2811,7 +2829,7 @@ function showAdminAddNotice() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">공지사항 등록</div>
   </div>
@@ -2837,7 +2855,7 @@ function showAdminAddGallery() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">행사 사진 등록</div>
   </div>
@@ -2853,7 +2871,7 @@ function showAdminAddGallery() {
     <div style="margin-bottom:14px">
       <label style="font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">사진 선택</label>
       <label style="display:block;border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted)">
-        <div style="font-size:32px;margin-bottom:8px">📷</div>
+        <div style="margin-bottom:8px"><span class="ms" aria-hidden="true" style="font-size:36px">photo_camera</span></div>
         <div id="gallery-file-label" style="font-size:14px">사진을 선택하거나 여기에 끌어다 놓으세요</div>
         <input id="gallery-file" type="file" accept="image/*" style="display:none" onchange="(function(f){if(!f)return;document.getElementById('gallery-file-label').textContent=f.name;var r=new FileReader();r.onload=function(e){var p=document.getElementById('gallery-preview');var i=document.getElementById('gallery-preview-img');if(p&&i){i.src=e.target.result;p.style.display='block'}};r.readAsDataURL(f)})(this.files[0])"/>
       </label>
@@ -2884,7 +2902,7 @@ function showAdminBlockList() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">탈퇴 회원 관리</div>
   </div>
@@ -2895,7 +2913,7 @@ function showAdminBlockList() {
   db.collection('members').where('status','==','탈퇴').get().then(snap => {
     const listEl = div.querySelector('#block-list-content');
     if (snap.empty) {
-      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="font-size:40px;margin-bottom:12px">✅</div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
+      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:40px"><div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px">check_circle</span></div><div style="font-size:15px">탈퇴 처리된 회원이 없습니다</div></div>';
       return;
     }
     listEl.innerHTML = snap.docs.map(d => {
@@ -2922,7 +2940,7 @@ function showAdminEditPresident() {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">회장 정보 수정</div>
   </div>
@@ -2952,7 +2970,7 @@ function showSpouseCard(spouseName, memberId) {
   div.innerHTML = `
   <div class="appbar">
     <button class="appbar-back" onclick="this.closest('.screen').remove()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 5l-7 7 7 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="ms" aria-hidden="true">arrow_back</span>
     </button>
     <div class="appbar-title">배우자 정보</div>
   </div>
@@ -2966,7 +2984,7 @@ function showSpouseCard(spouseName, memberId) {
       </div>
     </div>
     <div style="padding:30px 20px;text-align:center;color:var(--muted)">
-      <div style="font-size:40px;margin-bottom:12px">👫</div>
+      <div style="margin-bottom:12px"><span class="ms" aria-hidden="true" style="font-size:44px;color:var(--navy)">group</span></div>
       <div style="font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px">${spouseName}</div>
       <div style="font-size:14px;line-height:1.8">배우자 상세 정보는<br>관리자 페이지에서 등록 가능합니다</div>
     </div>
