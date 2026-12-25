@@ -24,7 +24,7 @@ const REG={
   fill:poly([[1080,676],[1037,655],[972,645],[945,720],[990,775],[1027,762],[1045,710]])}};
 let ZM,W,H,F,c,g,noise,EM,eg,parts;
 function init(w,h){W=w;H=h;c=document.getElementById('c');c.width=W;c.height=H;g=c.getContext('2d');
- F=w>h?{s0:.95,s1:.74,s2:.56,y1:540,y2:384,ty:[812,894,982],fs:[86,42,29],gap:0}:{s0:1.02,s1:.75,s2:.80,y1:900,y2:760,ty:[1366,1466,1580],fs:[96,48,36]};
+ F=window.APP?{s0:1.02,s1:.72,s2:.72,y1:1080,y2:1080}:w>h?{s0:.95,s1:.74,s2:.56,y1:540,y2:384,ty:[812,894,982],fs:[86,42,29],gap:0}:{s0:1.02,s1:.75,s2:.80,y1:900,y2:760,ty:[1366,1466,1580],fs:[96,48,36]};
  EM=new OffscreenCanvas(W,H);eg=EM.getContext('2d');
  const n=new OffscreenCanvas(512,512),q=n.getContext('2d'),d=q.createImageData(512,512),r=rng(9);
  for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0);noise=n;
@@ -146,8 +146,8 @@ function render(t){
   g.save();g.globalCompositeOperation='lighter';const n=36;for(let i=1;i<=n;i++){const k=1+i*.0085*zb;g.globalAlpha=.06*zb*(1-i/(n+2));g.setTransform(k,0,0,k,cam.x*(1-k),cam.y*(1-k));g.drawImage(ZM,0,0)}g.restore()}
  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=40*cam.s;g.shadowOffsetY=10*cam.s;g.drawImage(EM,0,0);g.restore();
  particles(t,cam,true);
- if(t>T.txt)text(t);
+ if(t>T.txt&&!window.APP)text(t);
  // grain against banding
- g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.05;const f=Math.round(t*60),ox=(f*173)%512,oy=(f*311)%512;for(let y=-oy;y<H;y+=512)for(let x=-ox;x<W;x+=512)g.drawImage(noise,x,y);g.restore();
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=window.APP?.02:.05;const f=Math.round(t*60),ox=(f*173)%512,oy=(f*311)%512;for(let y=-oy;y<H;y+=512)for(let x=-ox;x<W;x+=512)g.drawImage(noise,x,y);g.restore();
  const fi=1-pr(t,0,.25);if(fi>0){g.fillStyle=`rgba(3,7,16,${fi})`;g.fillRect(0,0,W,H)}
 }
