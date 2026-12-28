@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lions-handbook-v18';
+const CACHE_NAME = 'lions-handbook-v19';
 const ASSETS = [
   '/lions-handbook/',
   '/lions-handbook/index.html',

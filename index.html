@@ -614,18 +614,22 @@ async function unlockData(keyB64) {
 }
 
 // 회원마다 Firebase 로그인 계정이 하나씩 있고, 명부를 여는 키는 본인 계정의 프로필에만 들어 있다.
-// 번호 확인을 Firebase가 하므로 여러 번 틀리면 자동으로 막힌다. 계정 이름 규칙은 tools/handbook.mjs와 같아야 한다.
+// 비밀번호 확인을 Firebase가 하므로 여러 번 틀리면 자동으로 막힌다. 계정 이름 규칙은 tools/handbook.mjs와 같아야 한다.
+// 비밀번호는 처음에 휴대폰 뒤 4자리이고, 회원이 '내 정보'에서 직접 바꿀 수 있다(숫자 4~12자리).
 const last4 = f => (f || '').replace(/\D/g,'').slice(-4);
 async function loginEmail(birth, n) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lions:' + birth + ':' + n)));
   return [...h.subarray(0,16)].map(x => x.toString(16).padStart(2,'0')).join('') + '@' + firebaseConfig.authDomain;
 }
-// 생일이 같은 회원이 있을 수 있어 두 자리까지 찾아본다. 맞는 계정이 없으면 null
-async function findLogin(a, birth, pin) {
-  for (const n of [0, 1]) {
+// 생일이 같은 회원이 있거나 비밀번호를 초기화하면 자리를 하나씩 더 쓴다. 맞는 계정이 없으면 null
+const LOGIN_SLOTS = [0, 1, 2, 3, 4];
+const PIN_RULE = /^\d{4,12}$/;
+async function findLogin(a, birth, pin, id) {
+  for (const n of LOGIN_SLOTS) {
     try {
       const { user } = await a.signInWithEmailAndPassword(await loginEmail(birth, n), birth + pin);
-      return { user, slot: JSON.parse(user.displayName) };
+      const slot = JSON.parse(user.displayName);
+      if (id === undefined || slot.id === id) return { user, slot };
     } catch(e) {
       if (!/invalid-credential|user-not-found|wrong-password|invalid-login/.test(e.code || '')) throw e;
     }
@@ -691,16 +695,85 @@ function showMyInfo() {
     </div>
     <div class="section-label">계정</div>
     <div class="card">
+      <button class="row" onclick="showChangePin()" style="width:100%;border:none;background:none;text-align:left">
+        <div class="ico"><span class="ms" aria-hidden="true">edit</span></div>
+        <div style="flex:1"><div class="row-val">비밀번호 바꾸기</div></div>
+        <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
+      </button>
       <div class="row" onclick="doLogout()" style="cursor:pointer">
         <div class="ico danger"><span class="ms" aria-hidden="true">logout</span></div>
         <div style="flex:1"><div class="row-val" style="color:var(--rose)">로그아웃</div></div>
       </div>
     </div>
     <div class="note">
-      휴대폰 번호가 바뀌면 <b style="color:var(--ink)">사무국</b>에 알려주세요. 로그인 번호도 새 번호로 바뀝니다.
+      휴대폰 번호가 바뀌면 <b style="color:var(--ink)">사무국</b>에 알려주세요.
     </div>
   </div>`;
 }
+
+// ----- 비밀번호 바꾸기 (본인) -----
+function showChangePin() {
+  const m = MEMBERS_CLEAN.find(x => x.id === currentUser?.id);
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:16;display:flex;flex-direction:column';
+  document.getElementById('screens').appendChild(div);
+  // 명부에 없는 관리자는 생년월일을 알 수 없어 함께 입력받는다
+  const birth = parseBirth(m?.b), fields = [
+    ...(birth.length === 8 ? [] : [['birth', '생년월일 8자리', 8, 'off']]),
+    ['now', '지금 비밀번호', 12, 'current-password'],
+    ['next', '새 비밀번호 (숫자 4자리 이상)', 12, 'new-password'],
+    ['again', '새 비밀번호 한 번 더', 12, 'new-password']];
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()" aria-label="뒤로">
+      <span class="ms" aria-hidden="true">arrow_back</span>
+    </button>
+    <div class="appbar-title">비밀번호 바꾸기</div>
+  </div>
+  <form class="scroll" style="padding:8px 20px 32px">
+    ${fields.map(([name, label, max, ac]) => `
+    <div style="margin-bottom:22px">
+      <label for="pin-${name}" style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
+      <input id="pin-${name}" name="${name}" type="tel" inputmode="numeric" maxlength="${max}" autocomplete="${ac}" class="field" oninput="this.value=this.value.replace(/\\D/g,'')"/>
+    </div>`).join('')}
+    <div data-msg role="alert" style="font-size:16px;color:var(--rose);line-height:1.5;margin-bottom:12px"></div>
+    <button class="btn-primary">비밀번호 바꾸기</button>
+    <div class="note" style="margin:20px 0 0">바꾼 적이 없으면 지금 비밀번호는 휴대폰 번호 뒤 4자리입니다. 잊었으면 <b style="color:var(--ink)">사무국</b>에 초기화를 요청하세요.</div>
+  </form>`;
+  const form = div.querySelector('form'), msg = div.querySelector('[data-msg]'), btn = div.querySelector('.btn-primary');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (btn.disabled) return;
+    const v = name => form.elements[name].value, b = birth.length === 8 ? birth : v('birth');
+    msg.textContent = b.length !== 8 ? '생년월일 8자리를 입력해주세요'
+      : !v('now') ? '지금 비밀번호를 입력해주세요'
+      : !PIN_RULE.test(v('next')) ? '새 비밀번호는 숫자 4자리 이상으로 입력해주세요'
+      : v('next') !== v('again') ? '새 비밀번호 두 칸이 서로 다릅니다'
+      : v('next') === v('now') ? '지금과 다른 비밀번호를 입력해주세요' : '';
+    if (msg.textContent) return;
+    btn.disabled = true; btn.textContent = '바꾸는 중...';
+    try {
+      await changePin(currentUser.id, b, v('now'), v('next'));
+      div.remove();
+      showToast('비밀번호가 바뀌었습니다. 다음 로그인부터 새 비밀번호를 쓰세요');
+    } catch(err) {
+      msg.textContent = err.pin || loginError(err);
+      btn.disabled = false; btn.textContent = '비밀번호 바꾸기';
+    }
+  };
+}
+async function changePin(id, birth, now, next) {
+  const a = await loginAuth();
+  try {
+    const mine = await findLogin(a, birth, now, id);
+    if (!mine) throw { pin: '지금 비밀번호가 맞지 않습니다' };
+    // 생일이 같은 다른 회원과 비밀번호까지 같으면 누구인지 구분할 수 없다
+    if (await findLogin(a, birth, next)) throw { pin: '쓸 수 없는 비밀번호입니다. 다른 숫자로 정해주세요' };
+    await mine.user.updatePassword(birth + next);
+  } finally { a.signOut().catch(()=>{}); }
+}
+const loginError = e => e.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해주세요' : '연결에 문제가 있습니다. 잠시 후 다시 시도해주세요';
 
 function doLogout() {
   auth.signOut().catch(()=>{});
@@ -728,12 +801,12 @@ function showLoginScreen() {
     <label for="login-id">생년월일 8자리</label>
     <input id="login-id" type="tel" inputmode="numeric" placeholder="19600101" maxlength="8" autocomplete="off"
       oninput="if(this.value.length===8)document.getElementById('login-pw').focus()"/>
-    <label for="login-pw">휴대폰 번호 뒤 4자리</label>
-    <input id="login-pw" type="tel" inputmode="numeric" placeholder="1234" maxlength="4" autocomplete="off"
+    <label for="login-pw">비밀번호 (처음에는 휴대폰 뒤 4자리)</label>
+    <input id="login-pw" type="tel" inputmode="numeric" placeholder="1234" maxlength="12" autocomplete="off"
       oninput="this.value=this.value.replace(/\\D/g,'')"/>
     <div id="login-err" role="alert" style="display:none"></div>
     <button id="login-btn" class="btn-primary btn-gold">회원수첩 열기</button>
-    <p>한 번 로그인하면 다음부터는 바로 열립니다.<br>로그인 문의 <a href="tel:0516347288">클럽 사무국 (051) 634-7288</a></p>
+    <p>한 번 로그인하면 다음부터는 바로 열립니다.<br>비밀번호를 잊으셨으면 <a href="tel:0516347288">클럽 사무국 (051) 634-7288</a></p>
   </form>`;
   el.style.display = 'block';
 }
@@ -750,8 +823,8 @@ async function tryLogin() {
     loginBtn.textContent = '회원수첩 열기';
   };
   if (loginBtn.disabled) return;
-  if (birth.length !== 8 || pin.length !== 4) {
-    fail('생년월일 8자리와 휴대폰 번호 뒤 4자리를 입력해주세요');
+  if (birth.length !== 8 || !PIN_RULE.test(pin)) {
+    fail('생년월일 8자리와 비밀번호를 입력해주세요');
     return;
   }
   errEl.style.display = 'none';
@@ -759,9 +832,16 @@ async function tryLogin() {
   loginBtn.textContent = '확인 중...';
   try {
     const found = await findLogin(auth, birth, pin);
-    if (!found) { fail('생년월일 또는 전화번호가 맞지 않습니다'); return; }
+    if (!found) { fail('생년월일 또는 비밀번호가 맞지 않습니다'); return; }
     const slot = found.slot;
     await unlockData(slot.k);
+    // 비밀번호를 직접 바꾼 회원은 탈퇴 처리해도 계정이 남으므로 여기서 막는다
+    if (await hasLeft(slot.id)) {
+      auth.signOut().catch(()=>{});
+      CLOUD.keys = []; lockData();
+      fail('탈퇴 처리된 계정입니다. 사무국에 문의하세요');
+      return;
+    }
     const m = MEMBERS_CLEAN.find(x => x.id === slot.id);
     const u = { id: slot.id, name: m ? m.name : (slot.name || ''), admin: !!slot.admin, key: slot.k };
     localStorage.setItem('lions_user', JSON.stringify(u));
@@ -771,9 +851,15 @@ async function tryLogin() {
     else await auth.signOut().catch(()=>{});
     onLoginSuccess();
   } catch(e) {
-    fail(e.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해주세요' : '연결에 문제가 있습니다. 잠시 후 다시 시도해주세요');
+    // 명부 열쇠를 새로 만들면 직접 정한 비밀번호는 쓸 수 없고 처음 번호로 돌아간다
+    fail(e.name === 'OperationError' ? '비밀번호가 처음 번호로 돌아갔습니다. 휴대폰 번호 뒤 4자리로 로그인해주세요' : loginError(e));
   }
 }
+// 확인이 안 되면(통신 지연 등) 막지 않는다. 열린 뒤 applyMembers가 다시 확인한다
+const hasLeft = id => Promise.race([
+  db.collection('members').doc(String(id)).get().then(d => d.exists && cloudOpen(d)).then(o => !!(o && o.left)),
+  new Promise(done => setTimeout(done, 4000, false))
+]).catch(() => false);
 
 function onLoginSuccess() {
   isGuest = false;
@@ -907,7 +993,7 @@ function connectAdmin() {
       <div style="font-size:17px;font-weight:800;color:var(--navy);margin-bottom:6px">관리자 확인</div>
       <div style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:14px">이 기기에서 처음 저장할 때 한 번만 확인합니다.</div>
       <input name="birth" type="tel" maxlength="8" autocomplete="off" placeholder="생년월일 8자리" aria-label="생년월일 8자리" class="field" style="background:var(--paper);margin-bottom:10px">
-      <input name="pin" type="tel" maxlength="4" autocomplete="off" placeholder="휴대폰 번호 뒤 4자리" aria-label="휴대폰 번호 뒤 4자리" class="field" style="background:var(--paper);margin-bottom:10px">
+      <input name="pin" type="tel" maxlength="12" autocomplete="off" placeholder="비밀번호" aria-label="비밀번호" class="field" style="background:var(--paper);margin-bottom:10px">
       <div data-msg role="alert" style="font-size:14px;color:var(--rose);min-height:20px;margin-bottom:8px"></div>
       <button class="btn-primary btn-gold">확인하고 저장</button>
       <button type="button" data-cancel style="width:100%;padding:12px;margin-top:6px;background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer">취소</button>
@@ -917,7 +1003,7 @@ function connectAdmin() {
     form.onsubmit = async e => {
       e.preventDefault();
       const birth = form.birth.value.replace(/\D/g,''), pin = form.pin.value.replace(/\D/g,'');
-      if (birth.length !== 8 || pin.length !== 4) { msg.textContent = '생년월일 8자리와 뒤 4자리를 입력해주세요'; return; }
+      if (birth.length !== 8 || !PIN_RULE.test(pin)) { msg.textContent = '생년월일 8자리와 비밀번호를 입력해주세요'; return; }
       btn.disabled = true; msg.textContent = '';
       try {
         const found = await findLogin(auth, birth, pin);
@@ -926,9 +1012,9 @@ function connectAdmin() {
           box.remove(); done(); return;
         }
         if (found) await auth.signOut();
-        msg.textContent = found ? '관리자가 아닙니다' : '생년월일 또는 전화번호가 맞지 않습니다';
+        msg.textContent = found ? '관리자가 아닙니다' : '생년월일 또는 비밀번호가 맞지 않습니다';
       } catch(err) {
-        msg.textContent = err.code === 'auth/too-many-requests' ? '여러 번 틀려서 잠시 막혔습니다. 몇 분 뒤 다시 시도해주세요' : '연결에 문제가 있습니다. 잠시 후 다시 시도해주세요';
+        msg.textContent = loginError(err);
       }
       btn.disabled = false;
     };
@@ -950,31 +1036,61 @@ function saveMemberPatch(id, patch) {
   return cloudPut('members', id, next);
 }
 
-// 회원의 생년월일·전화번호가 바뀌면 로그인 계정도 맞춘다 (after가 {}이면 삭제).
-// 관리자 본인의 로그인은 그대로 두도록 별도 연결(login)을 쓴다
-async function syncLogin(id, before, after) {
-  const cred = m => { const b = parseBirth(m.b), p = last4(m.f); return b.length === 8 && p.length === 4 ? { b, p } : null; };
-  const was = cred(before), now = cred(after);
-  if (was && now && was.b === now.b && was.p === now.p) return;
+// 처음 로그인 정보 = 생년월일 + 휴대폰 뒤 4자리. 둘 중 하나라도 없으면 null
+const firstLogin = m => { const b = parseBirth(m.b), p = last4(m.f); return b.length === 8 && p.length === 4 ? { b, p } : null; };
+// 앱에 로그인한 상태는 그대로 두도록 별도 연결을 쓴다
+async function loginAuth() {
   const a = (firebase.apps.find(x => x.name === 'login') || firebase.initializeApp(firebaseConfig, 'login')).auth();
+  await a.setPersistence(firebase.auth.Auth.Persistence.NONE);
+  return a;
+}
+// 처음 번호로 로그인되는 계정을 마련한다. 이미 되면 그대로 둔다
+async function makeLogin(a, id, { b, p }, profile) {
+  const hit = await findLogin(a, b, p);
+  if (hit && hit.slot.id !== id) throw new Error('생년월일과 비밀번호가 똑같은 다른 회원이 있어 로그인을 만들지 못했습니다');
+  if (hit) { if (hit.slot.k !== currentUser.key) await hit.user.updateProfile({ displayName: JSON.stringify({ ...hit.slot, k: currentUser.key }) }); return; }
+  for (const n of LOGIN_SLOTS) {
+    try {
+      const { user } = await a.createUserWithEmailAndPassword(await loginEmail(b, n), b + p);
+      await user.updateProfile({ displayName: profile });
+      return;
+    } catch(e) { if (e.code !== 'auth/email-already-in-use') throw e; }
+  }
+  throw new Error('이 생년월일로 더 만들 수 있는 로그인이 없습니다');
+}
+// 회원의 생년월일·전화번호가 바뀌면 로그인 계정도 맞춘다 (after가 {}이면 삭제).
+// 회원이 직접 정한 비밀번호는 알 수 없으므로 건드리지 않고 'own'을 돌려준다
+async function syncLogin(id, before, after) {
+  const was = firstLogin(before), now = firstLogin(after);
+  if (was && now && was.b === now.b && was.p === now.p) return;
+  const a = await loginAuth();
   try {
-    await a.setPersistence(firebase.auth.Auth.Persistence.NONE);
-    let old = was && await findLogin(a, was.b, was.p);
-    if (old && old.slot.id !== id) old = null;
-    if (now) {
-      const profile = old ? old.user.displayName : JSON.stringify({ k: currentUser.key, id });
-      let made;
-      for (const n of [0, 1]) {
-        try { made = await a.createUserWithEmailAndPassword(await loginEmail(now.b, n), now.b + now.p); break; }
-        catch(e) { if (e.code !== 'auth/email-already-in-use') throw e; }
-      }
-      if (!made) throw new Error('duplicate');
-      await made.user.updateProfile({ displayName: profile });
+    const old = was && await findLogin(a, was.b, was.p, id);
+    if (now && was && was.b === now.b) {
+      if (!old) return 'own';
+      if (await findLogin(a, now.b, now.p)) throw new Error('생년월일과 비밀번호가 똑같은 다른 회원이 있습니다');
+      await old.user.updatePassword(now.b + now.p);
+      return;
     }
+    if (now) await makeLogin(a, id, now, old ? old.user.displayName : JSON.stringify({ k: currentUser.key, id }));
     if (old) await old.user.delete();
   } catch(e) {
-    throw new Error('내용은 저장됐지만 로그인 정보를 바꾸지 못했습니다');
+    throw new Error('내용은 저장됐지만 로그인 정보를 바꾸지 못했습니다' + (e.code ? '' : '. ' + e.message));
   } finally { a.signOut().catch(()=>{}); }
+}
+// 비밀번호를 잊은 회원: 휴대폰 뒤 4자리로 다시 로그인할 수 있게 한다
+async function resetPin(id, btn) {
+  const m = rawMember(id), first = firstLogin(m);
+  if (!first) { showToast('생년월일과 휴대폰 번호를 먼저 저장해주세요'); return; }
+  if (!confirm(`${m.name} 회원의 비밀번호를 휴대폰 뒤 4자리로 되돌릴까요?`)) return;
+  btn.disabled = true;
+  try {
+    const a = await loginAuth();
+    try { await makeLogin(a, id, first, JSON.stringify({ k: currentUser.key, id })); }
+    finally { a.signOut().catch(()=>{}); }
+    showToast('이제 휴대폰 뒤 4자리로 로그인할 수 있습니다');
+  } catch(e) { showToast('초기화 실패: ' + (e.code ? loginError(e) : e.message)); }
+  btn.disabled = false;
 }
 
 // 웹 주소를 정리한다. 주소가 아니면 예외
@@ -2802,7 +2918,7 @@ function renderAdminPage(el) {
     </div>
 
     <div class="note">
-      <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>로그인은 생년월일과 휴대폰 뒤 4자리입니다. 여기서 번호를 바꾸면 로그인도 바뀝니다.
+      <span class="ms" aria-hidden="true">info</span> 저장한 내용은 암호화되어 모든 회원의 앱에 바로 반영됩니다.<br>처음 비밀번호는 휴대폰 뒤 4자리이고, 회원이 '내 정보'에서 바꿀 수 있습니다. 비밀번호를 잊은 회원은 회원 편집 화면에서 초기화해주세요.
     </div>
   </div>`;
 }
@@ -2883,6 +2999,7 @@ function showAdminEditMember(id) {
       <input id="edit-bizText-${id}" value="${m.bizText||''}" placeholder="예: 세림기업 · 대표이사" class="field"/>
     </div>
     <button onclick="saveAdminEdit(${id})" class="btn-primary" style="margin-top:8px">저장하기</button>
+    <button onclick="resetPin(${id}, this)" class="btn-primary btn-quiet" style="margin-top:10px">비밀번호 초기화 (휴대폰 뒤 4자리)</button>
     <button onclick="if(confirm('정말 탈퇴 처리하시겠습니까?')) blockMember(${id}, this)" style="width:100%;height:48px;border-radius:12px;background:none;border:1.5px solid var(--rose);color:var(--rose);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px">탈퇴 처리</button>
   </div>`;
   if (m.bizPhoto) {
@@ -2942,8 +3059,8 @@ async function saveAdminEdit(id) {
     } else if (removed) patch.bizPhoto = '';
     await saveMemberPatch(id, patch);
     if (removed) await cloudDelete(['photos', 'biz_' + id]);
-    await syncLogin(id, before, patch);
-    showToast('저장됐습니다');
+    const own = await syncLogin(id, before, patch) === 'own';
+    showToast(own ? '저장됐습니다. 비밀번호는 회원이 직접 정한 그대로입니다' : '저장됐습니다');
     setTimeout(() => btn && btn.closest('.screen')?.remove(), 800);
   } catch(e) {
     showToast('저장 실패: ' + e.message);
