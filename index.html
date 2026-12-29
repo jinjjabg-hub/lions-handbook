@@ -235,6 +235,33 @@ button{color:inherit;cursor:pointer}
 [id^="group-"]{scroll-margin-top:0}
 .ini{position:sticky;top:0;z-index:1;background:var(--paper);padding:14px 0 6px;font-size:30px;line-height:1;font-weight:800;color:var(--navy);letter-spacing:-.02em}
 .ini small{font-size:15px;font-weight:500;color:var(--muted);margin-left:7px;letter-spacing:0}
+.ini.long{font-size:23px;padding:16px 0 8px}
+#member-list.no-rail{padding-right:20px}
+#sort-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 40px);min-height:54px;margin:0 20px 10px;padding:0 18px 0 20px;border:none;border-radius:18px;background:var(--paper-d);color:var(--navy);text-align:left;flex-shrink:0}
+#sort-pick span{font-size:15.5px;color:var(--muted)}
+#sort-pick b{flex:1;min-width:0;font-size:17.5px;font-weight:700;letter-spacing:-.03em}
+#sort-pick i{font-style:normal;font-size:16px;font-weight:700;letter-spacing:-.02em}
+#ind-chips{display:flex;gap:8px;overflow-x:auto;padding:0 20px;flex-shrink:0;scrollbar-width:none}
+#ind-chips::-webkit-scrollbar{display:none}
+#ind-chips:not(:empty){padding-bottom:8px}
+#ind-chips button{flex:none;min-height:48px;padding:0 16px;border:none;border-radius:16px;background:var(--card);color:var(--ink);font-size:16.5px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+#ind-chips button:active{background:var(--gold)}
+#ind-chips small{margin-left:6px;font-size:15px;font-weight:500;color:var(--muted)}
+#sort-sheet>div{width:100%;max-width:412px;max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:up .4s var(--ease) both}
+@media (min-width:600px){#sort-sheet{align-items:center!important}#sort-sheet>div{border-radius:32px}}
+#sort-sheet h2{font-size:25px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+#sort-sheet h3{font-size:15.5px;font-weight:600;color:var(--muted);margin:18px 0 8px}
+.ss-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;margin-bottom:8px;padding:9px 18px;border:2px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
+.ss-opt i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #8b95aa}
+.ss-opt span{font-size:19px;font-weight:700;letter-spacing:-.03em}
+.ss-opt small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:1px}
+.ss-opt.on{border-color:var(--navy)}
+.ss-opt.on i{border:8px solid var(--navy)}
+.ss-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ss-chip{min-height:54px;padding:6px 8px;border:none;border-radius:18px;background:var(--card);color:var(--ink);font-size:16.5px;font-weight:600;letter-spacing:-.03em}
+.ss-chip.on{background:var(--navy);color:#fff}
+#sort-sheet .btn-primary{position:sticky;bottom:0;margin-top:20px;box-shadow:0 0 0 12px var(--paper)}
+@media (max-height:720px){#sort-sheet>div{padding-top:18px}#sort-sheet h2{margin-bottom:10px}#sort-sheet h3{margin:12px 0 6px}#sort-sheet .btn-primary{margin-top:14px}.ss-opt{min-height:50px;margin-bottom:6px}.ss-opt small{display:none}}
 .mrow{width:100%;display:flex;align-items:center;gap:15px;padding:9px 0;text-align:left;border:none;background:none;transition:transform .18s var(--ease)}
 .mrow:active{transform:translateX(4px)}
 .mrow>span{flex:1;min-width:0}
@@ -345,6 +372,7 @@ button{color:inherit;cursor:pointer}
 /* 입력 화면 */
 .field{width:100%;min-height:58px;padding:15px 18px;border:2px solid transparent;border-radius:18px;font-size:18px;line-height:1.5;background:var(--card);color:var(--ink);outline:none;resize:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
 .field:focus{border-color:var(--navy)}
+select.field{padding-right:52px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%2300338d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
 .field::placeholder{color:#6d768c}
 .add{display:flex;align-items:center;gap:4px;min-height:46px;padding:0 18px;border:none;border-radius:16px;background:var(--gold);color:var(--navy-d);font-size:16px;font-weight:700}
 .del{min-height:46px;padding:0 18px;border:none;border-radius:16px;background:#fbe9ec;color:var(--rose);font-size:16px;font-weight:700}
@@ -595,7 +623,7 @@ let BASE_MEMBERS = [];
 function setMembers(list) {
   BASE_MEMBERS = list;
   MEMBERS_CLEAN.splice(0, MEMBERS_CLEAN.length, ...list.map(m => ({
-    rom:'', b:'', j:'', co:'', f:'', spouse:'', coAddr:'', bizImg:'', bizText:'', ...m
+    rom:'', b:'', j:'', co:'', ind:'', f:'', spouse:'', coAddr:'', bizImg:'', bizText:'', ...m
   })));
 }
 function lockData() {
@@ -1177,7 +1205,7 @@ async function saveNewMember() {
     // 원래 명부의 번호와 겹치지 않게 1000번부터 쓴다
     const id = Math.max(999, ...Object.keys(CLOUD.data.members || {}).map(Number)) + 1;
     const role = g('new-role') || '회원', bDot = [birth.slice(0,4), +birth.slice(4,6), +birth.slice(6)].join('.');
-    await cloudPut('members', id, { name, role, status: role, group: '일반', co: g('new-co'), coAddr: g('new-coAddr'),
+    await cloudPut('members', id, { name, role, status: role, group: '일반', co: g('new-co'), ind: g('new-ind'), coAddr: g('new-coAddr'),
       f, b: bDot, spouse: g('new-spouse'), j: g('new-j') });
     await syncLogin(id, {}, { b: bDot, f });
     showToast(name + ' 회원이 등록됐습니다. 바로 로그인할 수 있습니다');
@@ -1247,7 +1275,7 @@ function getInitial(name) {
   if (c < 0xAC00 || c > 0xD7A3) return name[0];
   const idx = Math.floor((c - 0xAC00) / 588);
   return KA[['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'].indexOf(
-    ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][idx]
+    ['ㄱ','ㄱ','ㄴ','ㄷ','ㄷ','ㄹ','ㅁ','ㅂ','ㅂ','ㅅ','ㅅ','ㅇ','ㅈ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][idx]   // 된소리는 기본 자음에 묶는다
   )] || name[0];
 }
 
@@ -1587,14 +1615,51 @@ function homeNoticesHtml() {
 }
 
 // ===== 회원 명부 =====
-function renderMembers(el) {
-  const sorted = [...MEMBERS_CLEAN].sort((a,b) => {
-    const ia = KA.indexOf(getInitial(a.name));
-    const ib = KA.indexOf(getInitial(b.name));
-    if (ia !== ib) return (ia<0?99:ia)-(ib<0?99:ib);
-    return a.name.localeCompare(b.name,'ko');
-  });
+// 정렬은 카드북과 같은 방식: 기준·순서를 고르면 이 휴대폰에 기억해 둔다
+const INDUSTRIES = ['건설·건축·설비','광고·출판·IT','교육·레저','금융·세무·관세','단체·기관','식품·농수산·외식','유통·패션·꽃','전기·에너지','제조·기계','조선·해운·물류'];
+const MSORT_MODES = {
+  name:    { label:'이름',   sub:'가나다순으로 보기', dir:['가나다순','거꾸로'] },
+  ind:     { label:'업종',   sub:'같은 업종 회원끼리 모아 보기', dir:['가나다순','거꾸로'], none:'업종 미등록' },
+  co:      { label:'회사',   sub:'회사 이름으로 찾아보기', dir:['가나다순','거꾸로'], none:'회사 미등록' },
+  j:       { label:'입회일', sub:'라이온스에 들어온 때', dir:['먼저 입회한 순','최근 입회한 순'], none:'입회일 미등록' }
+};
+let mSort = { mode:'name', desc:false, given:false };
+try {
+  const o = JSON.parse(localStorage.getItem('lions_sort') || 'null');
+  if (o && MSORT_MODES[o.mode]) mSort = { mode:o.mode, desc:!!o.desc, given:!!o.given };
+} catch(e) {}
 
+const DOUBLE_SURNAMES = ['남궁','독고','황보','제갈','선우','사공','서문','동방'];
+function givenName(name) { return name.slice(name.length > 2 && DOUBLE_SURNAMES.includes(name.slice(0,2)) ? 2 : 1) || name; }
+// 회사 이름 앞의 (주)·사단법인 같은 말은 빼고 순서를 정한다
+function coName(m) { return (m.co||'').split(' · ')[0].replace(/^(\((주|사|유|재)\)|㈜|주식회사|사단법인|재단법인|\s)+/, '').trim(); }
+function joinTime(m) { const [, y, mo] = (m.j||'').match(/(\d{4})(?:\D+(\d{1,2}))?/) || []; return y ? +y * 100 + +(mo||0) : 0; }
+
+// 회원 목록을 고른 기준대로 [{ label, list }] 묶음으로 나눈다. 값이 없는 회원은 순서와 상관없이 맨 뒤
+function memberGroups(list) {
+  const { mode, desc, given } = mSort, dir = desc ? -1 : 1, ko = (a, b) => a.localeCompare(b, 'ko');
+  const key = { name: m => given ? givenName(m.name) : m.name, ind: m => m.ind||'', co: coName, j: joinTime }[mode];
+  const cmp = mode === 'j' ? (a, b) => a - b : (a, b) => {
+    const ha = /^[가-힣]/.test(a), hb = /^[가-힣]/.test(b);
+    return ha === hb ? ko(a, b) : ha ? -1 : 1;
+  };
+  const label = k => !k ? MSORT_MODES[mode].none : mode === 'ind' ? k : mode === 'j' ? Math.floor(k / 100) + '년' : getInitial(k).toUpperCase();
+  const groups = [];
+  list.map(m => ({ m, k: key(m) }))
+    .sort((a, b) => !a.k || !b.k ? !a.k - !b.k || ko(a.m.name, b.m.name) : cmp(a.k, b.k) * dir || ko(a.m.name, b.m.name))
+    .forEach(({ m, k }) => {
+      const l = label(k), last = groups[groups.length - 1];
+      last && last.label === l ? last.list.push(m) : groups.push({ label: l, list: [m] });
+    });
+  return groups;
+}
+
+function sortSummary() {
+  const s = MSORT_MODES[mSort.mode];
+  return `${s.label}${mSort.mode === 'name' && mSort.given ? '(성 빼고)' : ''} · ${s.dir[+mSort.desc]}`;
+}
+
+function renderMembers(el) {
   el.innerHTML = `
   <div class="appbar">
     <div>
@@ -1602,68 +1667,100 @@ function renderMembers(el) {
       <div class="appbar-sub">정회원 ${MEMBERS_CLEAN.length}명</div>
     </div>
   </div>
-  <input id="member-search" class="search-box" placeholder="이름, 직책, 회사 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
+  <input id="member-search" class="search-box" placeholder="이름, 직책, 회사, 업종 검색" oninput="filterMembers(this.value)" autocomplete="off"/>
+  <button id="sort-pick" onclick="openSortSheet()"><span>정렬</span><b>${sortSummary()}</b><i>바꾸기</i></button>
+  <div id="ind-chips"></div>
   <div style="flex:1;display:flex;min-height:0;position:relative">
     <div id="member-list" class="scroll"></div>
     <div id="index-rail"></div>
   </div>`;
-
-  window._membersSorted = sorted;
-  renderMemberList(sorted);
-  buildIndexRail(sorted);
+  filterMembers('');
 }
 
-function renderMemberList(list) {
+function renderMemberList(groups) {
   const container = document.getElementById('member-list');
   if (!container) return;
-
-  // 그룹핑
-  const groups = {};
-  list.forEach(m => {
-    const k = getInitial(m.name);
-    (groups[k] = groups[k]||[]).push(m);
-  });
-
-  let html = '';
-  KA.forEach(k => {
-    if (!groups[k]) return;
-    html += `<div id="group-${k}"><div class="ini">${k}<small>${groups[k].length}</small></div>`;
-    groups[k].forEach(m => {
-      html += `<button class="mrow" onclick="showMember(${m.id})">
+  const mode = mSort.mode;
+  const sub = m => {
+    const co = mode === 'ind' ? m.co : (m.co||'').split(' · ')[0], st = m.status||'회원';
+    return mode === 'ind' || mode === 'co' ? co || st : st + (co ? ' · ' + co : '');
+  };
+  container.classList.toggle('no-rail', mode === 'ind' || mode === 'j');
+  container.innerHTML = groups.map((g, i) => `<div id="group-${i}"><div class="ini${g.label.length > 1 ? ' long' : ''}">${g.label}<small>${g.list.length}${g.label.length > 1 ? '명' : ''}</small></div>` +
+    g.list.map(m => `<button class="mrow" onclick="showMember(${m.id})">
         ${avatar(m.name, m.id===CLUB.presidentId, 60, m.id)}
-        <span><b>${m.name}${m.group==='집행부' ? `<em>${m.role}</em>` : ''}${m.j ? `<i>${m.j} 입회</i>` : ''}</b><small>${m.status||'회원'}${m.co ? ' · '+m.co.split(' · ')[0] : ''}</small></span>
-      </button>`;
-    });
-    html += `</div>`;
-  });
-
-  if (!html) html = `<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:16px">검색 결과가 없습니다</div>`;
-  container.innerHTML = html;
+        <span><b>${m.name}${m.group==='집행부' ? `<em>${m.role}</em>` : ''}${m.j ? `<i>${m.j} 입회</i>` : ''}</b><small>${sub(m)}</small></span>
+      </button>`).join('') + `</div>`).join('')
+    || `<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:16px">검색 결과가 없습니다</div>`;
 }
 
-function buildIndexRail(list) {
-  const rail = document.getElementById('index-rail');
+// 이름·회사는 오른쪽 가나다, 업종은 위쪽 단추로 바로 이동한다
+function buildIndexRail(groups) {
+  const rail = document.getElementById('index-rail'), chips = document.getElementById('ind-chips');
   if (!rail) return;
-  const present = new Set(list.map(m => getInitial(m.name)));
-  rail.innerHTML = KA.map(k => `
-    <button class="idx-btn${!present.has(k)?' disabled':''}" onclick="${present.has(k)?`jumpToGroup('${k}')`:'void 0'}">${k}</button>
+  const mode = mSort.mode, at = k => groups.findIndex(g => g.label === k);
+  const keys = [...KA, ...groups.map(g => g.label).filter(l => l.length === 1 && !KA.includes(l))];
+  if (mSort.desc) keys.reverse();
+  rail.innerHTML = !groups.length || mode === 'ind' || mode === 'j' ? '' : keys.map(k => `
+    <button class="idx-btn${at(k) < 0 ? ' disabled' : ''}" onclick="${at(k) < 0 ? 'void 0' : `jumpToGroup(${at(k)})`}">${k}</button>
   `).join('');
+  chips.innerHTML = mode === 'ind' ? groups.map((g, i) => `<button onclick="jumpToGroup(${i})">${g.label}<small>${g.list.length}</small></button>`).join('') : '';
 }
 
-function jumpToGroup(k) {
-  const el = document.getElementById('group-'+k);
+function jumpToGroup(i) {
+  const el = document.getElementById('group-'+i);
   const list = document.getElementById('member-list');
-  if (el && list) list.scrollTo({top: el.offsetTop - 8, behavior:'smooth'});
+  if (el && list) list.scrollTo({top: el.offsetTop, behavior:'smooth'});
 }
 
 function filterMembers(q) {
   const kw = q.trim().toLowerCase();
-  const filtered = kw
-    ? window._membersSorted.filter(m => (m.name+m.role+m.co+m.status+(m.rom||'')).toLowerCase().includes(kw))
-    : window._membersSorted;
-  renderMemberList(filtered);
-  if (!kw) buildIndexRail(filtered);
-  else document.getElementById('index-rail').innerHTML = '';
+  const groups = memberGroups(kw
+    ? MEMBERS_CLEAN.filter(m => (m.name+m.role+m.co+m.status+(m.rom||'')+(m.ind||'')).toLowerCase().includes(kw))
+    : MEMBERS_CLEAN);
+  renderMemberList(groups);
+  buildIndexRail(kw ? [] : groups);
+  document.getElementById('member-list').scrollTop = 0;
+}
+
+function sortSheetHtml() {
+  const s = MSORT_MODES[mSort.mode];
+  const chip = (on, patch, label) => `<button class="ss-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="setSort(${patch})">${label}</button>`;
+  return `<h2>정렬 기준</h2>` +
+    Object.entries(MSORT_MODES).map(([id, o]) => `<button class="ss-opt${id === mSort.mode ? ' on' : ''}" aria-pressed="${id === mSort.mode}" onclick="setSort({mode:'${id}'})"><i></i><span>${o.label}<small>${o.sub}</small></span></button>`).join('') +
+    `<h3>순서</h3><div class="ss-chips">${chip(!mSort.desc, '{desc:false}', s.dir[0])}${chip(mSort.desc, '{desc:true}', s.dir[1])}</div>` +
+    (mSort.mode === 'name' ? `<h3>이름은 무엇부터 볼까요</h3><div class="ss-chips">${chip(!mSort.given, '{given:false}', '성부터')}${chip(mSort.given, '{given:true}', '성 빼고 이름부터')}</div>` : '') +
+    `<button class="btn-primary" onclick="document.getElementById('sort-sheet').remove()">확인</button>`;
+}
+function openSortSheet() {
+  document.getElementById('sort-sheet')?.remove();
+  const bg = document.createElement('div');
+  bg.id = 'sort-sheet';
+  bg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:flex-end;justify-content:center';
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div role="dialog" aria-label="정렬 기준">${sortSheetHtml()}</div>`;
+  document.body.appendChild(bg);
+}
+function setSort(patch) {
+  if (patch.mode && patch.mode !== mSort.mode) mSort.desc = false;
+  Object.assign(mSort, patch);
+  try { localStorage.setItem('lions_sort', JSON.stringify(mSort)); } catch(e) {}
+  const box = document.querySelector('#sort-sheet > div'), pick = document.querySelector('#sort-pick b');
+  if (box) box.innerHTML = sortSheetHtml();
+  if (!pick) return;
+  pick.textContent = sortSummary();
+  filterMembers(document.getElementById('member-search').value);
+  document.getElementById('ind-chips').scrollLeft = 0;
+}
+
+// 회원 편집·등록 화면의 업종 고르기
+function industryField(id, value) {
+  const list = !value || INDUSTRIES.includes(value) ? INDUSTRIES : [...INDUSTRIES, value];
+  return `
+      <div style="margin-bottom:22px">
+        <label for="${id}" style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">업종</label>
+        <select id="${id}" class="field"><option value="">업종 미등록</option>${list.map(k => `<option${k === value ? ' selected' : ''}>${k}</option>`).join('')}</select>
+      </div>`;
 }
 
 // ===== 회원 카드 =====
@@ -3003,7 +3100,7 @@ function showAdminEditMember(id) {
       <div style="margin-bottom:22px">
         <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
         <input id="edit-${key}-${id}" value="${m[key]||''}" class="field"/>
-      </div>`;
+      </div>${key === 'co' ? industryField(`edit-ind-${id}`, m.ind) : ''}`;
     }).join('')}
     <div style="margin-bottom:22px">
       <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">디지털 명함 주소 (넣으면 카드에 '디지털 명함 보기' 버튼이 생겨요)</label>
@@ -3073,7 +3170,7 @@ async function saveAdminEdit(id) {
   if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
   try {
     const patch = { dicaUrl: webUrl(g('dica')) };
-    ['name','role','group','co','coAddr','f','b','j','spouse','bizText'].forEach(k => { patch[k] = g(k); });
+    ['name','role','group','co','ind','coAddr','f','b','j','spouse','bizText'].forEach(k => { patch[k] = g(k); });
     // 카드에 보이는 직책 문구도 바뀐 직책에 맞춘다
     const before = rawMember(id), { role = '', status = '' } = before;
     if (patch.role !== role) patch.status = role && status.includes(role) ? status.replace(role, patch.role) : patch.role;
@@ -3125,7 +3222,7 @@ function showAdminAddMember() {
     <div style="margin-bottom:22px">
       <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
       <input id="${id}" placeholder="${label}" class="field"/>
-    </div>`).join('')}
+    </div>${id === 'new-co' ? industryField('new-ind') : ''}`).join('')}
     <button onclick="saveNewMember()" class="btn-primary" style="margin-top:8px">등록하기</button>
   </div>`;
 }
