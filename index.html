@@ -201,6 +201,7 @@ button{color:inherit;cursor:pointer}
 .notice-body{min-width:0;flex:1}
 .notice-body b{display:block;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
 .notice-body small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.55;color:var(--muted);margin-top:5px;word-break:keep-all}
+.empty{grid-column:1/-1;padding:28px 0;font-size:17px;line-height:1.6;color:var(--muted);text-align:center;word-break:keep-all}
 .read-title{font-size:32px;line-height:1.24;font-weight:800;letter-spacing:-.025em;word-break:keep-all;margin-bottom:10px}
 .read-meta{font-size:15px;color:var(--muted);margin-bottom:26px}
 
@@ -448,7 +449,8 @@ button{color:inherit;cursor:pointer}
     box.addEventListener('click',()=>finish(v.currentTime>=4.6));
     snd.addEventListener('click',e=>{e.stopPropagation();v.muted=false;v.currentTime=0;v.play().catch(()=>{});snd.style.display='none'});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.style.display==='block')stopIntro()});
-    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))playIntro(false);
+    // 로그인해 둔 회원은 기다리지 않고 바로 쓰도록 영상을 건너뛴다
+    if(!window._savedUser&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))playIntro(false);
   })();
   </script>
 
@@ -882,7 +884,7 @@ function onLoginSuccess() {
 // ===== 클라우드(Firestore) =====
 // 문서는 {k: 키 번호, d: 암호문} 형태로만 저장한다. 읽기는 로그인한 회원만 풀 수 있고, 쓰기는 firestore.rules가 관리자만 허용한다.
 const CLUB_BASE = { ...CLUB };
-const CLOUD = { keys: [], data: {}, subs: [], seq: {}, dirty: false };
+const CLOUD = { keys: [], data: {}, state: {}, subs: [], seq: {}, dirty: false };
 const cloudRows = col => Object.values(CLOUD.data[col] || {});
 const newest = col => cloudRows(col).sort((a, b) => (b.at || 0) - (a.at || 0));
 
@@ -904,14 +906,21 @@ async function cloudSeal(obj) {
 }
 
 function cloudListen(col, onChange) {
-  return db.collection(col).onSnapshot(async snap => {
+  // 공지·갤러리는 '글이 없음'과 '아직 못 불러옴'을 구분해야 하므로 서버 확인 여부(fromCache)가 바뀔 때도 알림을 받는다
+  const includeMetadataChanges = ['notices', 'gallery'].includes(col);
+  return db.collection(col).onSnapshot({ includeMetadataChanges }, async snap => {
     const n = CLOUD.seq[col] = (CLOUD.seq[col] || 0) + 1;
     const rows = await Promise.all(snap.docs.map(d => cloudOpen(d).then(o => [d.id, { ...o, id: d.id }], () => null)));
     if (n !== CLOUD.seq[col]) return;
     CLOUD.data[col] = Object.fromEntries(rows.filter(Boolean));
+    CLOUD.state[col] = snap.size && !rows.some(Boolean) ? 'error' : snap.metadata.fromCache ? 'loading' : 'ok';
     onChange();
-  }, () => {});
+  }, () => { CLOUD.state[col] = 'error'; onChange(); });
 }
+// 보여 줄 글이 없을 때의 안내
+const emptyText = (col, none) => isGuest ? '회원 로그인 후 볼 수 있습니다'
+  : CLOUD.state[col] === 'error' ? '불러오지 못했습니다. 잠시 후 앱을 다시 열어주세요'
+  : CLOUD.state[col] === 'ok' ? none : '불러오는 중입니다. 오래 걸리면 인터넷 연결을 확인해주세요';
 function startCloud() {
   stopCloud();
   if (!CLOUD.keys.length) return;
@@ -925,7 +934,7 @@ function startCloud() {
 function stopCloud() {
   CLOUD.subs.forEach(f => f());
   Object.keys(CLOUD.seq).forEach(c => CLOUD.seq[c]++);
-  CLOUD.subs = []; CLOUD.data = {}; CLOUD.dirty = false;
+  CLOUD.subs = []; CLOUD.data = {}; CLOUD.state = {}; CLOUD.dirty = false;
   Object.assign(CLUB, CLUB_BASE);
 }
 
@@ -1556,8 +1565,8 @@ function renderHome(el) {
   loadCalEvents();
 }
 
-// 등록된 공지가 없을 때만 예시 공지를 보여 준다
-const noticeList = () => cloudRows('notices').length ? newest('notices').map(escAll) : NOTICES;
+const noticeList = () => newest('notices').map(escAll);
+const noNotice = () => `<div class="empty">${emptyText('notices', '등록된 공지사항이 없습니다')}</div>`;
 function refreshNotices() {
   const home = document.getElementById('home-notices');
   if (home) home.innerHTML = homeNoticesHtml();
@@ -1574,7 +1583,7 @@ function noticeRow(n, action) {
   </button>`;
 }
 function homeNoticesHtml() {
-  return noticeList().slice(0,3).map(n => noticeRow(n, `showTab('news');showNoticeDetail('${n.id}')`)).join('');
+  return noticeList().slice(0,3).map(n => noticeRow(n, `showTab('news');showNoticeDetail('${n.id}')`)).join('') || noNotice();
 }
 
 // ===== 회원 명부 =====
@@ -2728,15 +2737,9 @@ function showHistoryImage() {
 }
 
 // ===== 공지사항 탭 =====
-const NOTICES = [
-  {id:1, title:'2025년 6월 월례회 안내', date:'2025-06-10', content:'6월 월례회는 6월 18일(수) 오후 6시, 부산라이온스 빌딩 4층에서 개최됩니다.', author:'사무장'},
-  {id:2, title:'장학금 신청 안내', date:'2025-05-20', content:'2025년도 장학금 신청을 받습니다. 신청서는 사무국으로 제출해주세요.', author:'사무장'},
-  {id:3, title:'6월 봉사활동 안내', date:'2025-06-01', content:'6월 봉사활동은 6월 14일(토) 오전 10시, 부산 사회복지관에서 진행됩니다.', author:'회장'},
-];
-
 function renderNoticeList(listEl, notices) {
   if (!notices || notices.length === 0) {
-    listEl.innerHTML = '<div style="text-align:center;color:var(--muted);margin-top:60px;font-size:15px">등록된 공지사항이 없습니다</div>';
+    listEl.innerHTML = noNotice();
     return;
   }
   listEl.innerHTML = notices.map(n => noticeRow(n, `showNoticeDetail('${String(n.id).replace(/'/g,'')}')`)).join('');
@@ -2793,19 +2796,13 @@ async function deleteNotice(id, btn) {
 }
 
 // ===== 갤러리 탭 =====
-const GALLERY = [
-  {id:1, title:'2025년 5월 월례회', date:'2025-05-18', thumb:'', desc:'5월 정기 월례회 행사'},
-  {id:2, title:'봄 봉사활동', date:'2025-04-12', thumb:'', desc:'지역 사회복지관 봉사활동'},
-  {id:3, title:'신년하례회', date:'2025-01-10', thumb:'', desc:'2025년 신년하례회 행사'},
-];
-
 function galleryThumb(g) {
   return g.thumb ? `<img src="${g.thumb}" alt="" onerror="this.style.display='none'"/>` : `<img class="blank" src="photo/lions_emblem.svg" alt=""/>`;
 }
 
 function renderGalleryGrid(gridEl, list) {
   if (!list || list.length === 0) {
-    gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;font-size:15px">등록된 사진이 없습니다</div>';
+    gridEl.innerHTML = `<div class="empty">${emptyText('gallery', '등록된 사진이 없습니다')}</div>`;
     return;
   }
   gridEl.innerHTML = list.map(g => `
@@ -2813,7 +2810,7 @@ function renderGalleryGrid(gridEl, list) {
   `).join('');
 }
 
-const galleryList = () => cloudRows('gallery').length ? newest('gallery').map(escAll) : GALLERY;
+const galleryList = () => newest('gallery').map(escAll);
 
 function renderGallery(el) {
   el.innerHTML = `
