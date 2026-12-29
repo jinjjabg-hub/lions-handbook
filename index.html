@@ -296,6 +296,13 @@ button{color:inherit;cursor:pointer}
 .reg-hit-text{font-size:17px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .reg-back{position:sticky;top:0;z-index:2;display:block;width:100%;min-height:52px;padding:0 20px;border:none;background:var(--navy);color:#fff;font-size:16px;font-weight:700;text-align:left}
 
+/* 노래 듣기 */
+.song{margin:0 0 18px}
+.song progress{display:block;width:100%;height:6px;margin-top:12px;border:none;border-radius:3px;overflow:hidden;background:var(--line);-webkit-appearance:none;appearance:none}
+.song progress::-webkit-progress-bar{background:var(--line)}
+.song progress::-webkit-progress-value{background:var(--navy)}
+.song progress::-moz-progress-bar{background:var(--navy)}
+
 /* 연혁 */
 .since{position:relative;display:block;width:calc(100% - 40px);margin:0 20px;padding:20px 20px 20px;border:none;border-radius:32px;background:var(--navy);color:#fff;text-align:left;overflow:hidden}
 .since-y{display:block;font-size:min(122px,29.6vw);line-height:.9;font-weight:800;letter-spacing:-.005em;color:var(--gold);margin-left:-.09em}
@@ -1840,6 +1847,26 @@ function execMini(id, role, name) {
 }
 
 // ===== 규정 =====
+// ----- 노래 듣기 -----
+// 누르기 전에는 내려받지 않는다. 다른 탭으로 가면 화면에서 빠지면서 저절로 멈춘다
+const songPlayer = src => `<figure class="song">
+      <button class="btn-primary btn-gold" onclick="toggleSong(this)"><span class="ms fill" aria-hidden="true">play_arrow</span> <b>노래 듣기</b></button>
+      <progress max="1" value="0" aria-label="재생 위치"></progress>
+      <audio src="${src}" preload="none" onplay="drawSong(this)" onpause="drawSong(this)" onended="this.currentTime=0" ontimeupdate="drawSong(this)"></audio>
+    </figure>`;
+function toggleSong(btn) {
+  const a = btn.parentNode.querySelector('audio');
+  if (!a.paused) { a.pause(); return; }
+  if (a.error) a.load();
+  a.play().catch(e => { if (e.name !== 'AbortError') showToast('노래를 불러오지 못했습니다. 잠시 후 다시 눌러주세요'); });
+}
+function drawSong(a) {
+  const box = a.parentNode;
+  box.querySelector('.ms').textContent = a.paused ? 'play_arrow' : 'pause';
+  box.querySelector('b').textContent = !a.paused ? '멈추기' : a.currentTime && !a.ended ? '이어 듣기' : '노래 듣기';
+  box.querySelector('progress').value = a.duration ? a.currentTime / a.duration : 0;
+}
+
 const REGS = {
   '윤리강령': `<div class="reg-content">
     <div class="reg-h1">라이온스 윤리강령</div>
@@ -2063,6 +2090,7 @@ const REGS = {
 
   '라이온스 찬가': `<div class="reg-content">
     <div class="reg-h1">라이온스 찬가</div>
+    ${songPlayer('audio/lions_song.mp3')}
     <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:2">
       <b>1절</b><br>
       불러라 라이온스 자유의 노래를<br>
@@ -2085,6 +2113,7 @@ const REGS = {
   '클럽 노래': `<div class="reg-content">
     <div class="reg-h1">부산라이온스클럽 노래</div>
     <p style="font-size:14px;color:var(--muted);margin-bottom:16px">작사 박근식 · 작곡 김진호</p>
+    ${songPlayer('audio/busan_lions_song.mp3')}
     <div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:2">
       <b>1절</b><br>
       높고 깊은 우리 뜻은 사회봉사 위하여<br>

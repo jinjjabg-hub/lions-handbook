@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lions-handbook-v20';
+const CACHE_NAME = 'lions-handbook-v21';
 const ASSETS = [
   '/lions-handbook/',
   '/lions-handbook/index.html',
@@ -30,8 +30,8 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // 영상은 부분 요청(Range)으로 재생되므로 캐시를 거치지 않는다
-  if (event.request.url.endsWith('.mp4')) return;
+  // 영상·노래는 부분 요청(Range)으로 재생되므로 캐시를 거치지 않는다
+  if (/\.(mp4|mp3)$/.test(event.request.url)) return;
   // Firebase 등 다른 사이트 요청은 건드리지 않는다
   if (new URL(event.request.url).origin !== location.origin) return;
   event.respondWith(
