@@ -396,6 +396,14 @@ a.club b{color:var(--navy)}
 .shot b{display:block;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.035em;margin-top:12px;word-break:keep-all}
 .shot:first-child b{font-size:26px;font-weight:800;letter-spacing:-.025em}
 .shot small{display:block;font-size:15px;color:var(--muted);margin-top:3px}
+.g-more{display:grid;gap:12px;margin-top:20px}
+.g-more button{display:block;width:100%;min-width:0;padding:0;border:none;border-radius:24px;overflow:hidden;background:var(--deep);color:rgba(255,255,255,.8);font-size:16px;cursor:zoom-in}
+.g-more img,.picked img{display:block;width:100%;height:100%;object-fit:cover}
+.picked{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.picked:not(:empty){margin-top:12px}
+.picked>div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--line)}
+.picked button{position:absolute;top:0;right:0;width:46px;height:46px;padding:6px;border:none;background:none;display:flex;justify-content:flex-end}
+.picked button .ms{width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:rgba(7,26,69,.86);color:#fff;font-size:20px}
 
 /* 날짜를 누르면 올라오는 창 */
 #day-detail>div{width:100%;max-width:412px;max-height:86vh;overflow-y:auto;padding:26px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--paper);animation:up .4s var(--ease) both}
@@ -1083,7 +1091,7 @@ new MutationObserver(() => { if (CLOUD.dirty) refreshTab(); }).observe(document.
 
 // 관리자 저장. 실패하면 화면에 보여 줄 한국어 메시지로 예외를 던진다
 let _authReady = new Promise(done => { const off = auth.onAuthStateChanged(() => { off(); done(); }); });
-async function cloudWrite(job) {
+async function cloudWrite(job, wait = 15000) {
   await _authReady;
   if (!isAdmin || !CLOUD.keys.length) throw new Error('관리자만 저장할 수 있습니다');
   if (auth.currentUser?.email !== ADMIN_EMAIL) await connectAdmin();
@@ -1091,13 +1099,15 @@ async function cloudWrite(job) {
   await job(batch);
   let timer;
   try {
-    await Promise.race([batch.commit(), new Promise((_, no) => { timer = setTimeout(() => no({ code: 'slow' }), 15000); })]);
+    await Promise.race([batch.commit(), new Promise((_, no) => { timer = setTimeout(() => no({ code: 'slow' }), wait); })]);
   } catch(e) {
-    throw new Error({
+    const err = new Error({
       'slow': '인터넷 연결이 늦습니다. 연결되면 자동으로 저장됩니다',
       'permission-denied': '저장 권한이 없습니다. 로그아웃 후 다시 로그인해주세요',
       'resource-exhausted': '오늘 저장 한도를 넘었습니다. 내일 다시 시도해주세요'
     }[e.code] || e.message);
+    err.slow = e.code === 'slow';
+    throw err;
   } finally { clearTimeout(timer); }
 }
 // 예전에 로그인한 기기에는 저장 권한이 연결돼 있지 않다. 번호를 한 번 확인하고 하던 저장을 이어서 한다
@@ -1293,28 +1303,87 @@ async function saveNewMember() {
   }
 }
 
+// 행사 사진은 한 번에 여러 장을 고를 수 있다. 고른 사진은 등록 화면(form.shots)에 모아 두었다가 한 장씩 올린다
+const MAX_SHOTS = 30;
+let _halfSent = [];   // 등록이 끊겨 서버에 남은 사진. 등록 화면을 새로 열 때 지운다
+const dropSent = shots => {
+  const refs = shots.filter(s => s.id).map(s => ['photos', s.id]);
+  if (refs.length) cloudDelete(...refs).catch(()=>{});
+};
+
+async function pickShots(form, files) {
+  const box = form.querySelector('#gallery-pick'), btn = form.querySelector('#gallery-save-btn');
+  const same = (s, f) => s.file.name === f.name && s.file.size === f.size && s.file.lastModified === f.lastModified;
+  const fresh = files.filter(f => !form.shots.some(s => same(s, f))), list = fresh.slice(0, MAX_SHOTS - form.shots.length);
+  let bad = 0;
+  box.inert = btn.disabled = true;
+  for (const [i, file] of list.entries()) {
+    btn.textContent = `사진 준비 중... ${i + 1}/${list.length}`;
+    try {
+      const thumb = await shrinkPhoto(file, [360], 60000), img = new Image();
+      img.src = thumb;
+      await img.decode();
+      form.shots.push({ file, thumb, r: +(img.naturalWidth / img.naturalHeight).toFixed(3) });
+      drawShots(form);
+    } catch(e) { bad++; }
+  }
+  box.inert = btn.disabled = false; btn.textContent = '등록하기';
+  const over = fresh.length - list.length;
+  if (bad || over) showToast([
+    bad && `열 수 없는 사진 ${bad}장은 뺐습니다. JPG나 PNG 사진을 골라주세요`,
+    over && `한 번에 ${MAX_SHOTS}장까지 올릴 수 있어 ${over}장은 뺐습니다`
+  ].filter(Boolean).join('. '), 4500);
+}
+
+function drawShots(form) {
+  const n = form.shots.length;
+  form.querySelector('#gallery-file-label').innerHTML = n ? `<b>사진 ${n}장을 골랐습니다</b><br>더 고르려면 여기를 누르세요` : GALLERY_PICK;
+  form.querySelector('#gallery-preview').innerHTML = form.shots.map((s, i) =>
+    `<div><img src="${s.thumb}" alt="${i + 1}번째 사진"/><button type="button" onclick="removeShot(this.closest('.screen'), ${i})" aria-label="${i + 1}번째 사진 빼기"><span class="ms" aria-hidden="true">close</span></button></div>`).join('');
+}
+function removeShot(form, i) {
+  dropSent(form.shots.splice(i, 1));
+  drawShots(form);
+}
+
 async function saveGalleryEntry() {
   const title = (document.getElementById('gallery-title')||{}).value?.trim();
   const date = (document.getElementById('gallery-date')||{}).value||'';
   const desc = (document.getElementById('gallery-desc')||{}).value?.trim()||'';
   if (!title) { showToast('행사명을 입력해주세요'); return; }
-  const btn = document.getElementById('gallery-save-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+  const btn = document.getElementById('gallery-save-btn'), form = btn.closest('.screen');
+  const box = form.querySelector('#gallery-pick'), wait = form.querySelector('#gallery-wait'), shots = form.shots, n = shots.length;
+  btn.disabled = box.inert = true; btn.textContent = '등록 중...';
+  wait.textContent = '다 올라갈 때까지 앱을 닫지 말아주세요'; wait.style.color = ''; wait.hidden = n < 2;
+  let sent = 0, last = false;
   try {
-    const file = document.getElementById('gallery-file')?.files[0];
-    const id = db.collection('gallery').doc().id;
-    // 목록에는 작은 사진만 넣고, 큰 사진은 눌렀을 때 따로 불러온다
-    const thumb = file ? await shrinkPhoto(file, [360], 60000) : '';
-    const img = file ? await shrinkPhoto(file, [1600, 1280, 1024, 800], 900000) : '';
-    await cloudWrite(async b => {
-      b.set(db.collection('gallery').doc(id), await cloudSeal({ title, date, desc, thumb, at: Date.now() }));
-      if (img) b.set(db.collection('photos').doc(id), await cloudSeal({ img }));
+    for (const s of shots) {
+      if (!s.sent) {
+        if (n > 1) btn.textContent = `${n}장 중 ${sent + 1}장째 올리는 중...`;
+        const img = await shrinkPhoto(s.file, [1600, 1280, 1024, 800], 900000);
+        s.id = s.id || db.collection('photos').doc().id;
+        await cloudWrite(async b => b.set(db.collection('photos').doc(s.id), await cloudSeal({ img })), 30000);
+        s.sent = true;
+      }
+      sent++;
+    }
+    // 목록에는 작은 사진 한 장만 넣고, 큰 사진은 눌렀을 때 따로 불러온다. 첫 사진의 번호를 글 번호로 쓴다
+    last = true; _halfSent = [];
+    await cloudPut('gallery', n ? shots[0].id : db.collection('gallery').doc().id, {
+      title, date, desc, thumb: n ? shots[0].thumb : '', at: Date.now(),
+      ...(n > 1 && { pics: shots.map(({ id, r }) => ({ id, r })) })
     });
-    showToast('갤러리에 등록됐습니다');
-    setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
+    showToast((n > 1 ? `사진 ${n}장이 ` : '') + '갤러리에 등록됐습니다');
+    setTimeout(() => form.remove(), 800);
   } catch(e) {
-    showToast('등록 실패: ' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+    if (!last) _halfSent = shots;
+    btn.disabled = false; box.inert = last;
+    btn.textContent = sent && !last ? '이어서 올리기' : '등록하기';
+    // 안내가 단추를 가리지 않게 단추 아래에 적어 둔다
+    wait.textContent = e.slow && !last ? `인터넷 연결이 늦어 멈췄습니다. 위 단추를 누르면 ${sent + 1}장째부터 올립니다` : '등록 실패: ' + e.message;
+    wait.style.color = 'var(--rose)'; wait.hidden = false;
+    wait.scrollIntoView({ block: 'nearest' });
+    if (!form.isConnected) showToast('사진 등록을 마치지 못했습니다. 다시 등록해주세요', 4500);
   }
 }
 
@@ -3371,13 +3440,17 @@ function galleryThumb(g) {
   return g.thumb ? `<img src="${g.thumb}" alt="" onerror="this.style.display='none'"/>` : `<img class="blank" src="photo/lions_emblem.svg" alt=""/>`;
 }
 
+// 여러 장을 올린 글에는 pics([{id: 큰 사진 번호, r: 가로÷세로}])가 있고, 한 장짜리 글의 큰 사진 번호는 글 번호와 같다
+const shotCount = g => g.pics ? `사진 ${g.pics.length}장` : '';
+const loadShot = id => db.collection('photos').doc(String(id)).get().then(cloudOpen).then(p => p.img);
+
 function renderGalleryGrid(gridEl, list) {
   if (!list || list.length === 0) {
     gridEl.innerHTML = `<div class="empty">${emptyText('gallery', '등록된 사진이 없습니다')}</div>`;
     return;
   }
   gridEl.innerHTML = list.map(g => `
-    <button class="shot" onclick="showGalleryDetail('${String(g.id).replace(/'/g,'')}')"><span>${galleryThumb(g)}</span><b>${g.title}</b><small>${(g.date||'').replace(/-/g,'.')}</small></button>
+    <button class="shot" onclick="showGalleryDetail('${String(g.id).replace(/'/g,'')}')"><span>${galleryThumb(g)}</span><b>${g.title}</b><small>${[(g.date||'').replace(/-/g,'.'), shotCount(g)].filter(Boolean).join(' · ')}</small></button>
   `).join('');
 }
 
@@ -3419,25 +3492,42 @@ function showGalleryDetail(id) {
     ${isAdmin && g.at ? `<button onclick="deleteGallery('${g.id}', this)" class="del">삭제</button>` : ''}
   </div>
   <div class="scroll" style="padding:20px">
-    <div style="background:var(--deep);border-radius:24px;height:300px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
+    <div style="background:var(--deep);border-radius:24px;${g.pics ? shotRatio(g.pics[0]) : 'height:300px'};display:flex;align-items:center;justify-content:center;margin-bottom:16px;overflow:hidden">
       ${g.thumb ? `<img class="g-photo" src="${g.thumb}" style="width:100%;height:100%;object-fit:cover"/>` : `<div style="text-align:center;color:rgba(255,255,255,.5)"><span class="ms" aria-hidden="true" style="font-size:52px">image</span><div style="font-size:14px;margin-top:8px">사진 없음</div></div>`}
     </div>
     <h1 class="read-title">${g.title}</h1>
-    <div style="font-size:14px;color:var(--muted);margin-bottom:12px">${g.date||''}</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:12px">${[g.date, shotCount(g)].filter(Boolean).join(' · ')}</div>
     <div style="font-size:15px;color:var(--ink);white-space:pre-line">${g.desc||''}</div>
+    ${g.pics ? `<div class="g-more">${g.pics.slice(1).map((s, i) => `<button data-i="${i + 1}" style="${shotRatio(s)}" aria-label="${i + 2}번째 사진 크게 보기"></button>`).join('')}</div>` : ''}
   </div>`;
   const img = div.querySelector('.g-photo');
   if (!img) return;
   img.style.cursor = 'zoom-in';
   img.onclick = () => openZoom(img.src, g.title);
-  db.collection('photos').doc(String(g.id)).get().then(cloudOpen).then(p => { img.src = p.img; }).catch(()=>{});
+  loadShot(g.id).then(src => { img.src = src; }).catch(()=>{});
+
+  // 나머지 사진은 화면에 가까워질 때 불러온다
+  const load = async b => {
+    b.textContent = '불러오는 중...';
+    try {
+      const src = await loadShot(g.pics[b.dataset.i].id);
+      b.innerHTML = `<img src="${src}" alt=""/>`;
+      b.onclick = () => openZoom(src, g.title);
+    } catch(e) { b.textContent = '불러오지 못했습니다. 다시 누르세요'; b.onclick = () => load(b); }
+  };
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { near.unobserve(e.target); load(e.target); }
+  }), { root: div.querySelector('.scroll'), rootMargin: '700px 0px' });
+  div.querySelectorAll('.g-more button').forEach(b => near.observe(b));
 }
+const shotRatio = s => `aspect-ratio:${Math.min(2.2, Math.max(.6, +s.r || 1.33))}`;
 
 async function deleteGallery(id, btn) {
-  if (!confirm('이 사진을 삭제할까요?')) return;
+  const pics = CLOUD.data.gallery?.[id]?.pics;
+  if (!confirm(pics ? `이 행사의 사진 ${pics.length}장을 모두 삭제할까요?` : '이 사진을 삭제할까요?')) return;
   btn.disabled = true; btn.textContent = '삭제 중...';
   try {
-    await cloudDelete(['gallery', id], ['photos', id]);
+    await cloudDelete(['gallery', id], ...(pics || [{ id }]).map(s => ['photos', s.id]));
     showToast('사진이 삭제됐습니다');
     btn.closest('.screen')?.remove();
   } catch(e) {
@@ -3773,10 +3863,13 @@ function showAdminAddNotice() {
   </div>`;
 }
 
+const GALLERY_PICK = `사진을 선택하거나 여기에 끌어다 놓으세요<br>한 번에 ${MAX_SHOTS}장까지 고를 수 있습니다`;
 function showAdminAddGallery() {
+  dropSent(_halfSent); _halfSent = [];
   const screens = document.getElementById('screens');
   const div = document.createElement('div');
   div.className = 'screen';
+  div.shots = [];
   div.style.cssText = 'position:absolute;inset:0;z-index:21;display:flex;flex-direction:column';
   screens.appendChild(div);
   div.innerHTML = `
@@ -3797,13 +3890,13 @@ function showAdminAddGallery() {
     </div>
     <div style="margin-bottom:22px">
       <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">사진 선택</label>
-      <label style="display:block;border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted)">
-        <div style="margin-bottom:8px"><span class="ms" aria-hidden="true" style="font-size:36px">photo_camera</span></div>
-        <div id="gallery-file-label" style="font-size:15px">사진을 선택하거나 여기에 끌어다 놓으세요</div>
-        <input id="gallery-file" type="file" accept="image/*" style="display:none" onchange="(function(f){if(!f)return;document.getElementById('gallery-file-label').textContent=f.name;var r=new FileReader();r.onload=function(e){var p=document.getElementById('gallery-preview');var i=document.getElementById('gallery-preview-img');if(p&&i){i.src=e.target.result;p.style.display='block'}};r.readAsDataURL(f)})(this.files[0])"/>
-      </label>
-      <div id="gallery-preview" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden;height:160px;background:var(--line)">
-        <img id="gallery-preview-img" style="width:100%;height:100%;object-fit:cover"/>
+      <div id="gallery-pick">
+        <label ondragover="event.preventDefault()" ondrop="event.preventDefault();pickShots(this.closest('.screen'),[...event.dataTransfer.files])" style="display:block;border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;cursor:pointer;color:var(--muted)">
+          <div style="margin-bottom:8px"><span class="ms" aria-hidden="true" style="font-size:36px">photo_camera</span></div>
+          <div id="gallery-file-label" style="font-size:16px;line-height:1.6;word-break:keep-all">${GALLERY_PICK}</div>
+          <input id="gallery-file" type="file" accept="image/*" multiple style="display:none" onchange="const f=[...this.files];this.value='';pickShots(this.closest('.screen'),f)"/>
+        </label>
+        <div id="gallery-preview" class="picked"></div>
       </div>
     </div>
     <div style="margin-bottom:22px">
@@ -3811,6 +3904,7 @@ function showAdminAddGallery() {
       <textarea id="gallery-desc" placeholder="행사 설명" rows="4" class="field"></textarea>
     </div>
     <button id="gallery-save-btn" onclick="saveGalleryEntry()" class="btn-primary">등록하기</button>
+    <p id="gallery-wait" hidden style="margin-top:12px;font-size:16px;line-height:1.5;text-align:center;word-break:keep-all"></p>
   </div>`;
 }
 
