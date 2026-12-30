@@ -373,6 +373,17 @@ button{color:inherit;cursor:pointer}
 .gens .now td{background:var(--gold);color:var(--navy-d);border-top:none;padding:16px 0}
 .gens .now td:first-child{border-radius:16px 0 0 16px;padding-left:10px}
 .gens .now td:last-child{border-radius:0 16px 16px 0}
+.roots .facts{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.roots .facts dt{padding-right:14px;word-break:keep-all}
+.roots .facts dd{white-space:pre-line}
+.club{display:flex;align-items:center;gap:14px;min-height:74px;margin:0 20px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.club>span:first-child{flex:1;min-width:0}
+.club b{display:block;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.03em;word-break:keep-all}
+.club small{display:block;font-size:16px;line-height:1.4;color:var(--muted);letter-spacing:-.02em;margin-top:3px}
+.club time{flex-shrink:0;font-size:17px;font-weight:500;letter-spacing:-.02em;text-align:right;white-space:nowrap}
+.club time small{font-weight:700;color:var(--navy)}
+.club>.ms{color:var(--navy);font-size:24px;margin-left:-4px}
+a.club b{color:var(--navy)}
 
 /* 갤러리 */
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px}
@@ -1433,7 +1444,7 @@ function showMember(id) {
 
 // ===== 명함 이미지 팝업 =====
 // ===== 그림 크게·작게 보기 =====
-// 조직도·연혁 표·엠블럼 설명·명함·갤러리 사진이 함께 쓴다. 단추, 두 손가락, 두 번 누르기로 크기를 바꾸고 끌어서 옮긴다
+// 조직도·엠블럼 설명·명함·갤러리 사진이 함께 쓴다. 단추, 두 손가락, 두 번 누르기로 크기를 바꾸고 끌어서 옮긴다
 function openZoom(src, title) {
   const ov = document.createElement('div');
   ov.className = 'zoomer';
@@ -3217,7 +3228,7 @@ function renderHistory(el) {
     </div>
   </div>
   <div class="scroll" style="padding-bottom:24px">
-    <button class="since" onclick="showHistoryImage()">
+    <button class="since" onclick="showRoots()">
       <span class="since-y">1960</span>
       <span class="since-t">자유, 지성, 우리 국가의 안전.<br>${CLUB.genNo}대에 걸쳐 이어 온 봉사의 기록</span>
       <span class="since-go">67주년 연혁 보기 <span class="ms" aria-hidden="true">arrow_forward</span></span>
@@ -3234,7 +3245,65 @@ function renderHistory(el) {
   </div>`;
 }
 
-const showHistoryImage = () => openZoom('연혁.png', '67주년 연혁');
+// 67주년 연혁. 다른 클럽이 회원수첩을 만들면 그 클럽 줄에 url:'https://...' 을 넣는다. 그러면 그 줄을 눌러 열 수 있다
+const ROOTS = [
+  ['조직총회 일자 및 장소', '1960년 6월 18일\n부산은행 집회소'],
+  ['스폰서명', '미공군 헤레나 중령'],
+  ['창립회원수', '고 박근수L 외 27명'],
+  ['헌장의 밤 일자 및 장소', '1960년 9월 24일\n부산은행 집회소']
+];
+const CLUB_LINKS = [
+  ['클럽 확장 현황', [
+    { name:'마산 L.C', date:'1960. 9. 24', sub:'조직유공L 박근수 · 박원표' },
+    { name:'통영 L.C', date:'1963. 5. 26', sub:'조직유공L 강재호 · 박원표' },
+    { name:'북부산 L.C', date:'1964. 5. 15', sub:'조직유공L 강재호 · 박원표' },
+    { name:'남부산 L.C', date:'1968. 2. 8', sub:'조직유공L 박원표 · 고재훈' },
+    { name:'부산 LEO.C', date:'1972. 12. 8', sub:'조직유공L 김호지 · 김충환' },
+    { name:'부산 L.N.C', date:'1976. 9. 22', sub:'조직유공L 윤용원 · 이인홍' },
+    { name:'용두 L.C', date:'1981. 6. 18', sub:'조직유공L 김오혁 · 김명수' },
+    { name:'무궁화 L.C', date:'1982. 12. 28', sub:'조직유공L 김창석 · 김명수' },
+    { name:'EXPO L.C', date:'1993. 8. 5', sub:'조직유공L 김명수 · 김길연' },
+    { name:'태영 L.C', date:'2024. 12. 26', sub:'조직유공L 이현욱 · 허광탁' }
+  ]],
+  ['국제 자매결연 현황', [
+    { name:'나가사키 미나토 L.C', date:'1966. 6. 18', sub:'일본국', years:61 },
+    { name:'오무다 L.C', date:'1973. 6. 19', sub:'일본국', years:54 },
+    { name:'고웅시 중앙국제사자회', date:'1974. 5. 24', sub:'중화민국', years:53 },
+    { name:'L.A 코리아타운 L.C', date:'1977. 3. 24', sub:'미국', years:50 }
+  ]],
+  ['국내 자매결연 현황', [
+    { name:'서울 L.C', date:'2009. 2. 19', years:18 }
+  ]],
+  ['국내 자매결연(단체) 현황', [
+    { name:'부산라이트하우스', date:'1961. 10. 1' },
+    { name:'김해 생림면 봉림부락', date:'1961. 11. 1' },
+    { name:'부산맹아학교', date:'1963. 6. 18' },
+    { name:'부산 동래 국립재활원', date:'1964. 7. 3' },
+    { name:'부산 동래 새들고아원', date:'1964. 7. 3' }
+  ]]
+];
+const clubRow = c => {
+  const body = `<span><b>${c.name}</b>${c.sub ? `<small>${c.sub}</small>` : ''}</span><time>${c.date}${c.years ? `<small>${c.years}주년</small>` : ''}</time>`;
+  return c.url ? `<a class="club" href="${c.url}" target="_blank" rel="noopener">${body}<span class="ms" aria-hidden="true">chevron_right</span></a>` : `<div class="club">${body}</div>`;
+};
+function showRoots() {
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;flex-direction:column';
+  document.getElementById('screens').appendChild(div);
+  div.innerHTML = `
+  <div class="appbar">
+    <button class="appbar-back" onclick="this.closest('.screen').remove()" aria-label="뒤로">
+      <span class="ms" aria-hidden="true">arrow_back</span>
+    </button>
+    <div class="appbar-title">67주년 연혁</div>
+  </div>
+  <div class="scroll roots" style="padding-bottom:32px">
+    <div class="section-label first">1. 연혁</div>
+    <dl class="facts">${ROOTS.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>
+    ${CLUB_LINKS.map(([title, rows], i) => `<div class="section-label">${i + 2}. ${title}</div>${rows.map(clubRow).join('')}`).join('')}
+  </div>`;
+}
 
 // ===== 공지사항 탭 =====
 function renderNoticeList(listEl, notices) {
