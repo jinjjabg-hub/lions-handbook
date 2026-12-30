@@ -1,0 +1,21 @@
+# 회원수첩 알림 서버 설정. 비밀값은 없다(알림 서명 키는 서버가 스스로 만들어 안에 보관).
+name = "lions-push"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+PROJECT = "sucheub-6607b"
+ADMIN_EMAIL = "admin@sucheub-6607b.firebaseapp.com"   # firestore.rules와 같아야 한다
+ORIGIN = "https://jinjjabg-hub.github.io"
+CONTACT = "https://jinjjabg-hub.github.io/lions-handbook/"
+# 회원 확인용. sha256(sha256("lions-push:" + 회원용 첫 번째 키)). 이 값으로 키를 알아낼 수는 없다
+MEMBER_GATE = "3abc0e5e689b4d86d9320663a76949829da07602a8ec58220561330f35312b6a"
+
+[[durable_objects.bindings]]
+name = "PUSH"
+class_name = "Push"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Push"]

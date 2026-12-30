@@ -406,6 +406,35 @@ select.field{padding-right:52px;background:var(--card) url("data:image/svg+xml,%
 .del{min-height:46px;padding:0 18px;border:none;border-radius:16px;background:#fbe9ec;color:var(--rose);font-size:16px;font-weight:700}
 .note{margin:20px;padding:18px;border-radius:22px;background:var(--paper-d);font-size:15.5px;line-height:1.65;color:var(--muted);word-break:keep-all}
 
+/* 새 공지 알림 */
+.tab-btn{position:relative}
+.tab-btn i{position:absolute;top:1px;left:calc(50% + 10px);width:13px;height:13px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 2.5px var(--card);overflow:hidden;text-indent:20px}
+.tab-btn i[hidden]{display:none}
+#notice-bar{position:absolute;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;align-items:stretch;border-radius:26px;background:var(--navy-d);color:#fff;box-shadow:0 14px 40px rgba(4,13,38,.45);animation:drop .5s var(--ease) both}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:none}}
+#notice-bar button{border:none;background:none;color:inherit;text-align:left}
+#notice-bar [data-go]{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 0 14px 16px}
+#notice-bar [data-go]>span:last-child{min-width:0}
+#notice-bar small{display:block;font-size:15px;font-weight:500;color:var(--gold-l)}
+#notice-bar b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+#notice-bar [data-no]{width:58px;flex-shrink:0;text-align:center}
+#notice-bar [data-no] .ms{font-size:26px}
+.push-ask{width:calc(100% - 40px);margin:4px 20px 22px;display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 16px;border:none;border-radius:26px;background:var(--card);color:var(--ink);text-align:left}
+.push-ask>span:nth-child(2){flex:1;min-width:0}
+.push-ask b{display:block;font-size:19px;font-weight:700;letter-spacing:-.03em}
+.push-ask small{display:block;margin-top:2px;font-size:15.5px;line-height:1.4;color:var(--muted);word-break:keep-all}
+.push-ask>.ms{color:var(--muted)}
+#push-sheet .ico{width:60px;height:60px;border-radius:22px;margin-bottom:16px}
+#push-sheet .ico .ms{font-size:32px}
+#push-sheet h2{margin-bottom:8px}
+#push-sheet p{font-size:18px;line-height:1.55;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+#push-sheet ol{list-style:none;margin-top:14px;counter-reset:s}
+#push-sheet li{counter-increment:s;display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
+#push-sheet li::before{content:counter(s);flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:16px;font-weight:700;line-height:30px;text-align:center}
+#push-sheet li .ms{font-size:22px;vertical-align:-5px;color:var(--navy)}
+#push-sheet .btn-primary{position:static;box-shadow:none}
+#push-sheet .btn-quiet{margin-top:10px}
+
 /* 토스트 */
 #toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:15px 24px;border-radius:20px;font-size:16px;font-weight:600;z-index:10000;display:none;width:max-content;max-width:min(88vw,372px);text-align:center;line-height:1.5;word-break:keep-all;box-shadow:0 14px 40px rgba(7,26,69,.3);animation:rise .3s var(--ease)}
 
@@ -535,7 +564,7 @@ select.field{padding-right:52px;background:var(--card) url("data:image/svg+xml,%
         연혁
       </button>
       <button class="tab-btn" onclick="showTab('news')" id="tab-news">
-        <span class="ms" aria-hidden="true">campaign</span>
+        <span class="ms" aria-hidden="true">campaign</span><i hidden>새 공지</i>
         소식
       </button>
       <button class="tab-btn" onclick="showTab('gallery')" id="tab-gallery">
@@ -675,7 +704,8 @@ async function unlockData(keyB64) {
   lockData();
   for (const id in data.photos) PHOTOS[id] = URL.createObjectURL(new Blob([fromB64(data.photos[id])], { type:'image/jpeg' }));
   setMembers(data.members);
-  CLOUD.keys = await Promise.all((data.cloud || []).map(k => aesKey(fromB64(k))));
+  CLOUD.raw = data.cloud || [];
+  CLOUD.keys = await Promise.all(CLOUD.raw.map(k => aesKey(fromB64(k))));
 }
 
 // 회원마다 Firebase 로그인 계정이 하나씩 있고, 명부를 여는 키는 본인 계정의 프로필에만 들어 있다.
@@ -770,10 +800,12 @@ function showMyInfo() {
         <div style="flex:1"><div class="row-val" style="color:var(--rose)">로그아웃</div></div>
       </div>
     </div>
+    <div id="push-row"></div>
     <div class="note">
       휴대폰 번호가 바뀌면 <b style="color:var(--ink)">사무국</b>에 알려주세요.
     </div>
   </div>`;
+  refreshPush();
 }
 
 // ----- 비밀번호 바꾸기 (본인) -----
@@ -842,9 +874,10 @@ const loginError = e => e.code === 'auth/too-many-requests' ? '여러 번 틀려
 
 function doLogout() {
   auth.signOut().catch(()=>{});
+  pushOff(true);
   stopCloud();
   document.querySelector('#admin-connect [data-cancel]')?.click();
-  CLOUD.keys = [];
+  CLOUD.keys = []; CLOUD.raw = [];
   Object.keys(_unsubs).forEach(k => { if (_unsubs[k]) _unsubs[k](); _unsubs[k] = null; });
   currentUser = null; isAdmin = false; isGuest = false;
   localStorage.removeItem('lions_user');
@@ -935,12 +968,13 @@ function onLoginSuccess() {
   document.getElementById('main').style.display = 'flex';
   showTab('home');
   startCloud();
+  startPush();
 }
 
 // ===== 클라우드(Firestore) =====
 // 문서는 {k: 키 번호, d: 암호문} 형태로만 저장한다. 읽기는 로그인한 회원만 풀 수 있고, 쓰기는 firestore.rules가 관리자만 허용한다.
 const CLUB_BASE = { ...CLUB };
-const CLOUD = { keys: [], data: {}, state: {}, subs: [], seq: {}, dirty: false };
+const CLOUD = { keys: [], raw: [], data: {}, state: {}, subs: [], seq: {}, dirty: false };
 const cloudRows = col => Object.values(CLOUD.data[col] || {});
 const newest = col => cloudRows(col).sort((a, b) => (b.at || 0) - (a.at || 0));
 
@@ -1205,18 +1239,22 @@ async function saveNotice() {
   if (!title || !content) { showToast('제목과 내용을 입력해주세요'); return; }
   const btn = document.querySelector('[onclick="saveNotice()"]');
   if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+  const id = _myNotice = db.collection('notices').doc().id;
   try {
     const t = new Date();
-    await cloudAdd('notices', {
-      title, content, author: currentUser ? currentUser.name : '',
+    await cloudPut('notices', id, {
+      title, content, author: currentUser ? currentUser.name : '', at: +t,
       date: [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2,'0')).join('-')
     });
-    showToast('공지사항이 등록됐습니다');
-    setTimeout(() => { const ss = document.querySelectorAll('#screens .screen'); if (ss.length>1) ss[ss.length-1].remove(); }, 800);
   } catch(e) {
     showToast('등록 실패: ' + e.message);
     if (btn) { btn.disabled = false; btn.textContent = '등록하기'; }
+    return;
   }
+  if (btn) btn.textContent = '알림 보내는 중...';
+  const r = await pushSend({ id, title: title.length > 100 ? title.slice(0, 99) + '…' : title });
+  showToast('공지사항이 등록됐습니다' + (!r ? '' : r.error ? '. 알림은 보내지 못했습니다' : r.sent ? `. 휴대폰 ${r.sent}대에 알림을 보냈습니다` : '. 아직 알림을 켠 휴대폰이 없습니다'), 3500);
+  setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
 }
 
 async function saveNewMember() {
@@ -1699,9 +1737,238 @@ function renderHome(el) {
   loadCalEvents();
 }
 
+// ===== 새 공지 알림 =====
+// 앱을 열어 둔 동안에는 화면 위쪽 띠로, 닫아 두었을 때는 휴대폰 알림(push/worker.js → sw.js)으로 알린다
+const PUSH_URL = 'https://lions-push.jinjjabg.workers.dev';
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const IN_KAKAO = /KAKAOTALK/i.test(navigator.userAgent);
+const IN_APP = IN_KAKAO || /NAVER\(inapp|FBAN|FBAV|Instagram|\bLine\//i.test(navigator.userAgent); // 카톡 등의 안쪽 화면에서는 알림을 받을 수 없다
+const CAN_PUSH = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && 'caches' in window;
+const remember = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e) {} };
+let _myNotice = '', _shownNotice = '', _pushKey = null;
+
+async function pushCall(path, body, token) {
+  const res = await fetch(PUSH_URL + path, {
+    signal: AbortSignal.timeout(body ? 30000 : 8000),
+    ...(body && { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) } })
+  });
+  if (!res.ok) throw new Error('push ' + res.status);
+  return res.json();
+}
+// 알림 서버의 공개 키. 서버가 없거나 연결이 안 되면 ''이고, 그때는 알림 안내를 아예 보이지 않는다
+const pushKey = () => _pushKey ||= pushCall('/key').then(r => r.key, () => { _pushKey = null; return ''; });
+
+// none(안내 안 함) · inapp(카톡 안) · ios(홈 화면에 추가 전) · old(오래된 아이폰) · denied(막아 둠) · ask(아직 안 켬) · on
+async function pushState() {
+  if (isGuest || !currentUser || !CLOUD.raw.length || !await pushKey()) return 'none';
+  if (IN_APP) return 'inapp';
+  if (IS_IOS && !navigator.standalone) return 'ios';
+  if (!CAN_PUSH) return IS_IOS ? 'old' : 'none';
+  if (Notification.permission === 'denied') return 'denied';
+  return Notification.permission === 'granted' && localStorage.getItem('lions_push') ? 'on' : 'ask';
+}
+
+// 이 휴대폰을 알림 받을 곳으로 등록한다. 허용을 받은 뒤에 부른다
+async function pushOn() {
+  const key = await pushKey(), raw = CLOUD.raw;
+  if (!key || !raw.length) throw new Error('push');
+  await navigator.serviceWorker.register('sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  await (await caches.open('lions-push')).put('keys', new Response(JSON.stringify(raw)));
+  const want = fromB64(key.replace(/-/g, '+').replace(/_/g, '/'));
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && String(new Uint8Array(sub.options.applicationServerKey || 0)) !== String(want)) { await sub.unsubscribe(); sub = null; }
+  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lions-push:' + raw[0])));
+  await pushCall('/on', { sub, token: [...h].map(x => x.toString(16).padStart(2, '0')).join('') });
+  remember('lions_push', new Date().toDateString());
+}
+// 끄기. 로그아웃할 때도 부르고, 그때는 다음 로그인 때 다시 물어본다
+async function pushOff(logout) {
+  const was = localStorage.getItem('lions_push');
+  remember('lions_push', null);
+  if (logout) { remember('lions_push_asked', null); remember('lions_seen', null); showUnread(0); hideNoticeBar(); }
+  if (!was || !CAN_PUSH) return;
+  try {
+    await caches.delete('lions-push');
+    const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+    if (!sub) return;
+    await Promise.all([sub.unsubscribe(), pushCall('/off', { endpoint: sub.endpoint })]);
+  } catch(e) {}
+}
+// 관리자가 공지를 등록하면 부른다. 알림 서버가 없으면 null
+async function pushSend(msg) {
+  const out = { sent: 0, failed: 0 };
+  try {
+    if (!await pushKey()) return null;
+    const { k, d } = await cloudSeal(msg), token = await auth.currentUser.getIdToken();
+    for (let from = 0; ;) {
+      const r = await pushCall('/send', { k, d: d.toBase64(), from }, token);
+      out.sent += r.sent; out.failed += r.failed;
+      if (!(from = r.next)) break;
+    }
+  } catch(e) { if (!out.sent) out.error = true; }
+  if (!out.sent && out.failed) out.error = true;
+  return out;
+}
+
+// 로그인하면 한 번: 알림을 켜 둔 휴대폰은 하루 한 번 등록을 새로 하고, 아직이면 처음 한 번만 물어본다
+async function startPush() {
+  takeNotice();
+  const me = currentUser, state = await pushState();
+  if (currentUser !== me) return;
+  if (state === 'on' && localStorage.getItem('lions_push') !== new Date().toDateString()) pushOn().catch(()=>{});
+  if (['ask', 'ios', 'inapp'].includes(state) && !localStorage.getItem('lions_push_asked')) setTimeout(() => {
+    // 다른 것을 보고 있으면 방해하지 않고 다음에 묻는다
+    if (currentUser !== me || currentTab !== 'home' || document.querySelectorAll('#screens .screen').length > 1 || document.querySelector('.up-sheet,.zoomer')) return;
+    remember('lions_push_asked', '1');
+    openPushSheet();
+  }, 1500);
+}
+
+const PUSH_TEXT = {
+  ask: ['새 공지 알림', '새 공지가 올라오면 휴대폰으로 바로 알려드립니다. 알림을 누르면 그 공지가 열립니다.', '알림 받기'],
+  on: ['새 공지 알림', '이 휴대폰으로 새 공지 알림을 받고 있습니다.', '알림 끄기'],
+  inapp: IS_IOS && !IN_KAKAO
+    ? ['새 공지 알림', '이 앱 안에서 연 화면에서는 알림을 받을 수 없습니다. 사파리에서 회원수첩을 다시 열어 주세요.', '']
+    : ['새 공지 알림', (IN_KAKAO ? '카카오톡' : '이 앱') + ' 안에서 연 화면에서는 알림을 받을 수 없습니다. 아래 단추로 인터넷 앱에서 열고, 한 번만 다시 로그인해 주세요.', '인터넷 앱으로 열기'],
+  ios: ['아이폰에서 알림 받기', '아이폰은 회원수첩을 홈 화면에 추가하면 알림을 받을 수 있습니다.', ''],
+  old: ['새 공지 알림', '아이폰을 최신 버전으로 업데이트하면 알림을 받을 수 있습니다. 설정 → 일반 → 소프트웨어 업데이트에서 할 수 있습니다.', ''],
+  denied: ['알림이 막혀 있습니다', '', '']
+};
+const PUSH_STEPS = {
+  ios: ['화면 아래나 위의 <b>공유</b> 단추 <span class="ms" aria-hidden="true">ios_share</span>를 누릅니다', '<b>홈 화면에 추가</b> <span class="ms" aria-hidden="true">add_box</span>를 누릅니다', '홈 화면에 생긴 <b>라이온스수첩</b>을 열고 로그인합니다', '<b>알림 받기</b>를 누릅니다'],
+  denied: IS_IOS ? ['아이폰 <b>설정</b>을 엽니다', '<b>알림</b>에서 <b>라이온스수첩</b>을 누릅니다', '<b>알림 허용</b>을 켭니다', '회원수첩을 다시 엽니다']
+    : ['휴대폰 <b>설정</b>을 엽니다', '<b>애플리케이션</b>(앱)에서 <b>라이온스수첩</b>을 누릅니다. 없으면 <b>Chrome</b>이나 <b>삼성 인터넷</b>을 누릅니다', '<b>알림</b>을 켭니다', '회원수첩을 다시 엽니다']
+};
+async function openPushSheet() {
+  const state = await pushState();
+  document.getElementById('push-sheet')?.remove();
+  if (state === 'none') return;
+  const [title, text, act] = PUSH_TEXT[state], steps = PUSH_STEPS[state];
+  const bg = document.createElement('div');
+  bg.id = 'push-sheet'; bg.className = 'up-sheet';
+  bg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:flex-end;justify-content:center';
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div role="dialog" aria-label="${title}">
+    <span class="ico gold"><span class="ms" aria-hidden="true">${state === 'denied' ? 'notifications_off' : 'notifications'}</span></span>
+    <h2>${title}</h2>${text ? `<p>${text}</p>` : ''}${steps ? `<ol>${steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>` : ''}
+    ${act ? `<button class="btn-primary" data-go>${act}</button>` : ''}<button class="btn-primary btn-quiet" data-no>${state === 'ask' || state === 'inapp' ? '나중에' : '닫기'}</button></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('[data-no]').onclick = () => bg.remove();
+  const go = bg.querySelector('[data-go]');
+  if (go) go.onclick = async () => {
+    if (state === 'inapp') {
+      const url = location.href.split('#')[0];
+      location.href = IN_KAKAO ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url) : `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;end`;
+      return;
+    }
+    go.disabled = true;
+    if (state === 'on') {
+      await pushOff();
+      showToast('알림을 껐습니다');
+    } else {
+      // 허용을 묻는 창은 누른 바로 그때만 열리므로 다른 일보다 먼저 한다
+      const answer = await Notification.requestPermission();
+      if (answer === 'denied') { openPushSheet(); refreshPush(); return; }
+      if (answer !== 'granted') { go.disabled = false; return; }
+      go.textContent = '켜는 중...';
+      try { await pushOn(); showToast('이제 새 공지를 알려드립니다', 3000); }
+      catch(e) { showToast('알림을 켜지 못했습니다. 잠시 후 다시 눌러주세요', 3500); go.disabled = false; go.textContent = act; return; }
+    }
+    bg.remove(); refreshPush();
+  };
+}
+// 소식 탭 위의 안내와 내 정보의 한 줄
+async function refreshPush() {
+  if (!document.getElementById('push-box') && !document.getElementById('push-row')) return;
+  const state = await pushState();
+  const box = document.getElementById('push-box'), row = document.getElementById('push-row');
+  if (box) box.innerHTML = state === 'none' || state === 'on' ? '' : `
+    <button class="push-ask" onclick="openPushSheet()"><span class="ico gold"><span class="ms" aria-hidden="true">notifications</span></span>
+      <span><b>새 공지 알림 받기</b><small>${state === 'denied' ? '지금은 막혀 있습니다. 켜는 방법 보기' : '공지가 올라오면 휴대폰으로 알려드립니다'}</small></span>
+      <span class="ms" aria-hidden="true">chevron_right</span></button>`;
+  if (row) row.innerHTML = state === 'none' ? '' : `
+    <div class="section-label">알림</div>
+    <div class="card"><button class="row" onclick="openPushSheet()" style="width:100%;border:none;background:none;text-align:left">
+      <div class="ico"><span class="ms" aria-hidden="true">${state === 'on' ? 'notifications' : 'notifications_off'}</span></div>
+      <div style="flex:1"><div class="row-val">새 공지 알림</div></div>
+      <b style="font-size:16px;color:var(${state === 'on' ? '--navy' : '--muted'})">${state === 'on' ? '켜짐' : '꺼짐'}</b>
+      <span class="ms" aria-hidden="true" style="color:var(--muted);font-size:20px">chevron_right</span>
+    </button></div>`;
+}
+
+// ----- 앱을 열어 둔 동안: 위쪽 띠와 소식 탭의 빨간 점 -----
+function checkNewNotice() {
+  if (CLOUD.state.notices !== 'ok') return;
+  const top = newest('notices')[0], seen = +localStorage.getItem('lions_seen');
+  const onList = currentTab === 'news' && document.querySelectorAll('#screens .screen').length === 1;
+  // 처음 쓰는 휴대폰에서는 이미 있던 공지를 새 공지로 치지 않는다
+  if (!seen || onList || (top && top.id === _myNotice)) { seenNotices(); return; }
+  const fresh = newest('notices').filter(n => (n.at || 0) > seen);
+  showUnread(fresh.length);
+  if (!fresh.length) hideNoticeBar();
+  else if (_shownNotice !== fresh[0].id) { _shownNotice = fresh[0].id; showNoticeBar(escAll(fresh[0])); }
+}
+function seenNotices() {
+  if (CLOUD.state.notices !== 'ok') return;
+  remember('lions_seen', Math.max(+localStorage.getItem('lions_seen') || 1, newest('notices')[0]?.at || 1));
+  showUnread(0); hideNoticeBar();
+  // 읽은 공지의 휴대폰 알림도 치운다
+  if (CAN_PUSH && localStorage.getItem('lions_push')) navigator.serviceWorker.getRegistration().then(r => r?.getNotifications()).then(l => l?.forEach(n => n.close())).catch(()=>{});
+}
+function showUnread(n) { document.querySelector('#tab-news i').hidden = !n; }
+function hideNoticeBar() { document.getElementById('notice-bar')?.remove(); }
+function showNoticeBar(n) {
+  hideNoticeBar();
+  const bar = document.createElement('div');
+  bar.id = 'notice-bar'; bar.setAttribute('role', 'alert');
+  bar.innerHTML = `<button data-go><span class="ico gold"><span class="ms" aria-hidden="true">campaign</span></span><span><small>새 공지가 올라왔습니다</small><b>${n.title}</b></span></button>
+    <button data-no aria-label="닫기"><span class="ms" aria-hidden="true">close</span></button>`;
+  bar.querySelector('[data-go]').onclick = () => openNotice(n.id);
+  bar.querySelector('[data-no]').onclick = hideNoticeBar;
+  document.getElementById('main').appendChild(bar);
+}
+
+// ----- 알림을 눌렀을 때 그 공지 열기 -----
+async function openNotice(id) {
+  document.querySelectorAll('.up-sheet,.zoomer,#day-detail').forEach(x => x.remove());
+  showTab('news');
+  if (!id) return;
+  const known = () => (CLOUD.data.notices || {})[id];
+  if (!known()) {
+    // 방금 올라온 공지라 목록이 아직 못 받았을 수 있으므로 그 글만 바로 가져온다
+    showToast('공지를 여는 중입니다', 8000);
+    try {
+      const d = await db.collection('notices').doc(id).get({ source: 'server' });
+      if (!d.exists) { showToast('삭제된 공지입니다'); return; }
+      if (!known()) (CLOUD.data.notices ||= {})[id] = { ...await cloudOpen(d), id };
+    } catch(e) { showToast('공지를 열지 못했습니다. 인터넷 연결을 확인해주세요', 3500); return; }
+    showToast('', 0);
+    if (currentTab !== 'news' || !currentUser) return;
+  }
+  seenNotices();
+  showNoticeDetail(id);
+}
+// sw.js가 보관함에 적어 둔 '누른 공지'를 꺼내 연다. 꺼내면서 지우므로 한 번만 열린다
+async function takeNotice() {
+  if (!CAN_PUSH || !currentUser || isGuest || !CLOUD.keys.length) return;
+  try {
+    const box = await caches.open('lions-push'), got = await box.match('open');
+    if (!got || !await box.delete('open')) return;
+    const { id, at } = await got.json();
+    if (Date.now() - at < 3600e3) openNotice(id);
+  } catch(e) {}
+}
+if (CAN_PUSH) {
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'open-notice') takeNotice(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) takeNotice(); });
+}
+
 const noticeList = () => newest('notices').map(escAll);
 const noNotice = () => `<div class="empty">${emptyText('notices', '등록된 공지사항이 없습니다')}</div>`;
 function refreshNotices() {
+  checkNewNotice();
   const home = document.getElementById('home-notices');
   if (home) home.innerHTML = homeNoticesHtml();
   const list = document.getElementById('notice-list');
@@ -2985,10 +3252,12 @@ function renderNews(el) {
     ${isAdmin?`<button onclick="showAdminAddNotice()" class="add">+ 등록</button>`:''}
   </div>
   <div class="scroll" style="padding-bottom:24px">
+    <div id="push-box"></div>
     <div id="notice-list"><div style="text-align:center;color:var(--muted);padding:40px;font-size:15px">불러오는 중...</div></div>
   </div>`;
 
   refreshNotices();
+  refreshPush();
 }
 
 function showNoticeDetail(id) {

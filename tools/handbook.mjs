@@ -151,8 +151,6 @@ async function pack(dir, reset) {
   const re = /(const MEMBERS_PUBLIC = \[\n)(?:  \{id:.*\n)*(\];)/;
   if (!re.test(src)) throw new Error('MEMBERS_PUBLIC 위치를 찾을 수 없습니다');
   fs.writeFileSync(html, src.replace(re, (_, a, z) => a + pub + '\n' + z));
-  const sw = path.join(ROOT, 'sw.js');
-  fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace(/lions-handbook-v(\d+)/, (_, n) => 'lions-handbook-v' + (+n + 1)));
   console.log(`회원 ${members.length}명, 로그인 ${Object.keys(logins).length}명(새로 만든 계정 ${made}개, 비밀번호를 직접 정한 회원 ${own}명은 그대로 둠), 사진 ${Object.keys(photos).length}장 암호화 완료${keep ? '' : ' (새 키: 모든 회원이 다시 로그인해야 하고, 비밀번호는 휴대폰 뒤 4자리로 돌아감)'}`);
 }
 
