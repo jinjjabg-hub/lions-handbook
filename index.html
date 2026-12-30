@@ -247,10 +247,10 @@ button{color:inherit;cursor:pointer}
 #ind-chips button{flex:none;min-height:48px;padding:0 16px;border:none;border-radius:16px;background:var(--card);color:var(--ink);font-size:16.5px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
 #ind-chips button:active{background:var(--gold)}
 #ind-chips small{margin-left:6px;font-size:15px;font-weight:500;color:var(--muted)}
-#sort-sheet>div{width:100%;max-width:412px;max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:up .4s var(--ease) both}
-@media (min-width:600px){#sort-sheet{align-items:center!important}#sort-sheet>div{border-radius:32px}}
-#sort-sheet h2{font-size:25px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
-#sort-sheet h3{font-size:15.5px;font-weight:600;color:var(--muted);margin:18px 0 8px}
+.up-sheet>div{width:100%;max-width:412px;max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:32px 32px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));animation:up .4s var(--ease) both}
+@media (min-width:600px){.up-sheet{align-items:center!important}.up-sheet>div{border-radius:32px}}
+.up-sheet h2{font-size:25px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.up-sheet h3{font-size:15.5px;font-weight:600;color:var(--muted);margin:18px 0 8px}
 .ss-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;margin-bottom:8px;padding:9px 18px;border:2px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
 .ss-opt i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #8b95aa}
 .ss-opt span{font-size:19px;font-weight:700;letter-spacing:-.03em}
@@ -260,8 +260,8 @@ button{color:inherit;cursor:pointer}
 .ss-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ss-chip{min-height:54px;padding:6px 8px;border:none;border-radius:18px;background:var(--card);color:var(--ink);font-size:16.5px;font-weight:600;letter-spacing:-.03em}
 .ss-chip.on{background:var(--navy);color:#fff}
-#sort-sheet .btn-primary{position:sticky;bottom:0;margin-top:20px;box-shadow:0 0 0 12px var(--paper)}
-@media (max-height:720px){#sort-sheet>div{padding-top:18px}#sort-sheet h2{margin-bottom:10px}#sort-sheet h3{margin:12px 0 6px}#sort-sheet .btn-primary{margin-top:14px}.ss-opt{min-height:50px;margin-bottom:6px}.ss-opt small{display:none}}
+.up-sheet .btn-primary{position:sticky;bottom:0;margin-top:20px;box-shadow:0 0 0 12px var(--paper)}
+@media (max-height:720px){.up-sheet>div{padding-top:18px}.up-sheet h2{margin-bottom:10px}.up-sheet h3{margin:12px 0 6px}.up-sheet .btn-primary{margin-top:14px}.ss-opt{min-height:50px;margin-bottom:6px}.ss-opt small{display:none}}
 .mrow{width:100%;display:flex;align-items:center;gap:15px;padding:9px 0;text-align:left;border:none;background:none;transition:transform .18s var(--ease)}
 .mrow:active{transform:translateX(4px)}
 .mrow>span{flex:1;min-width:0}
@@ -286,6 +286,34 @@ button{color:inherit;cursor:pointer}
 .mc-hero p{font-size:19px;line-height:1.4;font-weight:600;color:var(--gold);letter-spacing:-.025em;margin-top:12px;word-break:keep-all}
 .mc-hero .mc-biz{color:rgba(255,255,255,.8);font-size:17px;font-weight:500;margin-top:4px}
 .mc-act{display:grid;gap:10px;margin:0 20px 12px}
+.mc-send{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.mc-send button{min-height:58px;padding:6px 4px;border:none;border-radius:20px;background:var(--paper-d);color:var(--navy);font-size:17px;font-weight:700;letter-spacing:-.04em;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.mc-send button:active{background:var(--gold-l)}
+.send-pics{display:grid;gap:10px}
+.send-pics img{display:block;width:100%;border-radius:16px;box-shadow:0 1px 0 var(--line),0 10px 26px rgba(10,31,77,.12)}
+#send-sheet p{margin-top:16px;font-size:17px;line-height:1.5;letter-spacing:-.02em;color:var(--muted);word-break:keep-all}
+#send-sheet .btn-primary{position:static;box-shadow:none}
+#send-sheet .btn-quiet{margin-top:10px}
+
+/* 그림 크게·작게 보기 */
+.zoomer{display:flex;flex-direction:column;background:#071127;color:#fff}
+.zm-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px 20px}
+.zm-top b{flex:1;min-width:0;font-size:21px;font-weight:700;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zoomer button{min-height:58px;border:none;border-radius:20px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.zoomer button:active{background:rgba(255,255,255,.3)}
+.zoomer .ms{font-size:27px}
+.zm-top button{min-height:50px;padding:0 18px 0 14px}
+.zm-stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.zm-stage img{position:absolute;left:0;top:0;max-width:none;height:auto;transform-origin:0 0}
+.zm-stage img.smooth{transition:width .22s ease-out,transform .22s ease-out}
+.zm-tip{padding:10px 16px 0;font-size:15.5px;text-align:center;color:rgba(255,255,255,.72);letter-spacing:-.02em}
+@media (max-height:480px){.zm-tip{display:none}}
+.zm-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;margin:0 auto}
+.zm-bar button[data-z="in"]{background:var(--gold);color:var(--navy-d)}
+.zm-bar button:disabled{opacity:.4}
+.zoomable{display:block;width:100%;padding:0;border:none;background:none;color:var(--navy)}
+.zoomable img{display:block;width:100%;height:auto}
+.zoomable::after{content:'눌러서 크게 보기';display:block;padding:12px 0 6px;font-size:16.5px;font-weight:700}
 .mc-spouse{width:calc(100% - 40px);margin:16px 20px 0;padding:12px;border:none;border-radius:26px;background:var(--card);display:flex;align-items:center;gap:15px;text-align:left;font-size:20px;font-weight:700;letter-spacing:-.03em}
 .mc-spouse>span:nth-child(2){flex:1}
 .mc-spouse small{display:block;font-size:15px;font-weight:400;color:var(--muted)}
@@ -1281,11 +1309,11 @@ function getInitial(name) {
 
 // ===== 유틸 =====
 let toastTimer;
-function showToast(msg) {
+function showToast(msg, ms = 2200) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.style.display = 'block';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.style.display='none', 2200);
+  toastTimer = setTimeout(() => el.style.display='none', ms);
 }
 
 function avatar(name, gold=false, size=48, id=null) {
@@ -1366,13 +1394,91 @@ function showMember(id) {
 }
 
 // ===== 명함 이미지 팝업 =====
-function showBizCard(url) {
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:24px';
-  overlay.onclick = () => overlay.remove();
-  overlay.innerHTML = `<img src="${url}" style="max-width:100%;max-height:80vh;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">`;
-  document.body.appendChild(overlay);
+// ===== 그림 크게·작게 보기 =====
+// 조직도·연혁 표·엠블럼 설명·명함·갤러리 사진이 함께 쓴다. 단추, 두 손가락, 두 번 누르기로 크기를 바꾸고 끌어서 옮긴다
+function openZoom(src, title) {
+  const ov = document.createElement('div');
+  ov.className = 'zoomer';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999';
+  ov.innerHTML = `
+    <div class="zm-top"><b>${title}</b><button data-z="close"><span class="ms" aria-hidden="true">close</span>닫기</button></div>
+    <div class="zm-stage"><img alt="${title}" draggable="false"></div>
+    <p class="zm-tip">두 손가락으로 벌리거나 끌어 보세요</p>
+    <div class="zm-bar">
+      <button data-z="out"><span class="ms" aria-hidden="true">zoom_out</span>작게</button>
+      <button data-z="fit">처음 크기</button>
+      <button data-z="in"><span class="ms" aria-hidden="true">zoom_in</span>크게</button>
+    </div>`;
+  const stage = ov.querySelector('.zm-stage'), img = ov.querySelector('img'), btn = k => ov.querySelector(`[data-z="${k}"]`);
+  let min = 0, s = 0, x = 0, y = 0;   // s: 그림 1픽셀의 화면 크기, x·y: 그림 왼쪽 위의 자리
+  const place = (v, size, room) => size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, v));
+  const draw = smooth => {
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    x = place(x, w, stage.clientWidth); y = place(y, h, stage.clientHeight);
+    img.classList.toggle('smooth', !!smooth);
+    img.style.width = w + 'px';
+    img.style.transform = `translate(${x}px,${y}px)`;
+    btn('out').disabled = btn('fit').disabled = s <= min * 1.01;
+    btn('in').disabled = s >= min * 5.99;
+  };
+  const zoom = (to, cx, cy, smooth) => {
+    to = Math.min(min * 6, Math.max(min, to));
+    x = cx - (cx - x) * to / s; y = cy - (cy - y) * to / s; s = to;
+    draw(smooth);
+  };
+  const fit = () => {
+    if (!img.naturalWidth || !stage.clientWidth) return;
+    const first = s <= min * 1.01;
+    min = Math.min(stage.clientWidth / img.naturalWidth, stage.clientHeight / img.naturalHeight);
+    s = first ? min : Math.min(min * 6, Math.max(min, s));
+    draw();
+  };
+  img.onload = fit;
+  img.onerror = () => { ov.remove(); showToast('그림을 불러오지 못했습니다. 잠시 후 다시 눌러주세요'); };
+  const step = k => zoom(k === 'fit' ? min : s * (k === 'in' ? 1.6 : 1 / 1.6), stage.clientWidth / 2, stage.clientHeight / 2, true);
+  ov.addEventListener('click', e => {
+    const k = e.target.closest('[data-z]')?.dataset.z;
+    if (k === 'close') ov.remove(); else if (k && min) step(k);
+  });
+
+  const fingers = new Map();
+  let moved = 0, lastTap = null;
+  const at = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const span = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  stage.addEventListener('pointerdown', e => {
+    if (!min || fingers.size > 1) return;
+    stage.setPointerCapture(e.pointerId);
+    moved = fingers.size ? 99 : 0;
+    fingers.set(e.pointerId, at(e));
+  });
+  stage.addEventListener('pointermove', e => {
+    const old = fingers.get(e.pointerId);
+    if (!old) return;
+    const now = at(e), was = fingers.size === 2 ? span() : null;
+    moved += Math.hypot(now.x - old.x, now.y - old.y);
+    fingers.set(e.pointerId, now);
+    if (was) {
+      const g = span();
+      x += g.x - was.x; y += g.y - was.y;
+      zoom(s * g.d / was.d, g.x, g.y);
+    } else { x += now.x - old.x; y += now.y - old.y; draw(); }
+  });
+  const lift = e => {
+    if (!fingers.delete(e.pointerId) || e.type === 'pointercancel' || moved > 10) return;
+    const p = at(e), t = Date.now();
+    if (lastTap && t - lastTap.t < 350 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+      zoom(s > min * 1.01 ? min : min * 2.5, p.x, p.y, true);
+      lastTap = null;
+    } else lastTap = { ...p, t };
+  };
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('wheel', e => { e.preventDefault(); if (min) { const p = at(e); zoom(s * Math.exp(-e.deltaY / 400), p.x, p.y); } }, { passive: false });
+  new ResizeObserver(fit).observe(stage);
+  document.body.appendChild(ov);
+  img.src = src;
 }
+const showBizCard = url => openZoom(url, '명함');
 
 // ===== 홈 =====
 // ===== 달력 =====
@@ -1735,7 +1841,7 @@ function sortSheetHtml() {
 function openSortSheet() {
   document.getElementById('sort-sheet')?.remove();
   const bg = document.createElement('div');
-  bg.id = 'sort-sheet';
+  bg.id = 'sort-sheet'; bg.className = 'up-sheet';
   bg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:flex-end;justify-content:center';
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   bg.innerHTML = `<div role="dialog" aria-label="정렬 기준">${sortSheetHtml()}</div>`;
@@ -1763,6 +1869,113 @@ function industryField(id, value) {
       </div>`;
 }
 
+// ===== 명함·전화번호 전달 (카드북과 같은 방식) =====
+function sendButtons(m) {
+  const card = m.dicaUrl || m.bizPhoto || m.co || m.f;
+  return card ? `<div class="mc-send">
+          <button onclick="sendCard(${m.id})"><span class="ms" aria-hidden="true">share</span>명함 전달</button>
+          ${m.f ? `<button onclick="sendPhone(${m.id})"><span class="ms" aria-hidden="true">phone_forwarded</span>전화번호 전달</button>` : ''}
+        </div>` : '';
+}
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); }
+  catch(e) {
+    // 카카오톡 안에서 연 화면처럼 새 복사 기능이 막힌 곳
+    const box = document.createElement('textarea');
+    box.value = text; box.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(box); box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    if (!ok) { showToast('복사하지 못했습니다. 다시 눌러주세요'); return; }
+  }
+  showToast(done, 4500);
+}
+// 휴대폰의 공유 창(카톡·문자 고르기)을 연다. 공유 창이 없으면 복사해 준다. 보냈거나 복사했으면 true
+async function sendOut(data, text, done) {
+  if (navigator.share) {
+    try { await navigator.share(data); return true; }
+    catch(e) { if (e.name === 'AbortError') return false; }
+  }
+  await copyText(text, done);
+  return true;
+}
+function sendPhone(id) {
+  const m = rawMember(id), text = `부산라이온스클럽 ${m.name} (${m.role || '회원'})\n${m.f}`;
+  return sendOut({ text }, text, '전화번호를 복사했습니다. 카톡이나 문자에 붙여넣으세요');
+}
+// 디지털 명함이 있으면 그 주소를, 없으면 수첩 내용으로 그린 명함(올려 둔 명함 사진이 있으면 함께)을 보낸다
+async function sendCard(id) {
+  const m = rawMember(id), title = m.name + ' 명함';
+  if (m.dicaUrl) return sendOut({ title, text: m.name + '님의 디지털 명함', url: m.dicaUrl }, m.dicaUrl, '명함 주소를 복사했습니다. 카톡이나 문자에 붙여넣으세요');
+
+  document.getElementById('send-sheet')?.remove();
+  const bg = document.createElement('div');
+  bg.id = 'send-sheet'; bg.className = 'up-sheet';
+  bg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,13,38,.66);display:flex;align-items:flex-end;justify-content:center';
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div role="dialog" aria-label="명함 전달"><h2>명함 전달</h2><div class="send-pics"></div><p>명함을 만들고 있습니다...</p>
+    <button class="btn-primary" disabled>카톡·문자로 보내기</button><button class="btn-primary btn-quiet">닫기</button></div>`;
+  document.body.appendChild(bg);
+  const pics = bg.querySelector('.send-pics'), note = bg.querySelector('p'), [go, close] = bg.querySelectorAll('.btn-primary');
+  close.onclick = () => bg.remove();
+
+  const text = [`${m.name} (부산라이온스클럽 ${m.role || '회원'})`, m.co, m.f, m.coAddr].filter(Boolean).join('\n');
+  const files = [], add = (blob, name) => {
+    files.push(new File([blob], name, { type: blob.type }));
+    const img = document.createElement('img');
+    img.alt = title; img.src = URL.createObjectURL(blob);
+    pics.appendChild(img);
+  };
+  // 공유 창은 누른 바로 그때만 열리므로, 보낼 사진을 먼저 다 준비해 두고 단추를 켠다
+  try {
+    const cv = await drawCard(m);
+    add(await new Promise(ok => cv.toBlob(ok, 'image/png')), m.name + '-명함.png');
+    if (m.bizPhoto) add(await fetch(await loadBizPhoto(id)).then(r => r.blob()), m.name + '-명함사진.jpg');
+  } catch(e) {}
+  const pick = [files, files.slice(0, 1)].find(f => f.length && navigator.share && navigator.canShare?.({ files: f }));
+  const copy = () => copyText(text, '명함 내용을 복사했습니다. 카톡이나 문자에 붙여넣으세요');
+  note.textContent = pick ? '이 명함을 보냅니다. 단추를 누르고 카톡이나 문자를 고르세요.'
+    : '여기서는 사진으로 보낼 수 없습니다. 명함 내용을 글로 복사해 카톡이나 문자에 붙여넣으세요.';
+  if (!pick) go.textContent = '명함 내용 복사하기';
+  go.disabled = false;
+  go.onclick = async () => {
+    if (pick) {
+      try { await navigator.share({ files: pick, title, text }); bg.remove(); return; }
+      catch(e) { if (e.name === 'AbortError') return; }
+    }
+    await copy(); bg.remove();
+  };
+}
+// 전달용 명함 그림: 이름·직책·직장·전화·근무처 주소만 넣는다(생년월일·배우자는 넣지 않음)
+async function drawCard(m) {
+  const W = 1800, H = 1000, L = 130, R = W - 120, cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const font = (w, px) => `${w} ${px}px Paperlogy, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif`;
+  const mark = new Image();
+  mark.src = 'photo/lions_emblem.svg';
+  await Promise.race([Promise.allSettled([mark.decode(), ...[400, 700, 800].map(w => document.fonts.load(font(w, 40), '가A1'))]), new Promise(r => setTimeout(r, 2500))]);
+  cv.width = W; cv.height = H;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#00338d'; c.fillRect(0, 0, 30, H);
+  c.fillStyle = '#ffc61a'; c.fillRect(30, 0, 10, H);
+  // 칸보다 길면 글자를 줄여 한 줄로 쓰고, 쓴 너비를 돌려준다
+  const put = (text, x, y, weight, px, color, max) => {
+    for (c.font = font(weight, px); px > 26 && c.measureText(text).width > max; c.font = font(weight, px -= 2));
+    c.fillStyle = color; c.fillText(text, x, y, max);
+    return Math.min(max, c.measureText(text).width);
+  };
+  if (mark.complete && mark.naturalWidth) c.drawImage(mark, R - 210, 80, 210, 210);
+  put('부산라이온스클럽', L, 158, 700, 54, '#00338d', 1000);
+  const w = put(m.name, L, 390, 800, 160, '#0c1428', 900);
+  put(m.role || '회원', L + w + 40, 390, 700, 58, '#805a00', R - L - w - 40);
+  if (m.rom) put(m.rom, L, 456, 400, 38, '#566078', 1200);
+  c.fillStyle = '#dfe4ef'; c.fillRect(L, 520, R - L, 3);
+  const [co, ...biz] = (m.co || '').split(' · ');
+  const rows = [[co, 700, 58, '#0c1428', 82], [biz.join(' · '), 400, 42, '#566078', 60], [m.f, 800, 80, '#00338d', 136], [m.coAddr, 400, 44, '#0c1428', 68]].filter(r => r[0]);
+  let y = 530 + (H - 40 - 530 - rows.reduce((n, r) => n + r[4], 0)) / 2;
+  rows.forEach(([text, weight, px, color, h]) => { y += h; put(text, L, y - (h - px) / 2 - px * .12, weight, px, color, R - L); });
+  return cv;
+}
+
 // ===== 회원 카드 =====
 function renderMemberCard(el, m) {
   const dicaUrl = m.dicaUrl || '';
@@ -1788,6 +2001,7 @@ function renderMemberCard(el, m) {
           : m.bizPhoto
             ? `<button onclick="openBizPhoto(${m.id}, this)" class="btn-primary btn-gold"><span class="ms" aria-hidden="true">contact_page</span> 명함 보기</button>`
             : ''}
+        ${isGuest ? '' : sendButtons(m)}
       </div>
       <dl class="facts">
         ${m.role && m.role !== m.status ? `<dt>직책</dt><dd>${m.role}</dd>` : ''}
@@ -1876,73 +2090,7 @@ function renderExec(el) {
   </div>`;
 }
 
-function showOrgChart() {
-  const ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.95);overflow:hidden;display:flex;align-items:center;justify-content:center';
-
-  const closeBtn = document.createElement('button');
-  closeBtn.innerHTML = '<span class="ms" aria-hidden="true" style="font-size:24px">close</span>';
-  closeBtn.setAttribute('aria-label', '닫기');
-  closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:1;display:flex;align-items:center;justify-content:center';
-  closeBtn.onclick = () => document.body.removeChild(ov);
-
-  const img = document.createElement('img');
-  img.src = 'photo/org_chart.png';
-  img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none';
-
-  let scale = 1, tx = 0, ty = 0;
-  let lastScale = 1, lastTx = 0, lastTy = 0;
-  let startDist = 0, startScale = 1;
-  let startX = 0, startY = 0;
-  let lastTap = 0;
-
-  function applyTransform() {
-    img.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
-  }
-
-  img.addEventListener('touchstart', function(e) {
-    e.preventDefault();
-    if (e.touches.length === 1) {
-      const now = Date.now();
-      if (now - lastTap < 300) {
-        scale = scale > 1 ? 1 : 2;
-        tx = 0; ty = 0;
-        applyTransform();
-        lastTap = 0; return;
-      }
-      lastTap = now;
-      startX = e.touches[0].clientX - tx;
-      startY = e.touches[0].clientY - ty;
-    } else if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      startDist = Math.hypot(dx, dy);
-      startScale = scale;
-      lastTx = tx; lastTy = ty;
-    }
-  }, {passive:false});
-
-  img.addEventListener('touchmove', function(e) {
-    e.preventDefault();
-    if (e.touches.length === 1 && scale > 1) {
-      tx = e.touches[0].clientX - startX;
-      ty = e.touches[0].clientY - startY;
-      applyTransform();
-    } else if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.hypot(dx, dy);
-      scale = Math.min(Math.max(startScale * dist / startDist, 0.5), 6);
-      applyTransform();
-    }
-  }, {passive:false});
-
-  ov.addEventListener('click', function(e) { if (e.target === ov) document.body.removeChild(ov); });
-
-  ov.appendChild(closeBtn);
-  ov.appendChild(img);
-  document.body.appendChild(ov);
-}
+const showOrgChart = () => openZoom('photo/org_chart.png', '클럽 조직도');
 
 function execChief(id, role, name) {
   return `<button class="chief" onclick="showMember(${id})">${portrait(id, name)}<span><small>${role}</small>${name}</span></button>`;
@@ -2183,7 +2331,7 @@ const REGS = {
     <p style="margin-top:8px"><b>보라와 황금색의 배색</b> — 협조와 도야, 계몽과 호응, 개혁을 의미한다.</p>
     <div class="reg-h2" style="margin-top:20px">엠블럼 상징</div>
     <div style="display:flex;justify-content:center;margin:12px 0">
-      <img src="photo/lions_symbol.png" style="width:80%;max-width:320px;height:auto;object-fit:contain">
+      <button class="zoomable" onclick="openZoom('photo/lions_symbol.png', '엠블럼 상징')"><img src="photo/lions_symbol.png" alt="엠블럼 상징 설명 그림"></button>
     </div>
     <ul style="padding-left:16px;line-height:2">
       <li>과거의 빛나는 역사와 전통을 보는 눈</li>
@@ -2819,19 +2967,7 @@ function renderHistory(el) {
   </div>`;
 }
 
-function showHistoryImage() {
-  const overlay = document.createElement('div');
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:16px';
-  overlay.onclick = (e) => { if(e.target===overlay) overlay.remove(); };
-  overlay.innerHTML = `
-    <div style="width:100%;max-width:430px">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-        <button onclick="this.parentNode.parentNode.parentNode.remove()" style="background:rgba(255,255,255,.2);border:none;border-radius:10px;padding:8px 16px;color:#fff;font-size:15px;font-weight:700;cursor:pointer"><span class="ms" aria-hidden="true">close</span> 닫기</button>
-      </div>
-      <img src="연혁.png" style="width:100%;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.5)">
-    </div>`;
-  document.body.appendChild(overlay);
-}
+const showHistoryImage = () => openZoom('연혁.png', '67주년 연혁');
 
 // ===== 공지사항 탭 =====
 function renderNoticeList(listEl, notices) {
@@ -2955,7 +3091,7 @@ function showGalleryDetail(id) {
   const img = div.querySelector('.g-photo');
   if (!img) return;
   img.style.cursor = 'zoom-in';
-  img.onclick = () => showBizCard(img.src);
+  img.onclick = () => openZoom(img.src, g.title);
   db.collection('photos').doc(String(g.id)).get().then(cloudOpen).then(p => { img.src = p.img; }).catch(()=>{});
 }
 
