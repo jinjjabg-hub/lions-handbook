@@ -913,7 +913,7 @@ function showLoginScreen() {
   el.style.display = 'block';
   el.innerHTML = `
   <form class="login" onsubmit="event.preventDefault();tryLogin()">
-    <img src="photo/lions_emblem.svg" alt="" class="login-mark">
+    <img src="photo/lions_emblem_gold.webp" alt="" class="login-mark">
     <h1>반갑습니다,<br>라이온.</h1>
     <label for="login-id">생년월일 8자리</label>
     <input id="login-id" type="tel" inputmode="numeric" placeholder="19600101" maxlength="8" autocomplete="off"
@@ -1758,7 +1758,7 @@ function renderHome(el) {
           ? `<button class="hero-me" onclick="doLogout()">로그인</button>`
           : `<button class="hero-me" onclick="showMyInfo()">${avatar(me.name, true, 34, me.id)}내 정보</button><button class="hero-me out" onclick="doLogout()">로그아웃</button>`}
       </div>
-      <img class="hero-mark" src="photo/lions_emblem.svg" alt="라이온스 마크">
+      <img class="hero-mark" src="photo/lions_emblem_gold.webp" alt="라이온스 마크">
       <div class="hero-gen">${CLUB.gen}<small>${CLUB.term}</small></div>
       <h1>${CLUB.presidentGuide}</h1>
       <div class="hero-pres">
@@ -2298,7 +2298,7 @@ async function drawCard(m) {
   const W = 1800, H = 1000, L = 130, R = W - 120, cv = document.createElement('canvas'), c = cv.getContext('2d');
   const font = (w, px) => `${w} ${px}px Paperlogy, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif`;
   const mark = new Image();
-  mark.src = 'photo/lions_emblem.svg';
+  mark.src = 'photo/lions_emblem_gold.webp';
   await Promise.race([Promise.allSettled([mark.decode(), ...[400, 700, 800].map(w => document.fonts.load(font(w, 40), '가A1'))]), new Promise(r => setTimeout(r, 2500))]);
   cv.width = W; cv.height = H;
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
@@ -3437,7 +3437,7 @@ async function deleteNotice(id, btn) {
 
 // ===== 갤러리 탭 =====
 function galleryThumb(g) {
-  return g.thumb ? `<img src="${g.thumb}" alt="" onerror="this.style.display='none'"/>` : `<img class="blank" src="photo/lions_emblem.svg" alt=""/>`;
+  return g.thumb ? `<img src="${g.thumb}" alt="" onerror="this.style.display='none'"/>` : `<img class="blank" src="photo/lions_emblem_gold.webp" alt=""/>`;
 }
 
 // 여러 장을 올린 글에는 pics([{id: 큰 사진 번호, r: 가로÷세로}])가 있고, 한 장짜리 글의 큰 사진 번호는 글 번호와 같다
