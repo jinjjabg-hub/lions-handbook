@@ -189,7 +189,7 @@ button{color:inherit;cursor:pointer}
 .cal-item b{width:54px;font-size:26px;font-weight:800;letter-spacing:-.028em}
 .cal-item b i{font-style:normal;font-size:15px;font-weight:600;margin-left:1px;letter-spacing:0}
 .cal-item span{flex:1;font-size:18px;font-weight:700;letter-spacing:-.02em;min-width:0}
-.cal-item small{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
+.cal-item small{word-break:keep-all;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:400;color:var(--muted);margin-top:2px}
 
 /* 공지 */
 #home-notices,#notice-list{padding:0 20px}
@@ -1293,7 +1293,7 @@ async function saveNewMember() {
     const id = Math.max(999, ...Object.keys(CLOUD.data.members || {}).map(Number)) + 1;
     const role = g('new-role') || '회원', bDot = [birth.slice(0,4), +birth.slice(4,6), +birth.slice(6)].join('.');
     await cloudPut('members', id, { name, role, status: role, group: '일반', co: g('new-co'), ind: g('new-ind'), coAddr: g('new-coAddr'),
-      f, b: bDot, spouse: g('new-spouse'), j: g('new-j') });
+      f, b: bDot, cal: g('new-cal'), spouse: g('new-spouse'), j: g('new-j') });
     await syncLogin(id, {}, { b: bDot, f });
     showToast(name + ' 회원이 등록됐습니다. 바로 로그인할 수 있습니다');
     setTimeout(() => { const s = btn && btn.closest('.screen'); if (s) s.remove(); }, 800);
@@ -1600,8 +1600,23 @@ const showBizCard = url => openZoom(url, '명함');
 
 // ===== 홈 =====
 // ===== 달력 =====
+// 음력 달력 2000~2050년(한국천문연구원 기준). 한 해에 하나씩: 아래 12칸은 1~12월이 큰달(30일)인지, 그 위는 윤달이 몇 월인지와 큰달인지
+const LUNAR = '693 4a97 52b a5b 2aae 36a 7dd5 ba4 b49 5d53 a95 52d 1352d aad 9baa 5d2 da5 5eaa d4a a95 4a9d 556 ab5 2ad6 6d2 6765 ea5 e4a 5656 c9b 55a 356d b69 bf52 752 b25 16b0b a4b 4ab 52bb 56d b69 2daa d92 7ea5 d25 a4d 15a4d 2b6 5b5 132d1'.split(' ').map(h => parseInt(h, 16));
+// 음력 날짜가 양력으로 언제인지. 그해 그 달에 30일이 없으면 마지막 날로 한다
+function lunarToSolar(year, month, day) {
+  const days = (v, m) => 29 + (v >> (m - 1) & 1), leap = v => v >> 12 & 15;
+  if (!(year >= 2000 && year < 2000 + LUNAR.length && month >= 1 && month <= 12)) return null;
+  let n = Date.UTC(2000, 1, 5) / 864e5;   // 2000년 설날
+  for (let y = 2000; y <= year; y++) {
+    const v = LUNAR[y - 2000];
+    for (let m = 1; m <= 12; m++) {
+      if (y === year && m === month) return new Date((n + Math.min(day, days(v, m)) - 1) * 864e5);
+      n += days(v, m) + (leap(v) === m ? 29 + (v >> 16 & 1) : 0);
+    }
+  }
+}
+// 회원 생일. 음력 생일은 해마다 그해의 양력 날짜로 바꿔 넣는다(음력 섣달 생일은 다음 해 1~2월에 올 수 있어 두 해를 본다)
 function getBirthdays(year, month) {
-  // MEMBERS_CLEAN에서 해당 월 생일 추출
   const birthdays = [];
   MEMBERS_CLEAN.forEach(m => {
     if (!m.b) return;
@@ -1609,8 +1624,13 @@ function getBirthdays(year, month) {
     if (parts.length < 3) return;
     const bMonth = parseInt(parts[1]);
     const bDay = parseInt(parts[2]);
-    if (bMonth === month) {
-      birthdays.push({ day: bDay, name: m.name, id: m.id });
+    if (m.cal === '음') {
+      [year - 1, year].map(y => lunarToSolar(y, bMonth, bDay)).forEach(d => {
+        if (d && d.getUTCFullYear() === year && d.getUTCMonth() + 1 === month)
+          birthdays.push({ day: d.getUTCDate(), name: m.name, id: m.id, cal: `음력 ${bMonth}월 ${bDay}일` });
+      });
+    } else if (bMonth === month) {
+      birthdays.push({ day: bDay, name: m.name, id: m.id, cal: m.cal === '양' ? '양력' : '' });
     }
   });
   return birthdays;
@@ -1631,7 +1651,7 @@ function renderCalendar(year, month, events, birthdays) {
   birthdays.forEach(b => {
     const d = b.day;
     if (!evtMap[d]) evtMap[d] = [];
-    evtMap[d].push({ type: 'birthday', name: b.name, id: b.id });
+    evtMap[d].push({ type: 'birthday', name: b.name, id: b.id, cal: b.cal });
   });
 
   let html = `<div class="cal">
@@ -1653,7 +1673,7 @@ function renderCalendar(year, month, events, birthdays) {
   const list = Object.keys(evtMap).sort((a, b) => a - b).flatMap(d => evtMap[d].map(e => ({ day: d, ...e })));
   html += list.map(e => `<div class="cal-item"><b${one(e.day)}>${e.day}<i>일</i></b>${e.type==='event'
     ? `<span>${e.title}<small><em class="ev"></em>클럽 일정</small></span>`
-    : `<span>${e.name} L<small><em class="bd"></em>생일</small></span>${avatar(e.name, false, 44, e.id)}`}</div>`).join('');
+    : `<span>${e.name} L<small><em class="bd"></em>생일${e.cal ? ' · ' + e.cal.replace(/ /g, '&nbsp;') : ''}</small></span>${avatar(e.name, false, 44, e.id)}`}</div>`).join('');
   html += '</div>';
   return html;
 }
@@ -1692,7 +1712,7 @@ function showDayDetail(year, month, day) {
     html += `<div class="dd"><span>${e.title}${e.memo?`<small>${e.memo}</small>`:''}</span>${isAdmin?`<button class="del" onclick="deleteCalEvent('${e.id}',this)">일정 삭제</button>`:''}</div>`;
   });
   birthdays.forEach(b => {
-    html += `<div class="dd">${avatar(b.name, false, 52, b.id)}<span>${b.name} L<small>생일을 축하합니다</small></span></div>`;
+    html += `<div class="dd">${avatar(b.name, false, 52, b.id)}<span>${b.name} L<small>생일을 축하합니다${b.cal ? ' · ' + b.cal : ''}</small></span></div>`;
   });
   if (isAdmin) html += `<button class="btn-primary btn-quiet" onclick="showAddEvent(${year},${month},${day},this)"><span class="ms" aria-hidden="true">add</span> 일정 추가</button>`;
   html += `</div>`;
@@ -2213,6 +2233,15 @@ function industryField(id, value) {
       <div style="margin-bottom:22px">
         <label for="${id}" style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">업종</label>
         <select id="${id}" class="field"><option value="">업종 미등록</option>${list.map(k => `<option${k === value ? ' selected' : ''}>${k}</option>`).join('')}</select>
+      </div>`;
+}
+
+// 생일이 음력인지 양력인지. 정하지 않으면 적힌 날짜를 양력으로 보고 달력에 넣는다
+function calField(id, value) {
+  return `
+      <div style="margin-bottom:22px">
+        <label for="${id}" style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">생일 음력·양력</label>
+        <select id="${id}" class="field">${[['', '아직 모름 (양력으로 표시)'], ['양', '양력'], ['음', '음력']].map(([v, text]) => `<option value="${v}"${v === (value || '') ? ' selected' : ''}>${text}</option>`).join('')}</select>
       </div>`;
 }
 
@@ -3664,7 +3693,7 @@ function showAdminEditMember(id) {
       <div style="margin-bottom:22px">
         <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
         <input id="edit-${key}-${id}" value="${m[key]||''}" class="field"/>
-      </div>${key === 'co' ? industryField(`edit-ind-${id}`, m.ind) : ''}`;
+      </div>${key === 'co' ? industryField(`edit-ind-${id}`, m.ind) : key === 'b' ? calField(`edit-cal-${id}`, m.cal) : ''}`;
     }).join('')}
     <div style="margin-bottom:22px">
       <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">디지털 명함 주소 (넣으면 카드에 '디지털 명함 보기' 버튼이 생겨요)</label>
@@ -3734,7 +3763,7 @@ async function saveAdminEdit(id) {
   if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
   try {
     const patch = { dicaUrl: webUrl(g('dica')) };
-    ['name','role','group','co','ind','coAddr','f','b','j','spouse','bizText'].forEach(k => { patch[k] = g(k); });
+    ['name','role','group','co','ind','coAddr','f','b','cal','j','spouse','bizText'].forEach(k => { patch[k] = g(k); });
     // 카드에 보이는 직책 문구도 바뀐 직책에 맞춘다
     const before = rawMember(id), { role = '', status = '' } = before;
     if (patch.role !== role) patch.status = role && status.includes(role) ? status.replace(role, patch.role) : patch.role;
@@ -3786,7 +3815,7 @@ function showAdminAddMember() {
     <div style="margin-bottom:22px">
       <label style="font-size:16px;color:var(--muted);font-weight:600;display:block;margin-bottom:8px">${label}</label>
       <input id="${id}" placeholder="${label}" class="field"/>
-    </div>${id === 'new-co' ? industryField('new-ind') : ''}`).join('')}
+    </div>${id === 'new-co' ? industryField('new-ind') : id === 'new-b' ? calField('new-cal') : ''}`).join('')}
     <button onclick="saveNewMember()" class="btn-primary" style="margin-top:8px">등록하기</button>
   </div>`;
 }
